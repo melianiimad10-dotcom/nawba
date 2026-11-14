@@ -19,15 +19,20 @@ services:
     autoDeployTrigger: commit
     healthCheckPath: /api/health/ready
     buildCommand: "npm ci --include=dev && npm run build -w @workforce/shared && npx prisma generate && npm run build -w @workforce/api"
-    startCommand: "npx prisma migrate deploy && node apps/api/dist/main.js"
+    startCommand: "npx prisma migrate deploy && node scripts/bootstrap-render-demo.mjs && node apps/api/dist/main.js"
     buildFilter:
       paths:
+        - scripts/bootstrap-render-demo.mjs
         - apps/api/**
         - packages/shared/**
         - prisma/**
         - package.json
         - package-lock.json
     envVars:
+      - key: DEMO_OWNER_PASSWORD
+        generateValue: true
+      - key: DEMO_WORKER_PASSWORD
+        generateValue: true
       - key: NODE_VERSION
         value: "24"
       - key: NODE_ENV
