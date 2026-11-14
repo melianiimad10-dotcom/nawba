@@ -1,0 +1,34 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/start-demo-api.mjs"],
+      "port": 3001
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "start", "apps/web", "-p", "3100"],
+      "port": 3100
+    },
+    {
+      "name": "web-3000",
+      "url": "http://localhost:3000",
+      "port": 3000
+    },
+    {
+      "name": "web-rebuilt",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "start", "apps/web", "-p", "3102"],
+      "port": 3102
+    },
+    {
+      "name": "web-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "dev", "apps/web", "-p", "3103"],
+      "port": 3103
+    }
+  ]
+}

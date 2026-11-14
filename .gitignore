@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+build/
+.next/
+coverage/
+*.tsbuildinfo
+
+# Local environment files (keep the documented templates)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local tooling settings
+.claude/settings.local.json
+.vercel/
+
+# Logs and operating system files
+*.log
+.DS_Store

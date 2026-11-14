@@ -1,0 +1,255 @@
+/* A date from the attendance service supplies the face of the desk calendar. */
+.workday-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(144px, 31%);
+  align-items: center;
+  column-gap: var(--wos-space-4);
+  min-height: 208px;
+  padding: clamp(20px, 2.6vw, 36px);
+  border: 1px solid var(--wos-glass-border-strong);
+  border-radius: var(--wos-radius-2xl);
+  background: radial-gradient(ellipse at var(--calendar-light, 84%) 40%, #10303d, transparent 55%), var(--wos-surface-1);
+  box-shadow: inset 0 1px 0 var(--wos-glass-highlight);
+  overflow: hidden;
+}
+
+[dir="rtl"] .workday-hero {
+  --calendar-light: 16%;
+}
+
+.workday-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(var(--wos-glass-border) 1px, transparent 1px), linear-gradient(90deg, var(--wos-glass-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(to left, #0009, transparent 62%);
+  pointer-events: none;
+  content: "";
+}
+
+[dir="rtl"] .workday-hero::before {
+  mask-image: linear-gradient(to right, #0009, transparent 62%);
+}
+
+.workday-hero .ui-page-header {
+  display: grid;
+  justify-content: stretch;
+  gap: var(--wos-space-4);
+}
+
+.workday-hero .ui-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wos-brand-300);
+}
+
+.workday-hero .ui-eyebrow::before {
+  width: 18px;
+  height: 2px;
+  background: var(--wos-brand-500);
+  content: "";
+}
+
+.workday-hero h1 {
+  font-size: clamp(1.8rem, 3.2vw, 3rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+html[lang="ar"] .workday-hero h1 {
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+.workday-hero .ui-page-header-description,
+.workday-hero .ui-page-header-meta {
+  color: var(--wos-ink-2);
+}
+
+.workday-hero .ui-page-header-meta {
+  margin-top: var(--wos-space-2);
+  gap: 6px 12px;
+}
+
+.workday-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.workday-employee-id {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--wos-border-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.workday-hero .ui-page-header-actions > .ui-button,
+.workday-hero .date-picker input,
+.workday-hero .button {
+  min-height: 40px;
+}
+
+.desk-calendar {
+  --calendar-width: clamp(130px, 14vw, 190px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: calc(var(--calendar-width) * 1.05);
+  perspective: 650px;
+  direction: ltr;
+}
+
+.desk-calendar::before {
+  position: absolute;
+  inset: auto 17% 0;
+  height: 15%;
+  border-radius: 50%;
+  background: var(--wos-brand-500);
+  filter: blur(10px);
+  opacity: .32;
+  content: "";
+}
+
+.desk-calendar-model {
+  position: relative;
+  width: var(--calendar-width);
+  aspect-ratio: 1.19;
+  --calendar-pose: rotateX(14deg) rotateY(-22deg) rotateZ(6deg);
+  transform: var(--calendar-pose);
+  transform-style: preserve-3d;
+}
+
+.desk-calendar-cover, .desk-calendar-pages, .desk-calendar-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 9% / 11%;
+}
+
+.desk-calendar-cover {
+  background: linear-gradient(140deg, var(--wos-brand-600), var(--wos-brand-900));
+  box-shadow: 1px 3px 0 var(--wos-brand-900);
+  transform: translate3d(7%, -3%, -20px) rotateZ(4deg);
+}
+
+.desk-calendar-pages {
+  border: 1px solid var(--wos-brand-700);
+  background: repeating-linear-gradient(0deg, var(--wos-border-strong) 0 1px, var(--wos-surface-3) 1px 3px);
+  box-shadow: 1px 2px 0 var(--wos-brand-800);
+  transform: translate3d(2%, 5%, -5px);
+}
+
+.desk-calendar-face {
+  display: grid;
+  grid-template-rows: 28% 1fr 21%;
+  align-items: center;
+  justify-items: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, #22333f, var(--wos-surface-1) 82%);
+  box-shadow: inset 0 0 0 1px var(--wos-control-border);
+  transform: translateZ(2px);
+}
+
+.desk-calendar-month {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  width: 100%;
+  padding-top: 2%;
+  background: linear-gradient(115deg, var(--wos-brand-300), var(--wos-brand-400));
+  color: var(--wos-accent-contrast);
+  font-size: calc(var(--calendar-width) * .074);
+  font-weight: 750;
+  font-family: var(--wos-font-mono);
+}
+
+.desk-calendar-day {
+  color: var(--wos-ink);
+  font-size: calc(var(--calendar-width) * .40);
+  font-weight: 760;
+  line-height: 1;
+  letter-spacing: -.05em;
+  font-family: var(--wos-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-calendar-weekday {
+  align-self: start;
+  color: var(--wos-ink-2);
+  font-size: calc(var(--calendar-width) * .072);
+  font-weight: 650;
+}
+
+.desk-calendar-ring {
+  position: absolute;
+  top: -9%;
+  left: 21%;
+  width: 6.5%;
+  height: 22%;
+  border: 2px solid var(--wos-brand-900);
+  border-radius: 48%;
+  background: linear-gradient(90deg, var(--wos-border-strong), var(--wos-ink-2) 44%, var(--wos-control-border) 72%);
+  box-shadow: 1px 2px 2px var(--wos-bg);
+  transform: translateZ(5px) rotate(-5deg);
+}
+
+.desk-calendar-ring:last-child { left: 72%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk-calendar-model {
+    animation: calendar-settle 680ms var(--wos-ease-out);
+    transition: transform 420ms var(--wos-ease-out);
+  }
+
+  .me-tab-content { animation: wos-rise var(--wos-motion-base) var(--wos-ease-out); }
+}
+
+@keyframes calendar-settle {
+  from { transform: translateY(-13px) rotateX(24deg) rotateY(-36deg) rotateZ(12deg); }
+  to { transform: var(--calendar-pose); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .desk-calendar:hover .desk-calendar-model {
+    transform: translateY(-4px) rotateX(7deg) rotateY(-9deg) rotateZ(2deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .workday-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--wos-space-2);
+    min-height: auto;
+    padding: 20px 16px;
+  }
+  .workday-hero .ui-page-header { display: contents; }
+  .workday-hero .ui-page-header-copy { grid-area: 1 / 1; }
+  .workday-hero .ui-page-header-actions { grid-area: 2 / 1 / auto / -1; margin-top: 6px; }
+  .workday-hero h1 { font-size: clamp(1.4rem, 5.7vw, 2rem); }
+  .desk-calendar { grid-area: 1 / 2; --calendar-width: clamp(78px, 21vw, 120px); }
+  .desk-calendar-month, .desk-calendar-weekday { font-size: max(9px, calc(var(--calendar-width) * .074)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workday-hero::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(0deg, transparent 45%, var(--wos-glass-tint) 50%, transparent 55%);
+    pointer-events: none;
+    content: "";
+    animation: console-sweep 4.5s var(--wos-ease-out) 1 both;
+  }
+}
+
+@keyframes console-sweep {
+  from { transform: translateY(-75%); opacity: 0; }
+  25%, 65% { opacity: 1; }
+  to { transform: translateY(75%); opacity: 0; }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "workforce-os",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Workforce OS — multi-branch workforce management platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "npm run build -w @workforce/shared && npm run build -w @workforce/api && npm run build -w @workforce/web",
+    "dev": "npm run build -w @workforce/shared && concurrently -n api,web -c blue,green \"npm run start:dev -w @workforce/api\" \"npm run dev -w @workforce/web\"",
+    "test": "npm run test -w @workforce/api",
+    "test:integration": "node node_modules/jest/bin/jest.js --runInBand --config apps/api/jest.integration.config.js",
+    "verify:qr": "node scripts/verify-qr-offshift.mjs",
+    "verify:rate": "node scripts/verify-rate-limit.mjs",
+    "verify:rate:3101": "node scripts/verify-rate-limit-3101.mjs",
+    "test:web": "node node_modules/jest/bin/jest.js --runInBand --config apps/web/jest.config.js",
+    "typecheck": "npm run build -w @workforce/shared && npm run typecheck -w @workforce/api && npm run typecheck -w @workforce/web",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy",
+    "prisma:dev": "prisma migrate dev",
+    "prisma:seed": "prisma db seed",
+    "smoke:api": "node apps/api/scripts/smoke.mjs",
+    "rotate:jwt": "node scripts/rotate-jwt-secret.mjs",
+    "format": "prettier --write ."
+  },
+  "prisma": {
+    "seed": "tsx apps/api/prisma/seed.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "dotenv": "^16.4.7",
+    "prettier": "^3.4.2",
+    "prisma": "^6.2.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

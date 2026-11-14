@@ -1,0 +1,324 @@
+/*
+ * Workforce OS motion layer.
+ * CSS handles the app shell and feedback; dashboard KPI cards and charts are
+ * animated in their client components with Motion. CSS rules that used to
+ * animate those same elements are removed so the two never stack.
+ * Hover motion is gated to fine pointers; reduced motion disables the layer.
+ * Direction-neutral: vertical motion only, so Arabic RTL and LTR match.
+ */
+
+@keyframes wos-rise {
+  from {
+    opacity: 0.01;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wos-fade {
+  from {
+    opacity: 0.01;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wos-row-shift {
+  from {
+    transform: translateY(3px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes wos-reveal {
+  from {
+    opacity: 0.01;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wos-pop {
+  from {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wos-banner {
+  from {
+    opacity: 0.01;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Page content: one short entrance per navigation, never a navigation delay. */
+.content > .stack > * {
+  animation: wos-rise var(--wos-motion-base) var(--wos-ease) both;
+}
+
+.content > .stack > .kpi-grid,
+.content > .stack > .card-grid {
+  animation: none;
+}
+
+/* Organization cards stagger slightly, capped at six. Dashboard KPI cards are
+ * staggered by Motion in kpi-card.tsx. */
+.card-grid > .card {
+  animation: wos-rise var(--wos-motion-base) var(--wos-ease) both;
+}
+
+.card-grid > :nth-child(2) {
+  animation-delay: var(--wos-stagger);
+}
+
+.card-grid > :nth-child(3) {
+  animation-delay: calc(var(--wos-stagger) * 2);
+}
+
+.card-grid > :nth-child(4) {
+  animation-delay: calc(var(--wos-stagger) * 3);
+}
+
+.card-grid > :nth-child(5) {
+  animation-delay: calc(var(--wos-stagger) * 4);
+}
+
+.card-grid > :nth-child(6) {
+  animation-delay: calc(var(--wos-stagger) * 5);
+}
+
+/* Lists and tables: restrained row motion, first eight rows only.
+ * The live attendance table is excluded so values never shift while read. */
+.table:not(.table-live) tbody tr:nth-child(-n + 8) {
+  animation: wos-row-shift 180ms var(--wos-ease) both;
+}
+
+.table:not(.table-live) tbody tr:nth-child(2) {
+  animation-delay: 24ms;
+}
+
+.table:not(.table-live) tbody tr:nth-child(3) {
+  animation-delay: 48ms;
+}
+
+.table:not(.table-live) tbody tr:nth-child(4) {
+  animation-delay: 72ms;
+}
+
+.table:not(.table-live) tbody tr:nth-child(5) {
+  animation-delay: 96ms;
+}
+
+.table:not(.table-live) tbody tr:nth-child(6) {
+  animation-delay: 120ms;
+}
+
+.table:not(.table-live) tbody tr:nth-child(7) {
+  animation-delay: 144ms;
+}
+
+.table:not(.table-live) tbody tr:nth-child(8) {
+  animation-delay: 168ms;
+}
+
+.table tbody tr {
+  transition: background-color var(--wos-motion-fast) ease;
+}
+
+.table-live tbody tr {
+  animation: none;
+}
+
+.stack > li.panel,
+.content .panel .panel {
+  animation: wos-fade var(--wos-motion-base) var(--wos-ease) both;
+}
+
+.empty-state {
+  animation: wos-fade var(--wos-motion-base) var(--wos-ease) both;
+}
+
+/* Feedback elements appear without shifting the layout. */
+.alert {
+  animation: wos-pop 180ms var(--wos-ease-out) both;
+}
+
+.offline-banner {
+  animation: wos-banner var(--wos-motion-base) var(--wos-ease-out) both;
+}
+
+/* Login entrance is the only deliberate, slightly slower moment. */
+.login-story {
+  animation: wos-fade var(--wos-motion-slow) var(--wos-ease-out) both;
+}
+
+.login-card {
+  animation: wos-rise var(--wos-motion-slow) var(--wos-ease-out) 60ms both;
+}
+
+.offline-card {
+  animation: wos-rise var(--wos-motion-slow) var(--wos-ease-out) both;
+}
+
+/* Interactive controls transition state without changing geometry. */
+.card {
+  transition:
+    border-color var(--wos-motion-fast) ease,
+    box-shadow var(--wos-motion-fast) ease,
+    transform var(--wos-motion-fast) var(--wos-ease);
+}
+
+/* KPI transforms are owned by Motion; only non-transform state transitions
+ * belong here. */
+.kpi {
+  transition:
+    border-color var(--wos-motion-fast) ease,
+    box-shadow var(--wos-motion-fast) ease;
+}
+
+.button {
+  transition:
+    background-color var(--wos-motion-fast) ease,
+    border-color var(--wos-motion-fast) ease,
+    box-shadow var(--wos-motion-fast) ease,
+    color var(--wos-motion-fast) ease,
+    transform var(--wos-motion-fast) var(--wos-ease);
+}
+
+.button:disabled {
+  box-shadow: none;
+  transform: none;
+}
+
+.nav-link {
+  transition:
+    background-color var(--wos-motion-fast) ease,
+    border-color var(--wos-motion-fast) ease,
+    box-shadow var(--wos-motion-fast) ease,
+    color var(--wos-motion-fast) ease,
+    transform var(--wos-motion-fast) var(--wos-ease);
+}
+
+.field input,
+.field select,
+.field textarea,
+.date-picker input,
+.language-switcher select {
+  transition:
+    background-color var(--wos-motion-fast) ease,
+    border-color var(--wos-motion-fast) ease,
+    box-shadow var(--wos-motion-fast) ease,
+    color var(--wos-motion-fast) ease;
+}
+
+.role-editor > summary {
+  border-radius: 8px;
+  transition:
+    background-color var(--wos-motion-fast) ease,
+    color var(--wos-motion-fast) ease;
+}
+
+details[open] > :not(summary) {
+  animation: wos-reveal var(--wos-motion-fast) var(--wos-ease) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kpi:hover {
+    box-shadow: var(--shadow);
+  }
+
+  .card:hover {
+    border-color: var(--wos-glass-border-strong);
+    box-shadow: var(--shadow);
+  }
+
+  .button:hover:not(:disabled) {
+    transform: translateY(-1px) scale(1.01);
+  }
+
+  .button:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .nav-link:hover {
+    transform: translateY(-1px);
+  }
+
+  .nav-link.is-active:hover {
+    transform: none;
+  }
+
+  .role-editor > summary:hover {
+    background: var(--surface-muted);
+    color: var(--accent-strong);
+  }
+
+  .field input:hover:not(:disabled),
+  .field select:hover:not(:disabled),
+  .field textarea:hover:not(:disabled),
+  .date-picker input:hover:not(:disabled) {
+    border-color: var(--wos-brand-300);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .content > .stack > *,
+  .card-grid > .card,
+  .table:not(.table-live) tbody tr,
+  .stack > li.panel,
+  .content .panel .panel,
+  .empty-state,
+  .alert,
+  .offline-banner,
+  .login-story,
+  .login-card,
+  .offline-card,
+  details[open] > :not(summary) {
+    animation: none !important;
+  }
+
+  .kpi:hover,
+  .card:hover,
+  .button:hover:not(:disabled),
+  .button:active:not(:disabled),
+  .nav-link:hover {
+    transform: none !important;
+  }
+
+  .skeleton {
+    animation: none !important;
+  }
+}

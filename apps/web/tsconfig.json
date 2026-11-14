@@ -1,0 +1,47 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",
+    "noEmit": true,
+    "allowJs": true,
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "isolatedModules": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-p4-build/types/**/*.ts",
+    ".next-p4/types/**/*.ts",
+    ".next-p5-build/types/**/*.ts",
+    ".next-p5/types/**/*.ts",
+    ".next-p6-build/types/**/*.ts",
+    ".next-p6/types/**/*.ts",
+    ".next-p7-build/types/**/*.ts",
+    ".next-p7/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    ".next-p7b/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

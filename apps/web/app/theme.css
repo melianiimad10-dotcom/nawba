@@ -1,0 +1,283 @@
+/*
+ * Workforce OS design tokens — dark technical console.
+ *
+ * One theme only: near-black graphite surfaces, white/cyan type, electric
+ * cyan accent used sparingly for actions, active state, data, and focus.
+ * Legacy aliases keep page CSS rendering while every layer is rewritten.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --wos-font-sans:
+    var(--font-inter), "Segoe UI Variable", "Segoe UI", Tahoma,
+    Arial, sans-serif;
+  --wos-font-arabic:
+    var(--font-noto-arabic), "Noto Sans Arabic", "Segoe UI", Tahoma,
+    Arial, sans-serif;
+  --wos-font-display:
+    var(--font-space-grotesk), var(--font-noto-arabic),
+    "Segoe UI Variable", "Segoe UI", Tahoma, Arial, sans-serif;
+  --wos-font-mono:
+    var(--font-plex-mono), ui-monospace, "Cascadia Mono", "Consolas",
+    "Courier New", monospace;
+  --wos-text-xs: 0.6875rem;
+  --wos-text-sm: 0.8125rem;
+  --wos-text-base: .875rem;
+  --wos-text-md: 1rem;
+  --wos-text-lg: 1.125rem;
+  --wos-text-xl: 1.375rem;
+  --wos-text-2xl: 1.75rem;
+  --wos-text-3xl: 2.25rem;
+
+  /* Brand — electric cyan */
+  --wos-brand-50: #e6fbff;
+  --wos-brand-100: #c7f6ff;
+  --wos-brand-200: #9aeeff;
+  --wos-brand-300: #67e8f9;
+  --wos-brand-400: #22d3ee;
+  --wos-brand-500: #06b6d4;
+  --wos-brand-600: #0891b2;
+  --wos-brand-700: #0e7490;
+  --wos-brand-800: #155e75;
+  --wos-brand-900: #164e63;
+  --wos-accent-contrast: #04121a;
+
+  /* Semantic */
+  --wos-success: #34d399;
+  --wos-success-soft: rgba(52, 211, 153, 0.12);
+  --wos-success-border: rgba(52, 211, 153, 0.34);
+  --wos-warning: #fbbf24;
+  --wos-warning-soft: rgba(251, 191, 36, 0.12);
+  --wos-warning-border: rgba(251, 191, 36, 0.34);
+  --wos-danger: #fb7185;
+  --wos-danger-soft: rgba(251, 113, 133, 0.12);
+  --wos-danger-border: rgba(251, 113, 133, 0.34);
+  --wos-info: #38bdf8;
+  --wos-info-soft: rgba(56, 189, 248, 0.12);
+  --wos-info-border: rgba(56, 189, 248, 0.34);
+  --wos-neutral: #94a3b8;
+  --wos-neutral-soft: rgba(148, 163, 184, 0.1);
+  --wos-neutral-border: rgba(148, 163, 184, 0.28);
+
+  /* Surfaces and text */
+  --wos-bg: #05080d;
+  --wos-bg-elevated: #080d14;
+  --wos-surface-1: #0b121a;
+  --wos-surface-2: #0f1722;
+  --wos-surface-3: #14202d;
+  --wos-surface-4: #1a2937;
+  --wos-ink: #e8f3fa;
+  --wos-ink-2: #c3d4e2;
+  --wos-muted: #8496a8;
+  --wos-muted-2: #617385;
+  --wos-border: #1a2633;
+  --wos-border-strong: #273849;
+  --wos-inverse: #04121a;
+
+  /* Glass */
+  --wos-glass-bg: linear-gradient(145deg, rgba(13, 20, 29, .78), rgba(8, 13, 20, .92));
+  --wos-glass-bg-strong: linear-gradient(
+    150deg,
+    rgba(16, 25, 36, 0.96),
+    rgba(10, 16, 24, 0.92)
+  );
+  --wos-glass-border: rgba(103, 232, 249, 0.14);
+  --wos-glass-border-strong: rgba(103, 232, 249, 0.18);
+  --wos-glass-highlight: rgba(255, 255, 255, 0.06);
+  --wos-glass-tint: rgba(34, 211, 238, 0.05);
+
+  /* Elevation */
+  --wos-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --wos-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --wos-shadow-md:
+    0 18px 48px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --wos-shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.55);
+  --wos-shadow-brand: 0 2px 12px rgba(34, 211, 238, .14);
+
+  /* Radii */
+  --wos-radius-xs: 6px;
+  --wos-radius-sm: 8px;
+  --wos-radius-md: 10px;
+  --wos-radius-lg: 12px;
+  --wos-radius-xl: 14px;
+  --wos-radius-2xl: 18px;
+  --wos-radius-pill: 999px;
+
+  /* Spacing */
+  --wos-space-1: 4px;
+  --wos-space-2: 8px;
+  --wos-space-3: 12px;
+  --wos-space-4: 16px;
+  --wos-space-5: 20px;
+  --wos-space-6: 24px;
+  --wos-space-8: 32px;
+  --wos-space-10: 40px;
+  --wos-space-12: 48px;
+
+  /* Layout */
+  --wos-sidebar-width: 264px;
+  --wos-content-max: 1600px;
+  --wos-topbar-height: 68px;
+
+  /* Motion */
+  --wos-motion-fast: 140ms;
+  --wos-motion-base: 220ms;
+  --wos-motion-slow: 320ms;
+  --wos-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
+  --wos-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Data visualisation */
+  --wos-chart-1: #22d3ee;
+  --wos-chart-2: #34d399;
+  --wos-chart-3: #fbbf24;
+  --wos-chart-4: #fb7185;
+  --wos-chart-5: #a78bfa;
+  --wos-chart-6: #38bdf8;
+
+  /* Legacy aliases for pages that still use the old token names. */
+  --bg: var(--wos-bg);
+  --surface: var(--wos-surface-1);
+  --surface-muted: var(--wos-surface-2);
+  --ink: var(--wos-ink);
+  --muted: var(--wos-muted);
+  --accent: var(--wos-brand-400);
+  --accent-strong: var(--wos-brand-300);
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --sidebar: #070c12;
+  --sidebar-muted: #8496a8;
+  --border: var(--wos-border);
+  --danger: var(--wos-danger);
+  --danger-soft: var(--wos-danger-soft);
+  --warning: var(--wos-warning);
+  --warning-soft: var(--wos-warning-soft);
+  --success: var(--wos-success);
+  --success-soft: var(--wos-success-soft);
+  --neutral: var(--wos-neutral);
+  --neutral-soft: var(--wos-neutral-soft);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: var(--wos-shadow-md);
+  --shadow-sm: var(--wos-shadow-sm);
+  --wos-stagger: 36ms;
+  --wos-control-border: #33485c;
+}
+
+/*
+ * Arabic never uses Latin-only display or mono glyphs. Headings and
+ * technical labels fall back to Noto Sans Arabic and drop negative
+ * tracking, which Arabic script does not tolerate.
+ */
+html[lang^="ar"] {
+  --wos-font-display:
+    var(--font-noto-arabic), "Noto Sans Arabic", "Segoe UI", Tahoma,
+    Arial, sans-serif;
+  --wos-font-mono:
+    var(--font-noto-arabic), "Noto Sans Arabic", "Segoe UI", Tahoma,
+    Arial, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--wos-bg);
+  color: var(--wos-ink);
+}
+
+body {
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.032) 1px, transparent 1px),
+    radial-gradient(
+      ellipse 58% 38% at 78% -8%,
+      rgba(34, 211, 238, 0.12),
+      transparent 66%
+    ),
+    radial-gradient(
+      ellipse 46% 34% at 0% 18%,
+      rgba(8, 145, 178, 0.08),
+      transparent 62%
+    ),
+    linear-gradient(180deg, #05080d 0%, #060b12 52%, #05080d 100%);
+  background-size:
+    64px 64px,
+    64px 64px,
+    auto,
+    auto,
+    auto;
+  background-attachment: fixed;
+  background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
+}
+
+html,
+body {
+  font-family: var(--wos-font-sans);
+  color: var(--wos-ink);
+}
+
+html[lang^="ar"] body {
+  font-family: var(--wos-font-arabic);
+  line-height: 1.7;
+}
+
+body {
+  font-size: var(--wos-text-base);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--wos-font-display);
+}
+
+html[lang^="ar"] h1,
+html[lang^="ar"] h2,
+html[lang^="ar"] h3,
+html[lang^="ar"] h4 {
+  letter-spacing: normal;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.32);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wos-brand-400);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-color: #263746 transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #263746;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #355068;
+  background-clip: content-box;
+}
+
+html[lang^="ar"] :is(.ui-eyebrow, .ui-stat-label, .kpi-label, .nav-group-label, .topbar-kicker, th, .card-kicker, .qr-branch-kicker, .sidebar-foot-label, .story-points span, .desk-calendar-day) {
+  letter-spacing: normal;
+}
+
+html[lang^="ar"] :is(.ui-page-header h1, .login-story h1) { line-height: 1.45; }

@@ -1,0 +1,229 @@
+/* ==========================================================================
+   Phase 6 account and self-service surfaces
+   ========================================================================== */
+
+/* Self-service */
+.me-workspace .me-today {
+  background: var(--wos-surface-1);
+  backdrop-filter: none;
+}
+
+.me-attendance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wos-space-2);
+}
+
+.me-today-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: var(--wos-space-4);
+  padding-block: var(--wos-space-3);
+  border-block: 1px solid var(--wos-border);
+}
+
+.me-metric {
+  display: grid;
+  gap: 4px;
+  padding-inline: var(--wos-space-4);
+  border-inline-start: 1px solid var(--wos-border);
+}
+
+.me-metric:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.me-metric dt {
+  color: var(--wos-muted);
+  font-size: var(--wos-text-xs);
+  font-weight: 600;
+}
+
+.me-metric dd {
+  margin: 0;
+  color: var(--wos-ink);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.me-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wos-space-4);
+}
+
+.me-stats .ui-stat-card {
+  min-height: 0;
+  background: var(--wos-surface-1);
+}
+
+.me-stats .ui-stat-card::before,
+.me-stats .ui-stat-card::after {
+  content: none;
+}
+
+.me-stats .ui-stat-top { align-items: center; }
+
+.me-tabs-head {
+  display: flex;
+  justify-content: flex-start;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.me-panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--wos-space-2);
+  flex-wrap: wrap;
+}
+
+.me-tabs .ui-table-wrap + .ui-table-wrap {
+  margin-top: var(--wos-space-4);
+}
+
+.me-notifications {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.me-notification {
+  display: flex;
+  gap: 10px;
+  padding: var(--wos-space-3);
+  border: 1px solid var(--wos-border);
+  border-radius: var(--wos-radius-md);
+  background: var(--wos-surface-2);
+}
+
+.me-notification-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--wos-brand-500);
+}
+
+.me-notification-kind {
+  margin: 0 0 2px;
+  color: var(--wos-ink);
+  font-size: var(--wos-text-sm);
+  font-weight: 700;
+}
+
+.me-notification .muted {
+  margin: 0;
+  font-size: var(--wos-text-xs);
+}
+
+@media (max-width: 900px) {
+  .me-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .me-today-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--wos-space-4);
+  }
+
+  .me-metric:nth-child(odd) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .me-stats { gap: var(--wos-space-2); }
+  .me-stats .ui-stat-card { padding: var(--wos-space-3); }
+  .me-stats .ui-stat-top { flex-wrap: wrap-reverse; gap: 6px; }
+  .me-stats .ui-stat-value { font-size: 1.4rem; line-height: 1.18; }
+  .me-stats .ui-stat-icon { width: 28px; height: 28px; }
+  .me-stats .ui-stat-icon svg { width: 16px; height: 16px; }
+
+  .me-workspace .ui-button,
+  .me-workspace .ui-segmented-option {
+    min-height: 44px;
+  }
+
+  .me-panel-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Login */
+.login-story h1 {
+  color: var(--wos-ink);
+  text-wrap: balance;
+  font-weight: 650;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.login-brand .brand-wordmark {
+  font-size: 1.05rem;
+}
+
+.login-story-points span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-form {
+  gap: var(--wos-space-4);
+}
+
+.offline-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--wos-space-3);
+}
+
+.offline-card .ui-icon-chip {
+  margin-bottom: var(--wos-space-1);
+}
+
+.login-page { background: var(--wos-bg-elevated); }
+
+.login-story { gap: 14px; padding: clamp(30px, 4vw, 64px); }
+
+.login-story::after { content: none; }
+
+.login-reader {
+  height: clamp(150px, 32vh, 350px);
+  background: url('/attendance-reader.webp') center / contain no-repeat;
+  filter: hue-rotate(41deg);
+  mix-blend-mode: lighten;
+}
+
+.login-card { border-radius: var(--wos-radius-lg); }
+
+.login-story-points svg { color: var(--wos-brand-400); }
+
+@media (max-width: 900px) {
+  .login-page { grid-template: auto 1fr / minmax(0, 1fr); }
+  .login-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(80px, 24%);
+    gap: 10px 14px;
+    padding: 20px max(18px, calc((100vw - 540px) / 2));
+  }
+  .login-story .login-brand { grid-column: 1 / -1; }
+  .login-reader { grid-area: 2 / 2 / span 2 / 3; align-self: center; width: 100%; height: 102px; background-size: contain; }
+  .login-story h1 { grid-area: 2 / 1; font-size: clamp(1.45rem, 5vw, 2.5rem); }
+  .login-story .lead { grid-area: 3 / 1; font-size: .83rem; }
+  .login-story-points { display: none; }
+  .login-panel { align-items: start; padding: 18px 16px 58px; }
+}

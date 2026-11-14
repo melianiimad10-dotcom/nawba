@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Dashboard composition
+   ========================================================================== */
+
+.dashboard-page {
+  container-type: inline-size;
+}
+
+@container (min-width: 650px) {
+  .dashboard-page > .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (min-width: 1230px) {
+  .dashboard-page > .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.kpi-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--wos-space-3);
+}
+
+.kpi-top .kpi-label {
+  margin-bottom: 6px;
+}
+
+.kpi-top .kpi-value {
+  margin-block: 0;
+}
+
+.kpi-top .ui-icon-chip {
+  flex: 0 0 auto;
+}
+
+.dashboard-approvals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wos-space-3);
+}
+
+.dashboard-approval-card {
+  display: grid;
+  gap: 6px;
+  padding: var(--wos-space-4);
+  border: 1px solid var(--wos-border);
+  border-radius: var(--wos-radius-lg);
+  background: var(--wos-surface-2);
+  color: var(--wos-ink-2);
+  text-decoration: none;
+  transition:
+    background-color var(--wos-motion-fast) ease,
+    border-color var(--wos-motion-fast) ease,
+    color var(--wos-motion-fast) ease;
+}
+
+.dashboard-approval-card:hover {
+  border-color: var(--wos-brand-300);
+  background: var(--accent-soft);
+  color: var(--wos-brand-300);
+}
+
+.dashboard-approval-card span {
+  color: var(--wos-muted);
+  font-size: var(--wos-text-xs);
+  font-weight: 600;
+}
+
+.dashboard-approval-card:hover span {
+  color: var(--wos-brand-300);
+}
+
+.dashboard-approval-card strong {
+  color: inherit;
+  font-size: var(--wos-text-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.dashboard-charts {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.4fr);
+  gap: var(--wos-space-5);
+}
+
+.dashboard-chart-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+}
+
+.dashboard-chart-panel .ui-panel-header {
+  margin-bottom: var(--wos-space-4);
+}
+
+.attendance-donut {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: var(--wos-space-3);
+}
+
+.donut-svg {
+  width: min(100%, 260px);
+  height: auto;
+}
+
+.donut-track {
+  fill: none;
+  stroke: var(--wos-surface-3);
+  stroke-width: 18;
+}
+
+.donut-segment {
+  fill: none;
+  stroke-width: 18;
+  stroke-linecap: butt;
+}
+
+.donut-segment.tone-success {
+  stroke: var(--wos-success);
+}
+
+.donut-segment.tone-warning {
+  stroke: var(--wos-warning);
+}
+
+.donut-segment.tone-danger {
+  stroke: var(--wos-danger);
+}
+
+.donut-segment.tone-neutral {
+  stroke: var(--wos-neutral);
+}
+
+.donut-value {
+  fill: var(--wos-ink);
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  font-family: var(--wos-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-label {
+  fill: var(--wos-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.donut-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donut-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wos-muted);
+  font-size: var(--wos-text-xs);
+}
+
+.donut-legend-value {
+  color: var(--wos-ink);
+  font-weight: 700;
+}
+
+.donut-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.donut-dot.tone-success {
+  background: var(--wos-success);
+}
+
+.donut-dot.tone-warning {
+  background: var(--wos-warning);
+}
+
+.donut-dot.tone-danger {
+  background: var(--wos-danger);
+}
+
+.donut-dot.tone-neutral {
+  background: var(--wos-neutral);
+}
+
+@media (max-width: 1100px) {
+  .dashboard-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-approvals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpi-top .ui-icon-chip {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-approval-card {
+    transition: none;
+  }
+}

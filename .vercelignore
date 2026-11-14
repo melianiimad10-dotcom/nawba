@@ -1,0 +1,46 @@
+# Vercel CLI upload exclusions.
+#
+# This is the repository-root fallback. If a project-level .vercelignore is
+# added later, it takes precedence and must repeat these exclusions.
+# .vercelignore filters CLI uploads; Git-triggered builds use .gitignore and
+# Vercel Environment Variables instead.
+
+# Environment files and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Local tooling and project linkage
+.vercel/
+.claude/
+.vscode/
+
+# Installed/build output
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+dist/
+**/dist/
+coverage/
+**/coverage/
+*.tsbuildinfo
+
+# Local/demo database artifacts and backups
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+*.backup
+*.bak
+pgdata/
+backups/
+
+# Explicitly excluded source bundle (not used by the app)
+sources/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

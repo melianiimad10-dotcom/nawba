@@ -1,0 +1,85 @@
+.payroll {
+  display: grid;
+  gap: 1rem;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+.pay-card {
+  padding: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+.pay-card h2,
+.pay-card p {
+  margin: 0;
+}
+.payroll form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.payroll .pay-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.payroll label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.payroll input:not([type='checkbox']),
+.payroll select {
+  padding: 0.6rem;
+  border: 1px solid #97a6b3;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: transparent;
+}
+.payroll button {
+  width: fit-content;
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  color: white;
+  background: #245748;
+  cursor: pointer;
+}
+.payroll button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pay-sheet dl {
+  margin: 0.75rem 0;
+}
+.pay-sheet dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #cbd5d8;
+}
+.pay-sheet dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+@media print {
+  body:has(.printing) * {
+    visibility: hidden;
+  }
+  body:has(.printing) .printing,
+  body:has(.printing) .printing * {
+    visibility: visible;
+  }
+  body:has(.printing) :is(header, nav, aside, button, form),
+  body:has(.printing) .payroll > :not(:has(.printing)) {
+    display: none !important;
+  }
+  .pay-sheet.printing {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    background: white;
+    color: black;
+    padding: 1cm;
+  }
+}
