@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "env": {
+    "API_URL": "https://workforce-api-imed11.onrender.com"
+  },
   "installCommand": "cd ../.. && npm ci --include=dev",
   "buildCommand": "cd ../.. && npm run build -w @workforce/shared && npm run build -w @workforce/web"
 }
