@@ -15,13 +15,27 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Audit production dependencies
-        run: npm audit --omit=dev
-        continue-on-error: true
-      - name: Resolve compatible updates in the disposable checkout
-        run: npm audit fix --package-lock-only --ignore-scripts
-        continue-on-error: true
-      - name: Show lockfile changes for review
-        run: git diff -- package-lock.json
-      - name: Verify updated production dependencies
-        run: npm audit --omit=dev
+      - name: Resolve the full lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm audit --omit=dev
+      - name: Make the verified dependency resolution available for review
+        run: |
+          node -e "const fs=require('node:fs'), z=require('node:zlib'); const data=z.gzipSync(fs.readFileSync('package-lock.json')).toString('base64'); for(let i=0;i<data.length;i+=3000) console.log('FULL_LOCK '+data.slice(i,i+3000))"
+      - name: Install and verify API and web
+        run: |
+          npm ci
+          npm run prisma:generate
+          npm run typecheck
+          npm test
+          npm run test:web
+          npm run build -w @workforce/api
+          npm run build -w @workforce/web
+      - name: Resolve the dedicated Wasmer workspaces
+        run: |
+          npm pkg delete workspaces
+          npm pkg set 'workspaces[0]=apps/web' 'workspaces[1]=packages/shared'
+          npm install --package-lock-only --ignore-scripts
+          npm ci --include=dev --workspace @workforce/web --workspace @workforce/shared
+          npm audit --omit=dev --workspace @workforce/web --workspace @workforce/shared
+          node -e "const fs=require('node:fs'),z=require('node:zlib'); const data=z.gzipSync(fs.readFileSync('package-lock.json')).toString('base64'); for(let i=0;i<data.length;i+=3000) console.log('WEB_LOCK '+data.slice(i,i+3000))"

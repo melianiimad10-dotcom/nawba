@@ -39,7 +39,10 @@ export async function POST(request: Request) {
       body: JSON.stringify(parsed.data),
     });
 
-    const response = NextResponse.json({ user: result.user });
+    const response = NextResponse.json(
+      { user: result.user },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
     response.cookies.set(SESSION_COOKIE, result.accessToken, {
       httpOnly: true,
       sameSite: 'lax',

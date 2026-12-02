@@ -230,9 +230,11 @@ export class ReportsService {
 }
 
 function csvEscape(value: string): string {
-  return /[",\n\r]/.test(value)
-    ? `"${value.replace(/"/g, '""')}"`
-    : value;
+  // Quoted CSV fields can still be evaluated as formulas by spreadsheet apps.
+  const safe = /^[\s\x00-\x1f]*[=+\-@]/.test(value) ? `'${value}` : value;
+  return /[",\n\r]/.test(safe)
+    ? `"${safe.replace(/"/g, '""')}"`
+    : safe;
 }
 
 function xmlEscape(value: string): string {

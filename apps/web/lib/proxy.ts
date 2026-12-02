@@ -53,12 +53,15 @@ export function proxyError(
             : error.status === 404
               ? messages.errors.notFound
               : fallback;
-    return NextResponse.json({ message }, { status: error.status });
+    return NextResponse.json(
+      { message },
+      { status: error.status, headers: { 'Cache-Control': 'no-store' } },
+    );
   }
 
   return NextResponse.json(
     { message: messages.errors.network },
-    { status: 502 },
+    { status: 502, headers: { 'Cache-Control': 'no-store' } },
   );
 }
 
@@ -80,7 +83,10 @@ export async function proxyJson(
 
   try {
     const result = await apiFetch<unknown>(path, init, context.token);
-    return NextResponse.json(result, { status: successStatus });
+    return NextResponse.json(result, {
+      status: successStatus,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   } catch (error) {
     return proxyError(error, context.messages, fallback);
   }
@@ -117,6 +123,7 @@ export async function proxyFile(
   }
 
   const headers = new Headers();
+  headers.set('Cache-Control', 'no-store');
   const contentType = response.headers.get('content-type');
   const disposition = response.headers.get('content-disposition');
   if (contentType) headers.set('Content-Type', contentType);
