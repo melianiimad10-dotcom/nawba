@@ -4,8 +4,8 @@
   "private": true,
   "description": "Workforce OS — multi-branch workforce management platform",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/web",
+    "packages/shared"
   ],
   "engines": {
     "node": "24.x"
