@@ -1,0 +1,33 @@
+// Build a small Next.js runtime for Wasmer's package memory limit.
+// This runs only in the Wasmer build checkout, never in the source workspace.
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = process.cwd();
+function run(args, env = process.env) {
+  const result = spawnSync('npm', args, { cwd: root, env, stdio: 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+run(['run', 'build', '-w', '@workforce/shared']);
+run(['run', 'build', '-w', '@workforce/web'], { ...process.env, WOS_WASMER_BUILD: '1' });
+
+const web = join(root, 'apps', 'web');
+const build = join(web, '.next');
+const standalone = join(build, 'standalone');
+const runtime = join(root, 'web-runtime');
+const packagedWeb = join(standalone, 'apps', 'web');
+if (!existsSync(join(packagedWeb, 'server.js'))) {
+  throw new Error('Next.js standalone server was not generated');
+}
+cpSync(join(web, 'public'), join(packagedWeb, 'public'), { recursive: true });
+mkdirSync(join(packagedWeb, '.next'), { recursive: true });
+cpSync(join(build, 'static'), join(packagedWeb, '.next', 'static'), { recursive: true });
+renameSync(standalone, runtime);
+for (const entry of ['apps', 'packages', 'prisma', 'docs', 'scripts', 'node_modules', 'package-lock.json']) {
+  rmSync(join(root, entry), { recursive: true, force: true });
+}
+writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'workforce-wasmer-web', version: '0.1.0', private: true }) + '\n');
+mkdirSync(join(root, 'node_modules'));
+console.log('Standalone web runtime ready:', join(runtime, 'apps', 'web', 'server.js'));
