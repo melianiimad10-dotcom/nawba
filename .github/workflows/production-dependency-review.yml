@@ -1,0 +1,27 @@
+name: Production dependency review
+on:
+  push:
+    branches: [security/dependency-review]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+        continue-on-error: true
+      - name: Resolve compatible updates in the disposable checkout
+        run: npm audit fix --package-lock-only --ignore-scripts
+        continue-on-error: true
+      - name: Show lockfile changes for review
+        run: git diff -- package-lock.json
+      - name: Verify updated production dependencies
+        run: npm audit --omit=dev
