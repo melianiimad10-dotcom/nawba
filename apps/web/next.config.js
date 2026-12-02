@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+const path = require('node:path');
 const isDevelopment = process.env.NODE_ENV !== 'production';
 
 const contentSecurityPolicy = [
@@ -15,6 +16,10 @@ const contentSecurityPolicy = [
 
 const nextConfig = {
   reactStrictMode: true,
+  ...(process.env.WOS_WASMER_BUILD === '1' && {
+    output: 'standalone',
+    outputFileTracingRoot: path.resolve(__dirname, '../..'),
+  }),
   transpilePackages: ['@workforce/shared'],
   eslint: {
     ignoreDuringBuilds: true,
