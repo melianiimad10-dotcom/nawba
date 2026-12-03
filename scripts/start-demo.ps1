@@ -2,7 +2,22 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $dbContainer = 'workforce-demo-db'
-$dbUrl = 'postgresql://workforce:workforce@localhost:55432/workforce?schema=public'
+# Credentials must be supplied by the caller, never shared defaults.
+$dbUrl = $env:DEMO_DATABASE_URL
+if (-not $dbUrl) { throw 'DEMO_DATABASE_URL is required.' }
+$database = [Uri]$dbUrl
+if ($database.Host -notin @('localhost', '127.0.0.1')) {
+    throw 'The demo launcher only supports a local PostgreSQL database.'
+}
+if ($database.Port -ne 55432) { throw 'Use port 55432 for the local demo database.' }
+$credentials = $database.UserInfo.Split(':', 2)
+if ($credentials.Length -ne 2) { throw 'DEMO_DATABASE_URL requires database credentials.' }
+$env:POSTGRES_USER = [Uri]::UnescapeDataString($credentials[0])
+$env:POSTGRES_PASSWORD = [Uri]::UnescapeDataString($credentials[1])
+$env:POSTGRES_DB = $database.AbsolutePath.TrimStart('/')
+if (-not $env:POSTGRES_PASSWORD -or -not $env:POSTGRES_DB) {
+    throw 'Database password and name are required.'
+}
 
 $running = docker ps --filter "name=$dbContainer" --format '{{.Names}}'
 if (-not $running) {
@@ -11,10 +26,10 @@ if (-not $running) {
         docker start $dbContainer | Out-Null
     } else {
         docker run --name $dbContainer `
-            -e POSTGRES_USER=workforce `
-            -e POSTGRES_PASSWORD=workforce `
-            -e POSTGRES_DB=workforce `
-            -p 55432:5432 -d postgres:16 | Out-Null
+            -e POSTGRES_USER `
+            -e POSTGRES_PASSWORD `
+            -e POSTGRES_DB `
+            -p 127.0.0.1:55432:5432 -d postgres:16 | Out-Null
     }
     Start-Sleep -Seconds 4
 }

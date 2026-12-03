@@ -1,16 +1,20 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
+import { Button } from '@/components/ui/button';
+import { useI18n } from '@/lib/i18n/client';
+import { interpolate } from '@/lib/i18n/interpolate';
+import { MANAGEABLE_ROLES } from '@/lib/user-roles';
 import type {
   BranchListItem,
   CreateUserResponse,
   EmployeeListItem,
 } from '@workforce/shared';
-import { Button } from '@/components/ui/button';
-import { interpolate } from '@/lib/i18n/interpolate';
-import { useI18n } from '@/lib/i18n/client';
-import { MANAGEABLE_ROLES } from '@/lib/user-roles';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 export function CreateUserForm({
   branches,
@@ -86,13 +90,7 @@ export function CreateUserForm({
         setError(
           response.status === 409
             ? t.emailTaken
-            : response.status === 401
-              ? messages.errors.unauthorized
-              : response.status === 403
-                ? messages.errors.forbidden
-                : response.status === 400
-                  ? messages.errors.validation
-                  : t.errorCreate,
+            : apiErrorMessage(response.status, messages.errors, t.errorCreate),
         );
         return;
       }
@@ -214,16 +212,8 @@ export function CreateUserForm({
         </Button>
       </div>
 
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {success ? (
-        <p className="alert alert-success" role="status">
-          {success}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
+      <FormFeedback success={success} />
     </form>
   );
 }

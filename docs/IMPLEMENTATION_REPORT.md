@@ -115,7 +115,7 @@ Date: 2026-11-09
 
 ### Demo employee account
 
-- Seed creates `employee.demo@example.test` / `EmployeeDemo2026!`.
+- Seed creates `employee.demo@example.test` / the value of `DEMO_EMPLOYEE_PASSWORD`.
 - Account is linked to `SM-007` in the Algiers branch, employee role only.
 - Existing account is reset idempotently (password, employee link, branch,
   active status, lockout, token version, roles).
@@ -169,6 +169,6 @@ Remaining:
 ## Demo login
 
 - URL: `http://localhost:3002` when using `scripts/start-demo.ps1`.
-- Employee: `employee.demo@example.test` / `EmployeeDemo2026!`.
+- Employee: `employee.demo@example.test` / the value of `DEMO_EMPLOYEE_PASSWORD`.
 - Administrator: `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` from `.env`
   (never printed by the seed).

@@ -1,11 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import type { MyAttendanceDayDto } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n/client';
 import { enqueueAttendanceEvent } from '@/lib/offline/queue';
+import type { MyAttendanceDayDto } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 export function SelfAttendanceActions({
   today,
@@ -47,13 +51,7 @@ export function SelfAttendanceActions({
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.actionError,
+          apiErrorMessage(response.status, messages.errors, t.actionError),
         );
         return;
       }
@@ -95,9 +93,7 @@ export function SelfAttendanceActions({
   return (
     <div className="stack">
       {actions.length === 0 ? (
-        <p className="muted">
-          {messages.status[today.status]}
-        </p>
+        <p className="muted">{messages.status[today.status]}</p>
       ) : (
         <div className="me-attendance-actions">
           {actions.map((action) => (
@@ -110,24 +106,14 @@ export function SelfAttendanceActions({
               disabled={pending !== null}
               onClick={() => record(action.type)}
             >
-              {pending === action.type
-                ? t.working
-                : action.label}
+              {pending === action.type ? t.working : action.label}
             </Button>
           ))}
         </div>
       )}
 
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {success ? (
-        <p className="alert alert-success" role="status">
-          {success}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
+      <FormFeedback success={success} />
     </div>
   );
 }
