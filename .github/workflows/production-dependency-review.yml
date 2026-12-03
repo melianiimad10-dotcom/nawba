@@ -20,7 +20,7 @@ jobs:
           npm update postcss --package-lock-only --ignore-scripts
           npm ls postcss glob minimatch --all || true
           npm audit || true
-          npm audit --omit=dev || true
+          npm audit --omit=dev
       - name: Make the verified dependency resolution available for review
         run: |
           node -e "const fs=require('node:fs'), z=require('node:zlib'); const data=z.gzipSync(fs.readFileSync('package-lock.json')).toString('base64'); for(let i=0;i<data.length;i+=3000) console.log('FULL_LOCK '+data.slice(i,i+3000))"
