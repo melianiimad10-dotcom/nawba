@@ -7,7 +7,12 @@ export function isSameOrigin(request: Request): boolean {
 
   const origin = request.headers.get('origin');
   if (!origin) {
-    return true;
+    return site === 'same-origin';
+  }
+
+  const publicOrigin = process.env.WEB_PUBLIC_ORIGIN;
+  if (publicOrigin) {
+    return origin === publicOrigin;
   }
 
   const host = request.headers.get('host');
@@ -15,9 +20,10 @@ export function isSameOrigin(request: Request): boolean {
     return false;
   }
 
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
+  // Production proxies terminate TLS before forwarding to Next.js.
+  const loopback = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
+  const protocol = process.env.NODE_ENV === 'production' && !loopback
+    ? 'https:'
+    : new URL(request.url).protocol;
+  return origin === `${protocol}//${host.toLowerCase()}`;
 }

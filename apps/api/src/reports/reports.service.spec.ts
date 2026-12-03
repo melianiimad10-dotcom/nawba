@@ -283,6 +283,34 @@ describe('ReportsService', () => {
     expect(csv).toContain('"Doe, ""Jane"""');
   });
 
+  it('prevents spreadsheet formulas in untrusted CSV cells', () => {
+    const report: AttendanceReport = {
+      from: '2026-11-08',
+      to: '2026-11-08',
+      rows: [
+        {
+          ...presentRow,
+          employeeNumber: '=1+1',
+          employeeName: '  @SUM(1,2)',
+          branchName: '-HYPERLINK("https://example.com")',
+        },
+      ],
+      totals: {
+        days: 1,
+        present: 1,
+        late: 0,
+        absent: 0,
+        missingCheckout: 0,
+        totalWorkedMinutes: 480,
+      },
+    };
+
+    const csv = service.toCsv(report);
+    expect(csv).toContain("'=1+1");
+    expect(csv).toContain('"\'  @SUM(1,2)"');
+    expect(csv).toContain('"\'-HYPERLINK(""https://example.com"")"');
+  });
+
   it('escapes XML special characters in the spreadsheet export', () => {
     const report: AttendanceReport = {
       from: '2026-11-08',
