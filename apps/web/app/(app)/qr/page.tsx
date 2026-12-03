@@ -1,10 +1,3 @@
-import type {
-  PagedResult,
-  QrCodeDto,
-  QrScanDto,
-  QrScanResult,
-} from '@workforce/shared';
-import { redirect } from 'next/navigation';
 import {
   AlertCircle,
   Clock3,
@@ -13,7 +6,6 @@ import {
   ShieldCheck,
 } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -26,55 +18,23 @@ import { interpolate } from '@/lib/i18n/interpolate';
 import { getI18n } from '@/lib/i18n/server';
 import { canManageQr } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
-import { QrCodeActions } from './qr-code-actions';
-import { QrLinkActions } from './qr-link-actions';
-
-const PAGE_SIZE = 20;
-
-const RESULT_VALUES: QrScanResult[] = [
-  'success',
-  'expired',
-  'replayed',
-  'disabled',
-  'wrong_branch',
-  'invalid_token',
-  'duplicate',
-  'invalid_sequence',
-  'off_shift',
-  'employee_inactive',
-];
-
-function readString(
-  value: string | string[] | undefined,
-): string {
-  return typeof value === 'string' ? value : '';
-}
-
-function readPage(
-  value: string | string[] | undefined,
-): number {
-  const parsed = Number(readString(value));
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
-}
-
-function resultTone(
-  result: QrScanResult,
-): 'success' | 'warning' | 'danger' {
-  if (result === 'success') return 'success';
-  if (
-    result === 'expired' ||
-    result === 'replayed' ||
-    result === 'duplicate' ||
-    result === 'off_shift'
-  ) {
-    return 'warning';
-  }
-  return 'danger';
-}
-
-function emptyScans(page: number): PagedResult<QrScanDto> {
-  return { items: [], total: 0, page, pageSize: PAGE_SIZE };
-}
+import type {
+  PagedResult,
+  QrCodeDto,
+  QrScanDto,
+  QrScanResult,
+} from '@workforce/shared';
+import { redirect } from 'next/navigation';
+import {
+  BranchQrCard,
+  emptyScans,
+  PAGE_SIZE,
+  QrHistoryFilters,
+  readPage,
+  readString,
+  RESULT_VALUES,
+  resultTone,
+} from './page-sections';
 
 export default async function QrPage({
   searchParams,
@@ -100,9 +60,7 @@ export default async function QrPage({
   const branchId = readString(params.branchId);
   const search = readString(params.search);
   const resultParam = readString(params.result);
-  const result = RESULT_VALUES.includes(
-    resultParam as QrScanResult,
-  )
+  const result = RESULT_VALUES.includes(resultParam as QrScanResult)
     ? (resultParam as QrScanResult)
     : '';
 
@@ -116,9 +74,7 @@ export default async function QrPage({
   if (search) scanQuery.set('search', search);
 
   const [codes, scans] = await Promise.all([
-    apiFetch<QrCodeDto[]>('/api/qr-codes', {}, token).catch(
-      () => null,
-    ),
+    apiFetch<QrCodeDto[]>('/api/qr-codes', {}, token).catch(() => null),
     apiFetch<PagedResult<QrScanDto>>(
       `/api/qr-scans?${scanQuery.toString()}`,
       {},
@@ -127,11 +83,9 @@ export default async function QrPage({
   ]);
 
   const activeCodes =
-    codes?.filter((code) => code.status === 'active').length ??
-    0;
+    codes?.filter((code) => code.status === 'active').length ?? 0;
   const disabledCodes =
-    codes?.filter((code) => code.status === 'disabled').length ??
-    0;
+    codes?.filter((code) => code.status === 'disabled').length ?? 0;
   const now = Date.now();
   const expiringSoon =
     codes?.filter((code) => {
@@ -149,10 +103,7 @@ export default async function QrPage({
 
   const branchOptions = Array.from(
     new Map(
-      (codes ?? []).map((code) => [
-        code.branchId,
-        code.branchName,
-      ]),
+      (codes ?? []).map((code) => [code.branchId, code.branchName]),
     ).entries(),
   ).map(([id, name]) => ({ id, name }));
 
@@ -201,9 +152,7 @@ export default async function QrPage({
               label={t.disabledCodes}
               value={disabledCodes}
               tone="danger"
-              icon={
-                <AlertCircle size={20} aria-hidden="true" />
-              }
+              icon={<AlertCircle size={20} aria-hidden="true" />}
             />
             <StatCard
               label={t.expiringSoon}
@@ -230,117 +179,18 @@ export default async function QrPage({
               title={t.noActiveToken}
             />
           ) : (
-            <section
-              className="qr-branch-grid"
-              aria-label={t.title}
-            >
+            <section className="qr-branch-grid" aria-label={t.title}>
               {codes.map((code) => {
-                const hasCode =
-                  code.status === 'active' && Boolean(code.svg);
+                const hasCode = code.status === 'active' && Boolean(code.svg);
 
                 return (
-                  <article
-                    className="qr-branch-card"
-                    key={code.branchId}
-                  >
-                    <div className="qr-branch-head">
-                      <div>
-                        <p className="qr-branch-kicker">
-                          {t.branch}
-                        </p>
-                        <h2>{code.branchName}</h2>
-                        <p className="muted">
-                          {code.tokenExpiresAt
-                            ? `${t.tokenExpires}: ${formatDateTime(
-                                code.tokenExpiresAt,
-                                user.timezone,
-                                locale,
-                              )}`
-                            : t.noActiveToken}
-                        </p>
-                      </div>
-                      <Badge
-                        tone={
-                          code.status === 'active'
-                            ? 'success'
-                            : 'danger'
-                        }
-                        dot
-                      >
-                        {code.status === 'active'
-                          ? t.active
-                          : t.disabled}
-                      </Badge>
-                    </div>
-
-                    <div className="qr-branch-body">
-                      <div
-                        className={`qr-code-frame${
-                          hasCode ? '' : ' is-empty'
-                        }`}
-                      >
-                        {hasCode && code.svg ? (
-                          <img
-                            className="qr-image"
-                            alt={interpolate(t.svgAlt, {
-                              branch: code.branchName,
-                            })}
-                            src={`data:image/svg+xml;utf8,${encodeURIComponent(
-                              code.svg,
-                            )}`}
-                            width={220}
-                            height={220}
-                          />
-                        ) : (
-                          <div className="qr-code-empty">
-                            <QrCode
-                              size={28}
-                              aria-hidden="true"
-                            />
-                            <p>{t.noActiveToken}</p>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="qr-branch-details">
-                        <p className="qr-code-hint">
-                          {t.codeHint}
-                        </p>
-
-                        {code.scanUrl ? (
-                          <ButtonLink
-                            href={code.scanUrl}
-                            variant="secondary"
-                            size="sm"
-                          >
-                            {t.scanUrl}
-                          </ButtonLink>
-                        ) : null}
-
-                        <QrLinkActions
-                          scanUrl={code.scanUrl}
-                          svg={code.svg}
-                          fileName={`qr-${code.branchId}.svg`}
-                        />
-
-                        <div className="qr-branch-actions">
-                          <QrCodeActions
-                            branchId={code.branchId}
-                            status={code.status}
-                          />
-                        </div>
-
-                        <p className="qr-updated">
-                          {t.lastUpdated}:{' '}
-                          {formatDateTime(
-                            code.updatedAt,
-                            user.timezone,
-                            locale,
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
+                  <BranchQrCard
+                    code={code}
+                    t={t}
+                    user={user}
+                    locale={locale}
+                    hasCode={hasCode}
+                  />
                 );
               })}
             </section>
@@ -355,49 +205,16 @@ export default async function QrPage({
           actions={<Badge tone="neutral">{scans.total}</Badge>}
         />
 
-        <form method="get" className="qr-filter-bar">
-          <label className="field">
-            <span>{t.result}</span>
-            <select name="result" defaultValue={result}>
-              <option value="">{t.allResults}</option>
-              {RESULT_VALUES.map((value) => (
-                <option key={value} value={value}>
-                  {t.results[value]}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field">
-            <span>{t.branch}</span>
-            <select name="branchId" defaultValue={branchId}>
-              <option value="">{t.allBranches}</option>
-              {branchOptions.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field">
-            <span>{t.employee}</span>
-            <input
-              name="search"
-              defaultValue={search}
-              placeholder={t.searchPlaceholder}
-            />
-          </label>
-
-          <div className="form-actions">
-            <Button type="submit" variant="primary" size="sm">
-              {messages.common.show}
-            </Button>
-            <ButtonLink href="/qr" variant="secondary" size="sm">
-              {t.resetFilters}
-            </ButtonLink>
-          </div>
-        </form>
+        {
+          <QrHistoryFilters
+            t={t}
+            result={result}
+            branchId={branchId}
+            branchOptions={branchOptions}
+            search={search}
+            messages={messages}
+          />
+        }
 
         {scans.items.length === 0 ? (
           <EmptyState
@@ -407,9 +224,7 @@ export default async function QrPage({
         ) : (
           <TableWrap>
             <Table>
-              <caption className="sr-only">
-                {t.scanHistory}
-              </caption>
+              <caption className="sr-only">{t.scanHistory}</caption>
               <thead>
                 <tr>
                   <th scope="col">{t.employee}</th>
@@ -425,41 +240,26 @@ export default async function QrPage({
                   <tr key={scan.id}>
                     <td>
                       <div className="qr-scan-employee">
-                        <span className="person-name">
-                          {scan.employeeName}
-                        </span>
+                        <span className="person-name">{scan.employeeName}</span>
                         <span className="person-meta">
                           <bdi>{scan.employeeNumber}</bdi>
                         </span>
                       </div>
                     </td>
-                    <td>
-                      {scan.branchName ??
-                        messages.common.notAvailable}
-                    </td>
+                    <td>{scan.branchName ?? messages.common.notAvailable}</td>
                     <td>
                       {scan.action
                         ? t.actions[scan.action]
                         : messages.common.notAvailable}
                     </td>
                     <td>
-                      <Badge
-                        tone={resultTone(scan.result)}
-                        dot
-                      >
+                      <Badge tone={resultTone(scan.result)} dot>
                         {t.results[scan.result]}
                       </Badge>
                     </td>
+                    <td>{scan.reason ?? messages.common.notAvailable}</td>
                     <td>
-                      {scan.reason ??
-                        messages.common.notAvailable}
-                    </td>
-                    <td>
-                      {formatDateTime(
-                        scan.occurredAt,
-                        user.timezone,
-                        locale,
-                      )}
+                      {formatDateTime(scan.occurredAt, user.timezone, locale)}
                     </td>
                   </tr>
                 ))}

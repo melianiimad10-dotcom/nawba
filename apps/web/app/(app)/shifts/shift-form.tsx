@@ -1,23 +1,23 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import type { BranchListItem } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import type { BranchListItem } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 function toMinutes(value: string): number {
   const [hours, minutes] = value.split(':').map(Number);
   return (hours ?? 0) * 60 + (minutes ?? 0);
 }
 
-export function ShiftForm({
-  branches,
-}: {
-  branches: BranchListItem[];
-}) {
+export function ShiftForm({ branches }: { branches: BranchListItem[] }) {
   const router = useRouter();
   const { messages } = useI18n();
   const t = messages.shifts;
@@ -25,17 +25,13 @@ export function ShiftForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const [branchId, setBranchId] = useState(
-    branches[0]?.id ?? '',
-  );
+  const [branchId, setBranchId] = useState(branches[0]?.id ?? '');
   const [name, setName] = useState('');
   const [start, setStart] = useState('08:00');
   const [end, setEnd] = useState('17:00');
   const [breakMinutes, setBreakMinutes] = useState(60);
   const [graceMinutes, setGraceMinutes] = useState(10);
-  const [workingDays, setWorkingDays] = useState<number[]>([
-    1, 2, 3, 4, 5,
-  ]);
+  const [workingDays, setWorkingDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [overtimeEligible, setOvertimeEligible] = useState(true);
   const [effectiveFrom, setEffectiveFrom] = useState(
     new Date().toISOString().slice(0, 10),
@@ -76,13 +72,7 @@ export function ShiftForm({
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.createError,
+          apiErrorMessage(response.status, messages.errors, t.createError),
         );
         return;
       }
@@ -98,12 +88,7 @@ export function ShiftForm({
   }
 
   if (branches.length === 0) {
-    return (
-      <EmptyState
-        title={t.noBranches}
-        hint={t.noBranchesHint}
-      />
-    );
+    return <EmptyState title={t.noBranches} hint={t.noBranchesHint} />;
   }
 
   return (
@@ -113,9 +98,7 @@ export function ShiftForm({
           <select
             {...props}
             value={branchId}
-            onChange={(event) =>
-              setBranchId(event.target.value)
-            }
+            onChange={(event) => setBranchId(event.target.value)}
             disabled={pending}
           >
             {branches.map((branch) => (
@@ -174,9 +157,7 @@ export function ShiftForm({
             min={0}
             max={240}
             value={breakMinutes}
-            onChange={(event) =>
-              setBreakMinutes(Number(event.target.value))
-            }
+            onChange={(event) => setBreakMinutes(Number(event.target.value))}
             disabled={pending}
           />
         )}
@@ -190,9 +171,7 @@ export function ShiftForm({
             min={0}
             max={120}
             value={graceMinutes}
-            onChange={(event) =>
-              setGraceMinutes(Number(event.target.value))
-            }
+            onChange={(event) => setGraceMinutes(Number(event.target.value))}
             disabled={pending}
           />
         )}
@@ -223,9 +202,7 @@ export function ShiftForm({
         <input
           type="checkbox"
           checked={overtimeEligible}
-          onChange={(event) =>
-            setOvertimeEligible(event.target.checked)
-          }
+          onChange={(event) => setOvertimeEligible(event.target.checked)}
           disabled={pending}
         />
       </label>
@@ -236,9 +213,7 @@ export function ShiftForm({
             {...props}
             type="date"
             value={effectiveFrom}
-            onChange={(event) =>
-              setEffectiveFrom(event.target.value)
-            }
+            onChange={(event) => setEffectiveFrom(event.target.value)}
             required
             disabled={pending}
           />
@@ -251,9 +226,7 @@ export function ShiftForm({
             {...props}
             type="date"
             value={effectiveTo}
-            onChange={(event) =>
-              setEffectiveTo(event.target.value)
-            }
+            onChange={(event) => setEffectiveTo(event.target.value)}
             disabled={pending}
           />
         )}
@@ -270,16 +243,8 @@ export function ShiftForm({
         </Button>
       </div>
 
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {success ? (
-        <p className="alert alert-success" role="status">
-          {success}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
+      <FormFeedback success={success} />
     </form>
   );
 }

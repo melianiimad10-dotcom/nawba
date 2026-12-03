@@ -1,19 +1,19 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import type { BranchListItem } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Pencil } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import type { BranchListItem } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
-export function BranchEditForm({
-  branch,
-}: {
-  branch: BranchListItem;
-}) {
+export function BranchEditForm({ branch }: { branch: BranchListItem }) {
   const router = useRouter();
   const { messages } = useI18n();
   const t = messages.branches;
@@ -31,27 +31,18 @@ export function BranchEditForm({
     setSuccess(null);
 
     try {
-      const response = await fetch(
-        `/api/branches/${branch.id}`,
-        {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: name.trim(),
-            address: address.trim() || null,
-          }),
-        },
-      );
+      const response = await fetch(`/api/branches/${branch.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          address: address.trim() || null,
+        }),
+      });
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.updateError,
+          apiErrorMessage(response.status, messages.errors, t.updateError),
         );
         return;
       }
@@ -104,9 +95,7 @@ export function BranchEditForm({
               <input
                 {...props}
                 value={address}
-                onChange={(event) =>
-                  setAddress(event.target.value)
-                }
+                onChange={(event) => setAddress(event.target.value)}
                 maxLength={255}
                 disabled={pending}
               />
@@ -125,16 +114,8 @@ export function BranchEditForm({
             </Button>
           </div>
 
-          {error ? (
-            <p className="alert alert-danger" role="alert">
-              {error}
-            </p>
-          ) : null}
-          {success ? (
-            <p className="alert alert-success" role="status">
-              {success}
-            </p>
-          ) : null}
+          <FormFeedback error={error} />
+          <FormFeedback success={success} />
         </form>
       </Drawer>
     </>

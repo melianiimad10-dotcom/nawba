@@ -1,10 +1,14 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import type { BranchListItem } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { EmptyState } from '@/components/ui/empty-state';
 import { useI18n } from '@/lib/i18n/client';
+import type { BranchListItem } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 const employmentTypes = [
   'full_time',
@@ -65,13 +69,7 @@ export function CreateEmployeeForm({
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.errorCreate,
+          apiErrorMessage(response.status, messages.errors, t.errorCreate),
         );
         return;
       }
@@ -95,12 +93,7 @@ export function CreateEmployeeForm({
   }
 
   if (branches.length === 0) {
-    return (
-      <EmptyState
-        title={t.noBranches}
-        hint={t.noBranchesHint}
-      />
-    );
+    return <EmptyState title={t.noBranches} hint={t.noBranchesHint} />;
   }
 
   return (
@@ -120,9 +113,7 @@ export function CreateEmployeeForm({
         <input
           dir="ltr"
           value={form.employeeNumber}
-          onChange={(event) =>
-            update('employeeNumber', event.target.value)
-          }
+          onChange={(event) => update('employeeNumber', event.target.value)}
           required
           disabled={pending}
           placeholder={t.employeeNumberPlaceholder}
@@ -174,9 +165,7 @@ export function CreateEmployeeForm({
         <span>{t.fields.employmentType}</span>
         <select
           value={form.employmentType}
-          onChange={(event) =>
-            update('employmentType', event.target.value)
-          }
+          onChange={(event) => update('employmentType', event.target.value)}
           disabled={pending}
         >
           {employmentTypes.map((value) => (
@@ -207,16 +196,8 @@ export function CreateEmployeeForm({
         </button>
       </div>
 
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {success ? (
-        <p className="alert alert-success" role="status">
-          {success}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
+      <FormFeedback success={success} />
     </form>
   );
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const uuidSchema = z.string().uuid();
+export const uuidSchema = z.guid();
 export const emailSchema = z.string().email().max(254);
 export const languageSchema = z.enum(['ar', 'fr', 'en']);
 

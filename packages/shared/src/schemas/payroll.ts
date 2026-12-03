@@ -4,7 +4,7 @@ export const payrollMonth = z.string().regex(/^2026-(0[1-9]|1[0-2])$/);
 const money = z.number().int().min(0).max(1_000_000_000);
 export const payrollDraft = z
   .object({
-    employeeId: z.string().uuid(),
+    employeeId: z.guid(),
     month: payrollMonth,
     revision: z.number().int().nonnegative(),
     base: money.min(2_400_000),

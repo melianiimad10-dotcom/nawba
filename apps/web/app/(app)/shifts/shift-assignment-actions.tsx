@@ -1,11 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import type { ShiftAssignmentDto } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Clock3 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n/client';
+import type { ShiftAssignmentDto } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 export function ShiftAssignmentActions({
   assignment,
@@ -33,15 +37,7 @@ export function ShiftAssignmentActions({
       );
 
       if (!response.ok) {
-        setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.endError,
-        );
+        setError(apiErrorMessage(response.status, messages.errors, t.endError));
         return;
       }
 
@@ -66,11 +62,7 @@ export function ShiftAssignmentActions({
       >
         {pending ? t.ending : t.endAssignment}
       </Button>
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
     </div>
   );
 }

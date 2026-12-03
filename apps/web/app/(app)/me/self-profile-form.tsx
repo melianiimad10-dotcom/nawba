@@ -1,13 +1,17 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import type { MyProfileDto } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Pencil } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import type { MyProfileDto } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 export function SelfProfileForm({
   employee,
@@ -45,22 +49,14 @@ export function SelfProfileForm({
         body: JSON.stringify({
           phone: form.phone.trim(),
           address: form.address.trim(),
-          emergencyContactName:
-            form.emergencyContactName.trim(),
-          emergencyContactPhone:
-            form.emergencyContactPhone.trim(),
+          emergencyContactName: form.emergencyContactName.trim(),
+          emergencyContactPhone: form.emergencyContactPhone.trim(),
         }),
       });
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.profileError,
+          apiErrorMessage(response.status, messages.errors, t.profileError),
         );
         return;
       }
@@ -100,9 +96,7 @@ export function SelfProfileForm({
                 {...props}
                 dir="ltr"
                 value={form.phone}
-                onChange={(event) =>
-                  update('phone', event.target.value)
-                }
+                onChange={(event) => update('phone', event.target.value)}
                 disabled={pending}
               />
             )}
@@ -113,47 +107,33 @@ export function SelfProfileForm({
               <input
                 {...props}
                 value={form.address}
-                onChange={(event) =>
-                  update('address', event.target.value)
-                }
+                onChange={(event) => update('address', event.target.value)}
                 disabled={pending}
               />
             )}
           </Field>
 
-          <Field
-            id="me-emergency-name"
-            label={t.emergencyContactName}
-          >
+          <Field id="me-emergency-name" label={t.emergencyContactName}>
             {(props) => (
               <input
                 {...props}
                 value={form.emergencyContactName}
                 onChange={(event) =>
-                  update(
-                    'emergencyContactName',
-                    event.target.value,
-                  )
+                  update('emergencyContactName', event.target.value)
                 }
                 disabled={pending}
               />
             )}
           </Field>
 
-          <Field
-            id="me-emergency-phone"
-            label={t.emergencyContactPhone}
-          >
+          <Field id="me-emergency-phone" label={t.emergencyContactPhone}>
             {(props) => (
               <input
                 {...props}
                 dir="ltr"
                 value={form.emergencyContactPhone}
                 onChange={(event) =>
-                  update(
-                    'emergencyContactPhone',
-                    event.target.value,
-                  )
+                  update('emergencyContactPhone', event.target.value)
                 }
                 disabled={pending}
               />
@@ -172,16 +152,8 @@ export function SelfProfileForm({
             </Button>
           </div>
 
-          {error ? (
-            <p className="alert alert-danger" role="alert">
-              {error}
-            </p>
-          ) : null}
-          {success ? (
-            <p className="alert alert-success" role="status">
-              {success}
-            </p>
-          ) : null}
+          <FormFeedback error={error} />
+          <FormFeedback success={success} />
         </form>
       </Drawer>
     </>

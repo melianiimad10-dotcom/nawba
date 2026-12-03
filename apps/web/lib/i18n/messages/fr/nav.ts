@@ -1,0 +1,31 @@
+import type { Messages } from '../ar';
+
+/** nav messages kept together so translations can be reviewed by domain. */
+export const nav: Messages['nav'] = {
+  dashboard: 'Tableau de bord',
+  attendance: 'Présence',
+  employees: 'Employés',
+  branches: 'Agences',
+  users: 'Comptes',
+  me: 'Mon espace',
+  requests: 'Demandes',
+  reports: 'Rapports',
+  dashboardHint: "Aujourd'hui",
+  attendanceHint: 'Présence',
+  employeesHint: 'Employés',
+  branchesHint: 'Agences',
+  usersHint: 'Utilisateurs',
+  meHint: 'Mon profil',
+  requestsHint: 'Approbations',
+  reportsHint: 'Rapports',
+  payroll: 'Paie',
+  qr: 'Codes QR',
+  qrHint: 'Codes des agences',
+  scan: 'Scanner QR',
+  scanHint: 'Pointage',
+  shifts: 'Postes',
+  shiftsHint: 'Plannings',
+  groupOverview: 'Vue d’ensemble',
+  groupOperations: 'Opérations',
+  groupOrganization: 'Organisation',
+};

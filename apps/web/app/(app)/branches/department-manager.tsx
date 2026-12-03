@@ -1,13 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import type { BranchListItem } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
 import { Users } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import type { BranchListItem } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 interface DepartmentItem {
   id: string;
@@ -113,10 +115,7 @@ export function DepartmentManager({
     ) : (
       <div className="department-chips">
         {departments.map((department) => (
-          <span
-            className="department-chip"
-            key={department.id}
-          >
+          <span className="department-chip" key={department.id}>
             {department.name}
           </span>
         ))}
@@ -153,14 +152,9 @@ export function DepartmentManager({
           ) : (
             <ul className="department-list">
               {departments.map((department) => (
-                <li
-                  className="department-row"
-                  key={department.id}
-                >
+                <li className="department-row" key={department.id}>
                   <div className="department-row-head">
-                    <span className="person-name">
-                      {department.name}
-                    </span>
+                    <span className="person-name">{department.name}</span>
                     <Button
                       type="button"
                       variant="ghost"
@@ -204,9 +198,7 @@ export function DepartmentManager({
                           type="submit"
                           variant="primary"
                           size="sm"
-                          loading={
-                            pending === department.id
-                          }
+                          loading={pending === department.id}
                           disabled={pending !== null}
                         >
                           {pending === department.id
@@ -227,9 +219,7 @@ export function DepartmentManager({
                 <input
                   {...props}
                   value={newName}
-                  onChange={(event) =>
-                    setNewName(event.target.value)
-                  }
+                  onChange={(event) => setNewName(event.target.value)}
                   required
                   minLength={2}
                   maxLength={120}
@@ -244,9 +234,7 @@ export function DepartmentManager({
                 loading={pending === 'create'}
                 disabled={pending !== null}
               >
-                {pending === 'create'
-                  ? t.creating
-                  : t.createDepartment}
+                {pending === 'create' ? t.creating : t.createDepartment}
               </Button>
             </div>
           </form>
@@ -256,11 +244,7 @@ export function DepartmentManager({
               {notice}
             </p>
           ) : null}
-          {error ? (
-            <p className="alert alert-danger" role="alert">
-              {error}
-            </p>
-          ) : null}
+          <FormFeedback error={error} />
         </div>
       </Drawer>
     </div>

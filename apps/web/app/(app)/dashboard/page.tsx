@@ -1,76 +1,27 @@
-import type {
-  AttendanceDashboard,
-  AttendanceReport,
-} from '@workforce/shared';
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { AttendanceDonut } from '@/components/attendance-donut';
 import { AttendanceTable } from '@/components/attendance-table';
 import { HoursTrendChart } from '@/components/hours-trend-chart';
-import { KpiCard } from '@/components/kpi-card';
-import { WorkdayHeader } from '@/components/workday-header';
-import {
-  AlertCircle,
-  BarChart3,
-  CalendarCheck2,
-  Check,
-  Clock3,
-  Users,
-} from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Panel, PanelHeader } from '@/components/ui/panel';
+import { WorkdayHeader } from '@/components/workday-header';
 import { apiFetch } from '@/lib/api';
-import { formatDate, formatMinutes } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { interpolate } from '@/lib/i18n/interpolate';
 import { getI18n } from '@/lib/i18n/server';
-import {
-  canApproveRequests,
-  isEmployeeOnly,
-} from '@/lib/roles';
+import { canApproveRequests, isEmployeeOnly } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
+import type { AttendanceDashboard, AttendanceReport } from '@workforce/shared';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { DatePicker } from './date-picker';
+import {
+  DashboardMetrics,
+  addDays,
+  attendanceRate,
+  loadApprovalCounts,
+} from './page-sections';
 import { RefreshButton } from './refresh-button';
-
-interface ApprovalCounts {
-  corrections: number;
-  leave: number;
-  overtime: number;
-}
-
-function addDays(date: string, days: number): string {
-  const value = new Date(`${date}T00:00:00.000Z`);
-  value.setUTCDate(value.getUTCDate() + days);
-  return value.toISOString().slice(0, 10);
-}
-
-async function loadApprovalCounts(
-  token: string | undefined,
-): Promise<ApprovalCounts> {
-  const [corrections, leave, overtime] = await Promise.all([
-    apiFetch<{ total: number }>(
-      '/api/attendance/corrections?status=pending&pageSize=1',
-      {},
-      token,
-    ).catch(() => ({ total: 0 })),
-    apiFetch<{ total: number }>(
-      '/api/leave/requests?status=pending&pageSize=1',
-      {},
-      token,
-    ).catch(() => ({ total: 0 })),
-    apiFetch<{ total: number }>(
-      '/api/overtime/requests?status=pending&pageSize=1',
-      {},
-      token,
-    ).catch(() => ({ total: 0 })),
-  ]);
-
-  return {
-    corrections: corrections.total,
-    leave: leave.total,
-    overtime: overtime.total,
-  };
-}
 
 export default async function DashboardPage({
   searchParams,
@@ -131,9 +82,7 @@ export default async function DashboardPage({
       trendPoints = Array.from({ length: 7 }, (_, index) => {
         const day = addDays(from, index);
         return {
-          label: dateFormatter.format(
-            new Date(`${day}T12:00:00.000Z`),
-          ),
+          label: dateFormatter.format(new Date(`${day}T12:00:00.000Z`)),
           minutes: minutesByDate.get(day) ?? 0,
         };
       });
@@ -172,9 +121,7 @@ export default async function DashboardPage({
 
   const rate = dashboard ? attendanceRate(dashboard) : 0;
   const approvalTotal = approvals
-    ? approvals.corrections +
-      approvals.leave +
-      approvals.overtime
+    ? approvals.corrections + approvals.leave + approvals.overtime
     : 0;
 
   return (
@@ -183,7 +130,11 @@ export default async function DashboardPage({
         eyebrow={t.eyebrow}
         title={t.title}
         description={interpolate(t.welcome, { name: user.fullName })}
-        meta={dashboard ? formatDate(dashboard.date, user.timezone, locale) : t.dateUnavailable}
+        meta={
+          dashboard
+            ? formatDate(dashboard.date, user.timezone, locale)
+            : t.dateUnavailable
+        }
         date={dashboard?.date}
         locale={locale}
         actions={
@@ -202,72 +153,14 @@ export default async function DashboardPage({
 
       {dashboard ? (
         <>
-          <section className="kpi-grid" aria-label={t.title}>
-            <KpiCard
-              label={t.totalEmployees}
-              value={String(dashboard.totalEmployees)}
-              numericValue={dashboard.totalEmployees}
-              hint={t.scopeHint}
-              tone="neutral"
-              icon={<Users size={20} aria-hidden="true" />}
-              index={0}
+          {
+            <DashboardMetrics
+              t={t}
+              dashboard={dashboard}
+              rate={rate}
+              messages={messages}
             />
-            <KpiCard
-              label={t.present}
-              value={String(dashboard.present)}
-              numericValue={dashboard.present}
-              hint={interpolate(t.presentHint, {
-                percent: rate,
-              })}
-              tone="success"
-              icon={<Check size={20} aria-hidden="true" />}
-              index={1}
-            />
-            <KpiCard
-              label={t.late}
-              value={String(dashboard.late)}
-              numericValue={dashboard.late}
-              hint={t.lateHint}
-              tone="warning"
-              icon={<Clock3 size={20} aria-hidden="true" />}
-              index={2}
-            />
-            <KpiCard
-              label={t.absent}
-              value={String(dashboard.absent)}
-              numericValue={dashboard.absent}
-              hint={t.absentHint}
-              tone="danger"
-              icon={<AlertCircle size={20} aria-hidden="true" />}
-              index={3}
-            />
-            <KpiCard
-              label={t.missingCheckout}
-              value={String(dashboard.missingCheckout)}
-              numericValue={dashboard.missingCheckout}
-              hint={t.missingCheckoutHint}
-              tone="warning"
-              icon={
-                <CalendarCheck2 size={20} aria-hidden="true" />
-              }
-              index={4}
-            />
-            <KpiCard
-              label={t.workedHours}
-              value={formatMinutes(
-                dashboard.totalWorkedMinutes,
-                messages.common,
-              )}
-              numericValue={dashboard.totalWorkedMinutes}
-              format="duration"
-              hourShort={messages.common.hourShort}
-              minuteShort={messages.common.minuteShort}
-              hint={t.workedHoursHint}
-              tone="neutral"
-              icon={<BarChart3 size={20} aria-hidden="true" />}
-              index={5}
-            />
-          </section>
+          }
 
           {approvals && approvalTotal > 0 ? (
             <Panel className="dashboard-approvals-panel">
@@ -275,34 +168,21 @@ export default async function DashboardPage({
                 title={messages.requests.title}
                 description={messages.requests.subtitle}
                 actions={
-                  <ButtonLink
-                    href="/requests"
-                    variant="secondary"
-                    size="sm"
-                  >
+                  <ButtonLink href="/requests" variant="secondary" size="sm">
                     {messages.requests.title}
                   </ButtonLink>
                 }
               />
               <div className="dashboard-approvals">
-                <Link
-                  className="dashboard-approval-card"
-                  href="/requests"
-                >
+                <Link className="dashboard-approval-card" href="/requests">
                   <span>{messages.requests.corrections}</span>
                   <strong>{approvals.corrections}</strong>
                 </Link>
-                <Link
-                  className="dashboard-approval-card"
-                  href="/requests"
-                >
+                <Link className="dashboard-approval-card" href="/requests">
                   <span>{messages.requests.leave}</span>
                   <strong>{approvals.leave}</strong>
                 </Link>
-                <Link
-                  className="dashboard-approval-card"
-                  href="/requests"
-                >
+                <Link className="dashboard-approval-card" href="/requests">
                   <span>{messages.requests.overtime}</span>
                   <strong>{approvals.overtime}</strong>
                 </Link>
@@ -351,21 +231,10 @@ export default async function DashboardPage({
                 </Badge>
               }
             />
-            <AttendanceTable
-              rows={dashboard.rows}
-              timeZone={user.timezone}
-            />
+            <AttendanceTable rows={dashboard.rows} timeZone={user.timezone} />
           </Panel>
         </>
       ) : null}
     </div>
   );
-}
-
-function attendanceRate(
-  dashboard: AttendanceDashboard,
-): number {
-  const working = dashboard.totalEmployees - dashboard.off;
-  if (working <= 0) return 0;
-  return Math.round((dashboard.present / working) * 100);
 }

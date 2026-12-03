@@ -1,9 +1,11 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n/client';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 export function MarkAllReadButton() {
   const router = useRouter();
@@ -49,15 +51,9 @@ export function MarkAllReadButton() {
         disabled={pending}
         onClick={markAllRead}
       >
-        {pending
-          ? messages.common.saving
-          : messages.me.markAllRead}
+        {pending ? messages.common.saving : messages.me.markAllRead}
       </Button>
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
     </div>
   );
 }

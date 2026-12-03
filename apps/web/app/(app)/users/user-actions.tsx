@@ -1,14 +1,18 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import type { UserListItem } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Check, Copy, KeyRound } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { useI18n } from '@/lib/i18n/client';
 import { MANAGEABLE_ROLES } from '@/lib/user-roles';
+import type { UserListItem } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 export function UserActions({ user }: { user: UserListItem }) {
   const router = useRouter();
@@ -20,15 +24,10 @@ export function UserActions({ user }: { user: UserListItem }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [roles, setRoles] = useState<string[]>(user.roles);
   const [status, setStatus] = useState(user.status);
-  const [resetToken, setResetToken] = useState<string | null>(
-    null,
-  );
+  const [resetToken, setResetToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  async function call(
-    action: string,
-    body: Record<string, unknown> = {},
-  ) {
+  async function call(action: string, body: Record<string, unknown> = {}) {
     setPending(action);
     setError(null);
     setNotice(null);
@@ -42,30 +41,21 @@ export function UserActions({ user }: { user: UserListItem }) {
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.errorAction,
+          apiErrorMessage(response.status, messages.errors, t.errorAction),
         );
         return;
       }
 
-      const result = (await response
-        .json()
-        .catch(() => ({}))) as { token?: unknown };
+      const result = (await response.json().catch(() => ({}))) as {
+        token?: unknown;
+      };
 
       if (action === 'password-reset' && result.token) {
         setResetToken(String(result.token));
         setCopied(false);
       } else if (action === 'roles') {
         setNotice(t.rolesSaved);
-      } else if (
-        action === 'activate' ||
-        action === 'deactivate'
-      ) {
+      } else if (action === 'activate' || action === 'deactivate') {
         setStatus(action === 'activate' ? 'active' : 'inactive');
         setNotice(t.statusUpdated);
       }
@@ -99,8 +89,7 @@ export function UserActions({ user }: { user: UserListItem }) {
     }
   }
 
-  const toggleStatusAction =
-    status === 'active' ? 'deactivate' : 'activate';
+  const toggleStatusAction = status === 'active' ? 'deactivate' : 'activate';
 
   return (
     <>
@@ -124,27 +113,20 @@ export function UserActions({ user }: { user: UserListItem }) {
           <section className="user-drawer-section">
             <div className="user-drawer-status">
               <h3>{t.status}</h3>
-              <Badge
-                tone={status === 'active' ? 'success' : 'danger'}
-                dot
-              >
+              <Badge tone={status === 'active' ? 'success' : 'danger'} dot>
                 {status === 'active' ? t.active : t.inactive}
               </Badge>
             </div>
             <div className="form-actions">
               <Button
                 type="button"
-                variant={
-                  status === 'active' ? 'danger' : 'primary'
-                }
+                variant={status === 'active' ? 'danger' : 'primary'}
                 size="sm"
                 loading={pending === toggleStatusAction}
                 disabled={pending !== null}
                 onClick={() => call(toggleStatusAction)}
               >
-                {status === 'active'
-                  ? t.deactivate
-                  : t.activate}
+                {status === 'active' ? t.deactivate : t.activate}
               </Button>
             </div>
           </section>
@@ -157,27 +139,17 @@ export function UserActions({ user }: { user: UserListItem }) {
               size="sm"
               loading={pending === 'password-reset'}
               disabled={pending !== null}
-              leadingIcon={
-                <KeyRound size={16} aria-hidden="true" />
-              }
+              leadingIcon={<KeyRound size={16} aria-hidden="true" />}
               onClick={() => call('password-reset')}
             >
-              {pending === 'password-reset'
-                ? t.resetting
-                : t.resetPassword}
+              {pending === 'password-reset' ? t.resetting : t.resetPassword}
             </Button>
 
             {resetToken ? (
               <div className="user-token-box">
-                <p className="user-token-label">
-                  {t.resetTokenLabel}
-                </p>
-                <code className="user-token-value">
-                  {resetToken}
-                </code>
-                <p className="muted user-token-hint">
-                  {t.resetTokenHint}
-                </p>
+                <p className="user-token-label">{t.resetTokenLabel}</p>
+                <code className="user-token-value">{resetToken}</code>
+                <p className="muted user-token-hint">{t.resetTokenHint}</p>
                 <div className="form-actions">
                   <Button
                     type="button"
@@ -221,9 +193,7 @@ export function UserActions({ user }: { user: UserListItem }) {
                 size="sm"
                 loading={pending === 'roles'}
                 disabled={pending !== null || roles.length === 0}
-                onClick={() =>
-                  call('roles', { roleNames: roles })
-                }
+                onClick={() => call('roles', { roleNames: roles })}
               >
                 {t.saveRoles}
               </Button>
@@ -235,11 +205,7 @@ export function UserActions({ user }: { user: UserListItem }) {
               {notice}
             </p>
           ) : null}
-          {error ? (
-            <p className="alert alert-danger" role="alert">
-              {error}
-            </p>
-          ) : null}
+          <FormFeedback error={error} />
         </div>
       </Drawer>
     </>

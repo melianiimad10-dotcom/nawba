@@ -1,10 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 export function LoginForm() {
   const router = useRouter();
@@ -28,9 +30,7 @@ export function LoginForm() {
       });
 
       if (!response.ok) {
-        setError(
-          response.status === 401 ? t.invalid : t.genericError,
-        );
+        setError(response.status === 401 ? t.invalid : t.genericError);
         return;
       }
 
@@ -68,9 +68,7 @@ export function LoginForm() {
             name="password"
             autoComplete="current-password"
             value={password}
-            onChange={(event) =>
-              setPassword(event.target.value)
-            }
+            onChange={(event) => setPassword(event.target.value)}
             required
             minLength={8}
             disabled={pending}
@@ -78,11 +76,7 @@ export function LoginForm() {
         )}
       </Field>
 
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
 
       <Button
         type="submit"
