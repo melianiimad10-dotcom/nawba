@@ -1,15 +1,16 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import type {
-  EmployeeListItem,
-  ShiftDto,
-} from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import type { EmployeeListItem, ShiftDto } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 export function ShiftAssignmentForm({
   employees,
@@ -24,9 +25,7 @@ export function ShiftAssignmentForm({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [employeeId, setEmployeeId] = useState(
-    employees[0]?.id ?? '',
-  );
+  const [employeeId, setEmployeeId] = useState(employees[0]?.id ?? '');
   const [shiftId, setShiftId] = useState(shifts[0]?.id ?? '');
   const [effectiveFrom, setEffectiveFrom] = useState(
     new Date().toISOString().slice(0, 10),
@@ -53,13 +52,7 @@ export function ShiftAssignmentForm({
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.assignError,
+          apiErrorMessage(response.status, messages.errors, t.assignError),
         );
         return;
       }
@@ -74,18 +67,11 @@ export function ShiftAssignmentForm({
   }
 
   if (employees.length === 0) {
-    return (
-      <EmptyState
-        title={t.noEmployees}
-        hint={t.noEmployeesHint}
-      />
-    );
+    return <EmptyState title={t.noEmployees} hint={t.noEmployeesHint} />;
   }
 
   if (shifts.length === 0) {
-    return (
-      <EmptyState title={t.noShifts} hint={t.noShiftsHint} />
-    );
+    return <EmptyState title={t.noShifts} hint={t.noShiftsHint} />;
   }
 
   return (
@@ -95,9 +81,7 @@ export function ShiftAssignmentForm({
           <select
             {...props}
             value={employeeId}
-            onChange={(event) =>
-              setEmployeeId(event.target.value)
-            }
+            onChange={(event) => setEmployeeId(event.target.value)}
             disabled={pending}
           >
             {employees.map((employee) => (
@@ -114,9 +98,7 @@ export function ShiftAssignmentForm({
           <select
             {...props}
             value={shiftId}
-            onChange={(event) =>
-              setShiftId(event.target.value)
-            }
+            onChange={(event) => setShiftId(event.target.value)}
             disabled={pending}
           >
             {shifts.map((shift) => (
@@ -134,9 +116,7 @@ export function ShiftAssignmentForm({
             {...props}
             type="date"
             value={effectiveFrom}
-            onChange={(event) =>
-              setEffectiveFrom(event.target.value)
-            }
+            onChange={(event) => setEffectiveFrom(event.target.value)}
             required
             disabled={pending}
           />
@@ -149,9 +129,7 @@ export function ShiftAssignmentForm({
             {...props}
             type="date"
             value={effectiveTo}
-            onChange={(event) =>
-              setEffectiveTo(event.target.value)
-            }
+            onChange={(event) => setEffectiveTo(event.target.value)}
             disabled={pending}
           />
         )}
@@ -168,16 +146,8 @@ export function ShiftAssignmentForm({
         </Button>
       </div>
 
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {success ? (
-        <p className="alert alert-success" role="status">
-          {success}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
+      <FormFeedback success={success} />
     </form>
   );
 }

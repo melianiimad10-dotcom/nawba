@@ -1,12 +1,16 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import type { LeaveTypeDto } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import type { LeaveTypeDto } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 export function LeaveRequestForm({
   leaveTypes,
@@ -52,13 +56,7 @@ export function LeaveRequestForm({
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.leaveError,
+          apiErrorMessage(response.status, messages.errors, t.leaveError),
         );
         return;
       }
@@ -105,9 +103,7 @@ export function LeaveRequestForm({
               <select
                 {...props}
                 value={form.leaveTypeId}
-                onChange={(event) =>
-                  update('leaveTypeId', event.target.value)
-                }
+                onChange={(event) => update('leaveTypeId', event.target.value)}
                 required
                 disabled={pending}
               >
@@ -126,9 +122,7 @@ export function LeaveRequestForm({
                 {...props}
                 type="date"
                 value={form.startDate}
-                onChange={(event) =>
-                  update('startDate', event.target.value)
-                }
+                onChange={(event) => update('startDate', event.target.value)}
                 required
                 disabled={pending}
               />
@@ -141,9 +135,7 @@ export function LeaveRequestForm({
                 {...props}
                 type="date"
                 value={form.endDate}
-                onChange={(event) =>
-                  update('endDate', event.target.value)
-                }
+                onChange={(event) => update('endDate', event.target.value)}
                 required
                 disabled={pending}
               />
@@ -155,9 +147,7 @@ export function LeaveRequestForm({
               <input
                 {...props}
                 value={form.reason}
-                onChange={(event) =>
-                  update('reason', event.target.value)
-                }
+                onChange={(event) => update('reason', event.target.value)}
                 required
                 minLength={5}
                 maxLength={500}
@@ -174,22 +164,12 @@ export function LeaveRequestForm({
               loading={pending}
               disabled={pending}
             >
-              {pending
-                ? messages.common.saving
-                : t.submitLeave}
+              {pending ? messages.common.saving : t.submitLeave}
             </Button>
           </div>
 
-          {error ? (
-            <p className="alert alert-danger" role="alert">
-              {error}
-            </p>
-          ) : null}
-          {success ? (
-            <p className="alert alert-success" role="status">
-              {success}
-            </p>
-          ) : null}
+          <FormFeedback error={error} />
+          <FormFeedback success={success} />
         </form>
       </Drawer>
     </>

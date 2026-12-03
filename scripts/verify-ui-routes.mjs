@@ -8,8 +8,7 @@ const WEB_URL = (process.env.WEB_APP_URL ?? 'http://localhost:3102')
   .trim()
   .replace(/\/+$/, '');
 
-const REPORT_QUERY =
-  '/api/reports/attendance?from=2026-11-01&to=2026-11-11';
+const REPORT_QUERY = '/api/reports/attendance?from=2026-11-01&to=2026-11-11';
 
 const accounts = [
   {
@@ -54,11 +53,8 @@ const accounts = [
   },
   {
     label: 'employee',
-    email:
-      process.env.SEED_EMPLOYEE_EMAIL ??
-      'employee.demo@example.test',
-    password:
-      process.env.SEED_EMPLOYEE_PASSWORD ?? 'EmployeeDemo2026!',
+    email: process.env.SEED_EMPLOYEE_EMAIL ?? 'employee.demo@example.test',
+    password: process.env.DEMO_EMPLOYEE_PASSWORD,
     ui: {
       page: ['/me', '/scan', '/offline'],
       redirect: [
@@ -133,8 +129,7 @@ async function probePage(path, token) {
   const redirectsToDashboard = redirectsTo('/dashboard');
   const redirectsToMe = redirectsTo('/me');
   const redirectsToLogin =
-    (location?.endsWith('/login') ?? false) ||
-    redirectsTo('/login');
+    (location?.endsWith('/login') ?? false) || redirectsTo('/login');
 
   return {
     status: response.status,
@@ -179,8 +174,7 @@ for (const account of accounts) {
 
   for (const route of account.ui.page) {
     const probe = await probePage(route, token);
-    const pass =
-      probe.status === 200 && !probe.redirectMarker;
+    const pass = probe.status === 200 && !probe.redirectMarker;
     const result = {
       account: account.label,
       kind: 'ui-page',
@@ -196,14 +190,11 @@ for (const account of accounts) {
   for (const route of account.ui.redirect) {
     const probe = await probePage(route, token);
     const target =
-      account.label === 'employee' &&
-      (route === '/dashboard' || route === '/')
+      account.label === 'employee' && (route === '/dashboard' || route === '/')
         ? '/me'
         : '/dashboard';
     const targetMatches =
-      target === '/me'
-        ? probe.redirectsToMe
-        : probe.redirectsToDashboard;
+      target === '/me' ? probe.redirectsToMe : probe.redirectsToDashboard;
     const pass =
       probe.status === 307
         ? probe.location?.endsWith(target) === true
@@ -287,12 +278,7 @@ for (const account of accounts) {
   }
 }
 
-for (const route of [
-  '/login',
-  '/offline',
-  '/manifest.webmanifest',
-  '/sw.js',
-]) {
+for (const route of ['/login', '/offline', '/manifest.webmanifest', '/sw.js']) {
   const probe = await probePage(route);
   const pass = probe.status === 200 && !probe.redirectMarker;
   const result = {

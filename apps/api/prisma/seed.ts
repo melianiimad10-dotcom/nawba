@@ -1,8 +1,5 @@
 import 'dotenv/config';
-import {
-  PrismaClient,
-  type AttendanceEventType,
-} from '@prisma/client';
+import { PrismaClient, type AttendanceEventType } from '@prisma/client';
 import { hash } from 'bcryptjs';
 import {
   addDays,
@@ -23,17 +20,12 @@ const SHIFT_MORNING_ID = '00000000-0000-0000-0000-000000000301';
 const SHIFT_EVENING_ID = '00000000-0000-0000-0000-000000000302';
 const DEMO_EMPLOYEE_ID = '00000000-0000-0000-0000-000000000407';
 const DEMO_ACCOUNT_EMAIL = 'employee.demo@example.test';
-const DEMO_ACCOUNT_PASSWORD = 'EmployeeDemo2026!';
 
 const DEMO_SHIFT_START = new Date('2026-01-01T00:00:00.000Z');
 const TIME_ZONE = 'Africa/Algiers';
 
 type AttendancePattern =
-  | 'present'
-  | 'late'
-  | 'absent'
-  | 'temp_exit'
-  | 'missing_checkout';
+  'present' | 'late' | 'absent' | 'temp_exit' | 'missing_checkout';
 
 type DemoEmployee = {
   id: string;
@@ -153,9 +145,7 @@ function buildEventTimes(
   events.push({ type: 'break_start', occurredAt: breakStart });
   events.push({
     type: 'break_end',
-    occurredAt: new Date(
-      breakStart.getTime() + shift.breakMinutes * minute,
-    ),
+    occurredAt: new Date(breakStart.getTime() + shift.breakMinutes * minute),
   });
 
   if (pattern === 'temp_exit') {
@@ -168,9 +158,7 @@ function buildEventTimes(
     occurredAt: new Date(shift.end.getTime() - 2 * minute),
   });
 
-  return events.sort(
-    (a, b) => a.occurredAt.getTime() - b.occurredAt.getTime(),
-  );
+  return events.sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
 }
 
 async function seedAttendanceDay(
@@ -237,13 +225,18 @@ async function main(): Promise<void> {
 
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
+  const demoPassword = process.env.DEMO_EMPLOYEE_PASSWORD;
+  // Validate before writes so missing demo credentials cannot leave a partial seed.
+  if (!demoPassword || demoPassword.length < 12) {
+    throw new Error(
+      'DEMO_EMPLOYEE_PASSWORD must contain at least 12 characters',
+    );
+  }
   const organizationName =
     process.env.SEED_ORGANIZATION_NAME ?? 'Solution Maxi';
 
   if (!email || !password) {
-    throw new Error(
-      'SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required',
-    );
+    throw new Error('SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required');
   }
 
   const organization = await prisma.organization.upsert({
@@ -368,10 +361,7 @@ async function main(): Promise<void> {
   void morningShift;
   void eveningShift;
 
-  const employees = new Map<
-    string,
-    { id: string; branchId: string }
-  >();
+  const employees = new Map<string, { id: string; branchId: string }>();
 
   for (const employee of DEMO_EMPLOYEES) {
     const saved = await prisma.employee.upsert({
@@ -540,12 +530,7 @@ async function main(): Promise<void> {
     : undefined;
   const employeeRoleId = roles.get('employee');
 
-  if (
-    employeePassword &&
-    firstEmployee &&
-    firstSaved &&
-    employeeRoleId
-  ) {
+  if (employeePassword && firstEmployee && firstSaved && employeeRoleId) {
     const employeePasswordHash = await hash(employeePassword, 12);
     const employeeUser = await prisma.user.upsert({
       where: { email: employeeEmail },
@@ -594,7 +579,7 @@ async function main(): Promise<void> {
     throw new Error('Demo employee or employee role was not created');
   }
 
-  const demoPasswordHash = await hash(DEMO_ACCOUNT_PASSWORD, 12);
+  const demoPasswordHash = await hash(demoPassword, 12);
   const demoUser = await prisma.user.upsert({
     where: { email: DEMO_ACCOUNT_EMAIL },
     update: {
@@ -637,11 +622,7 @@ async function main(): Promise<void> {
   const today = todayInTimeZone(TIME_ZONE);
   const yesterday = addDays(today, -1);
   const now = new Date();
-  const yesterdayCount = await seedAttendanceDay(
-    yesterday,
-    user.id,
-    now,
-  );
+  const yesterdayCount = await seedAttendanceDay(yesterday, user.id, now);
   const todayCount = await seedAttendanceDay(today, user.id, now);
 
   let historyCount = 0;

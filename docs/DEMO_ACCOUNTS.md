@@ -8,7 +8,7 @@ to run in production and requires `ALLOW_DEMO_SEED=true`.
 | Field | Value |
 |---|---|
 | Email | `employee.demo@example.test` |
-| Password | `EmployeeDemo2026!` |
+| Password | the value of `DEMO_EMPLOYEE_PASSWORD` |
 | Role | `employee` only |
 | Organization | Solution Maxi |
 | Branch | Algiers (فرع الجزائر العاصمة) |
@@ -60,7 +60,7 @@ The seed prints only the admin email, never the password.
 cd "C:\Users\imed\Desktop\workforce-os-starter (27)\workforce-os"
 $env:ALLOW_DEMO_SEED = "true"
 $env:NODE_ENV = "development"
-$env:DATABASE_URL = "postgresql://workforce:workforce@localhost:55432/workforce?schema=public"
+$env:DATABASE_URL = $env:DEMO_DATABASE_URL
 npx prisma db seed
 ```
 

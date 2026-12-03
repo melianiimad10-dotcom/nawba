@@ -1,13 +1,12 @@
 import 'dotenv/config';
 
-const API_URL = (
-  process.env.API_URL ?? 'http://localhost:3001'
-)
+const API_URL = (process.env.API_URL ?? 'http://localhost:3001')
   .replace(/\/+$/, '')
   .replace(/\/api$/i, '');
-const WEB_URL = (
-  process.env.WEB_APP_URL ?? 'http://localhost:3000'
-).replace(/\/+$/, '');
+const WEB_URL = (process.env.WEB_APP_URL ?? 'http://localhost:3000').replace(
+  /\/+$/,
+  '',
+);
 
 async function login(email, password) {
   const response = await fetch(`${API_URL}/api/auth/login`, {
@@ -55,15 +54,21 @@ const pages = [
   '/sw.js',
 ];
 
+// Bounded concurrency avoids twelve serial round trips without overwhelming the API.
 const results = [];
-
-for (const page of pages) {
+async function checkPage(page) {
   const response = await fetch(`${WEB_URL}${page}`, {
     headers: { Cookie: cookie },
     redirect: 'manual',
+    signal: AbortSignal.timeout(15_000),
   });
-
-  results.push({ page, status: response.status });
+  await response.arrayBuffer();
+  return { page, status: response.status };
+}
+for (let index = 0; index < pages.length; index += 4) {
+  results.push(
+    ...(await Promise.all(pages.slice(index, index + 4).map(checkPage))),
+  );
 }
 
 console.log(JSON.stringify(results, null, 2));

@@ -1,0 +1,38 @@
+import type { Messages } from '../ar';
+
+/** dashboard messages kept together so translations can be reviewed by domain. */
+export const dashboard: Messages['dashboard'] = {
+  eyebrow: 'Tableau de bord',
+  title: 'Présence du jour',
+  welcome: 'Bienvenue, {name}',
+  dateUnavailable: 'Date indisponible',
+  totalEmployees: 'Total des employés',
+  scopeHint: 'Dans votre périmètre',
+  present: 'Présents',
+  late: 'En retard',
+  absent: 'Absents',
+  missingCheckout: 'Sortie non enregistrée',
+  workedHours: 'Heures travaillées',
+  presentHint: "{percent} % de l'équipe",
+  attendanceRate: 'Taux de présence',
+  lateHint: 'Après le délai de grâce',
+  absentHint: 'Sans pointage',
+  missingCheckoutHint: 'À suivre',
+  workedHoursHint: 'Total du jour',
+  statusChart: 'Répartition de la présence',
+  statusChartHint: 'Répartition du jour.',
+  hoursChart: 'Évolution des heures travaillées',
+  hoursChartHint: 'Sept derniers jours.',
+  chartEmpty: 'Pas encore assez de données.',
+  attendanceLog: 'Journal de présence',
+  attendanceLogHint: "Actualisé à l'ouverture ou via Actualiser.",
+  employeeCount: '{count} employé(s)',
+  error: "Impossible de charger la présence. Vérifiez l'API.",
+  dateLabel: 'Date',
+  refresh: 'Actualiser',
+  refreshing: 'Actualisation…',
+  show: 'Afficher',
+  emptyTitle: 'Aucune donnée de présence pour ce jour.',
+  emptyHint:
+    'Essayez une autre date ou enregistrez un événement depuis la page Présence.',
+};

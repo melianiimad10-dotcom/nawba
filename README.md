@@ -83,12 +83,13 @@ Keep application code inside its workspace, shared contracts in
 ## Getting started
 
 1. Open this folder in Visual Studio Code.
-2. Run `npm install`.
+2. Run `npm ci` (uses the committed lockfile).
 3. Copy `.env.example` to `.env` and set local development values.
 4. Start PostgreSQL (Docker example below).
 5. Run `npm run prisma:generate`.
 6. Run `npm run prisma:migrate`.
-7. Set `ALLOW_DEMO_SEED=true` in `.env`, then run `npm run prisma:seed`.
+7. Set `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, and a unique
+   `DEMO_EMPLOYEE_PASSWORD` of at least 12 characters. Set `ALLOW_DEMO_SEED=true` in `.env`, then run `npm run prisma:seed`.
    The seed refuses production or an unset flag.
 8. Run `npm run dev`.
 
@@ -102,13 +103,15 @@ The API runs at `http://localhost:3001/api` and the web app at
 
 ```bash
 docker run --name workforce-postgres \
-  -e POSTGRES_USER=workforce \
-  -e POSTGRES_PASSWORD=workforce \
-  -e POSTGRES_DB=workforce \
-  -p 5432:5432 -d postgres:16
+  -e POSTGRES_USER \
+  -e POSTGRES_PASSWORD \
+  -e POSTGRES_DB \
+  -p 127.0.0.1:5432:5432 -d postgres:16
 ```
 
-These are local development credentials only. Do not use them in production.
+Export POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_DB in your shell first.
+Set DATABASE_URL to match those values. Use a unique randomly generated password.
+DEMO_DATABASE_URL is a separate explicit URL for integration tests on port 55432.
 
 ### Demo login
 
@@ -119,7 +122,7 @@ password.
 The seed creates the employee demo account:
 
 - Email: `employee.demo@example.test`
-- Password: `EmployeeDemo2026!`
+- Password: the value of `DEMO_EMPLOYEE_PASSWORD`
 - Role: `employee` only
 - Employee: `SM-007`, Algiers branch
 
@@ -201,3 +204,12 @@ Verified in this slice:
 The open decisions in the PRD are not finalized. Do not assume production
 choices such as attendance hardware, hosting, payroll rules, or retention
 policies.
+
+## Reproducing the code audit
+
+Run `npm run typecheck`, `npm test`, `npm run test:web`, `npm run build`,
+and `npm audit --omit=dev`. Commit the verified source, then run
+`node scripts/package-audit.mjs`. The archive includes README, documentation,
+tests and package-lock.json. Never upload an archive containing real `.env` files.
+
+See [the audit remediation record](docs/AUDIT_REMEDIATION.md) for scope and limitations.

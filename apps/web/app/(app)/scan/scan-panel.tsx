@@ -1,11 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import type { QrScanResponse } from '@workforce/shared';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import type { QrScanResponse } from '@workforce/shared';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { CameraScanner } from './camera-scanner';
 
 function readHashToken(): string | null {
@@ -84,13 +88,7 @@ export function ScanPanel() {
         }
 
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.scanError,
+          apiErrorMessage(response.status, messages.errors, t.scanError),
         );
         return;
       }
@@ -144,9 +142,7 @@ export function ScanPanel() {
           <textarea
             {...props}
             value={token}
-            onChange={(event) =>
-              handleManualChange(event.target.value)
-            }
+            onChange={(event) => handleManualChange(event.target.value)}
             placeholder={t.tokenPlaceholder}
             rows={4}
             spellCheck={false}
@@ -192,11 +188,7 @@ export function ScanPanel() {
         </div>
       ) : null}
 
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <FormFeedback error={error} />
     </div>
   );
 }

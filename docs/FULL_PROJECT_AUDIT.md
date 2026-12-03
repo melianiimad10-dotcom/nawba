@@ -98,7 +98,7 @@ build/test execution, and database verification.
   boundaries enforced.
 
 ### Phase C — Demo account
-- Seed `employee.demo@example.test` / `EmployeeDemo2026!` with the
+- Seed `employee.demo@example.test` / the value of `DEMO_EMPLOYEE_PASSWORD` with the
   employee role only, linked to a valid demo employee and branch.
 - Idempotently reset the account if it exists; never create it in
   production.

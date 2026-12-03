@@ -4,7 +4,11 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 
 const EMPLOYEE_EMAIL = 'employee.demo@example.test';
-const EMPLOYEE_PASSWORD = 'EmployeeDemo2026!';
+function requiredSetting(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required for demo integration tests`);
+  return value;
+}
 
 /**
  * Runs against the local demo PostgreSQL database. It is intentionally
@@ -19,9 +23,7 @@ describe('Demo runtime integration', () => {
     // ConfigModule.forRoot loads the root .env at import time, which points
     // at port 5432. The demo stack uses port 55432, so override it before
     // Nest instantiates PrismaClient.
-    process.env.DATABASE_URL =
-      process.env.DEMO_DATABASE_URL ??
-      'postgresql://workforce:workforce@localhost:55432/workforce?schema=public';
+    process.env.DATABASE_URL = requiredSetting('DEMO_DATABASE_URL');
 
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
@@ -56,20 +58,16 @@ describe('Demo runtime integration', () => {
       .post('/api/auth/login')
       .send({
         email: EMPLOYEE_EMAIL,
-        password: EMPLOYEE_PASSWORD,
+        password: requiredSetting('DEMO_EMPLOYEE_PASSWORD'),
       })
       .expect(201);
 
-    expect(response.body.accessToken).toEqual(
-      expect.any(String),
-    );
+    expect(response.body.accessToken).toEqual(expect.any(String));
     expect(response.body.user).toMatchObject({
       email: EMPLOYEE_EMAIL,
       roles: ['employee'],
     });
-    expect(response.body.user.employeeId).toEqual(
-      expect.any(String),
-    );
+    expect(response.body.user.employeeId).toEqual(expect.any(String));
 
     token = response.body.accessToken as string;
   });
@@ -145,8 +143,6 @@ describe('Demo runtime integration', () => {
   });
 
   it('rejects unauthenticated profile access', async () => {
-    await request(app.getHttpServer())
-      .get('/api/me/profile')
-      .expect(401);
+    await request(app.getHttpServer()).get('/api/me/profile').expect(401);
   });
 });

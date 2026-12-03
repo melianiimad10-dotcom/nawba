@@ -1,19 +1,17 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n/client';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 type Kind = 'correction' | 'leave' | 'overtime';
 
-export function DecisionButtons({
-  kind,
-  id,
-}: {
-  kind: Kind;
-  id: string;
-}) {
+export function DecisionButtons({ kind, id }: { kind: Kind; id: string }) {
   const router = useRouter();
   const { messages } = useI18n();
   const t = messages.requests;
@@ -28,35 +26,22 @@ export function DecisionButtons({
     setSuccess(null);
 
     try {
-      const response = await fetch(
-        `/api/requests/${id}/decision`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            kind,
-            action,
-            note: note.trim() || undefined,
-          }),
-        },
-      );
+      const response = await fetch(`/api/requests/${id}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind,
+          action,
+          note: note.trim() || undefined,
+        }),
+      });
 
       if (!response.ok) {
-        setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.error,
-        );
+        setError(apiErrorMessage(response.status, messages.errors, t.error));
         return;
       }
 
-      setSuccess(
-        action === 'approve' ? t.approved : t.rejected,
-      );
+      setSuccess(action === 'approve' ? t.approved : t.rejected);
       router.refresh();
     } catch {
       setError(messages.errors.network);
@@ -85,9 +70,7 @@ export function DecisionButtons({
           disabled={pending !== null}
           onClick={() => decide('approve')}
         >
-          {pending === 'approve'
-            ? messages.common.saving
-            : t.approve}
+          {pending === 'approve' ? messages.common.saving : t.approve}
         </Button>
         <Button
           type="button"
@@ -97,21 +80,11 @@ export function DecisionButtons({
           disabled={pending !== null}
           onClick={() => decide('reject')}
         >
-          {pending === 'reject'
-            ? messages.common.saving
-            : t.reject}
+          {pending === 'reject' ? messages.common.saving : t.reject}
         </Button>
       </div>
-      {success ? (
-        <p className="alert alert-success" role="status">
-          {success}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="alert alert-danger" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <FormFeedback success={success} />
+      <FormFeedback error={error} />
     </div>
   );
 }

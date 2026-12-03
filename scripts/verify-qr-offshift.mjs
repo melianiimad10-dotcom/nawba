@@ -1,20 +1,16 @@
 import 'dotenv/config';
+import { requireEnv } from './lib/environment.mjs';
 import { randomUUID } from 'node:crypto';
 
-const API_URL = (
-  process.env.API_URL ?? 'http://localhost:3001'
-)
+const API_URL = (process.env.API_URL ?? 'http://localhost:3001')
   .replace(/\/+$/, '')
   .replace(/\/api$/i, '');
 
 const EMPLOYEE_EMAIL = 'employee.demo@example.test';
-const EMPLOYEE_PASSWORD = 'EmployeeDemo2026!';
+const EMPLOYEE_PASSWORD = requireEnv('DEMO_EMPLOYEE_PASSWORD');
 const BRANCH_ID = '00000000-0000-0000-0000-000000000101';
 
-async function call(
-  path,
-  { method = 'GET', token, body } = {},
-) {
+async function call(path, { method = 'GET', token, body } = {}) {
   const response = await fetch(`${API_URL}${path}`, {
     method,
     headers: {
@@ -56,10 +52,10 @@ if (!adminEmail || !adminPassword) {
 const admin = await login(adminEmail, adminPassword);
 const employee = await login(EMPLOYEE_EMAIL, EMPLOYEE_PASSWORD);
 
-const code = await call(
-  `/api/qr-codes/${BRANCH_ID}/refresh`,
-  { method: 'POST', token: admin.accessToken },
-);
+const code = await call(`/api/qr-codes/${BRANCH_ID}/refresh`, {
+  method: 'POST',
+  token: admin.accessToken,
+});
 
 if (!code.token) {
   throw new Error('QR refresh did not return a signed token');

@@ -1,11 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { FormFeedback } from '@/components/ui/form-feedback';
+
+import { apiErrorMessage } from '@/lib/api-error';
+
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { Field } from '@/components/ui/field';
 import { useI18n } from '@/lib/i18n/client';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
 
 export function OvertimeRequestForm() {
   const router = useRouter();
@@ -44,13 +48,7 @@ export function OvertimeRequestForm() {
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : response.status === 400
-                ? messages.errors.validation
-                : t.overtimeError,
+          apiErrorMessage(response.status, messages.errors, t.overtimeError),
         );
         return;
       }
@@ -90,19 +88,14 @@ export function OvertimeRequestForm() {
                 {...props}
                 type="date"
                 value={form.date}
-                onChange={(event) =>
-                  update('date', event.target.value)
-                }
+                onChange={(event) => update('date', event.target.value)}
                 required
                 disabled={pending}
               />
             )}
           </Field>
 
-          <Field
-            id="overtime-minutes"
-            label={t.overtimeMinutes}
-          >
+          <Field id="overtime-minutes" label={t.overtimeMinutes}>
             {(props) => (
               <input
                 {...props}
@@ -110,9 +103,7 @@ export function OvertimeRequestForm() {
                 min={15}
                 max={1440}
                 value={form.minutes}
-                onChange={(event) =>
-                  update('minutes', event.target.value)
-                }
+                onChange={(event) => update('minutes', event.target.value)}
                 required
                 disabled={pending}
               />
@@ -124,9 +115,7 @@ export function OvertimeRequestForm() {
               <input
                 {...props}
                 value={form.reason}
-                onChange={(event) =>
-                  update('reason', event.target.value)
-                }
+                onChange={(event) => update('reason', event.target.value)}
                 required
                 minLength={5}
                 maxLength={500}
@@ -143,22 +132,12 @@ export function OvertimeRequestForm() {
               loading={pending}
               disabled={pending}
             >
-              {pending
-                ? messages.common.saving
-                : t.submitOvertime}
+              {pending ? messages.common.saving : t.submitOvertime}
             </Button>
           </div>
 
-          {error ? (
-            <p className="alert alert-danger" role="alert">
-              {error}
-            </p>
-          ) : null}
-          {success ? (
-            <p className="alert alert-success" role="status">
-              {success}
-            </p>
-          ) : null}
+          <FormFeedback error={error} />
+          <FormFeedback success={success} />
         </form>
       </Drawer>
     </>
