@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workforce-os-v3';
+const CACHE_NAME = 'workforce-os-v4';
 const PRECACHE = [
   '/offline',
   '/manifest.webmanifest',

@@ -1387,40 +1387,6 @@ input[type="checkbox"] {
   }
 }
 
-.brand-wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  color: var(--wos-ink);
-  font: 650 1rem/1.25 var(--font-space-grotesk), var(--wos-font-display);
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.brand-wordmark-main {
-  color: var(--wos-ink);
-}
-
-.brand-wordmark-slash {
-  color: var(--wos-brand-400);
-  font-family: var(--wos-font-mono);
-  font-size: 0.82em;
-  font-weight: 500;
-}
-
-.brand-wordmark-os {
-  color: var(--wos-muted);
-  font-family: var(--wos-font-mono);
-  font-size: 0.7em;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
-html[lang^="ar"] .brand-wordmark-os {
-  letter-spacing: normal;
-}
-
 .brand-divider { color: var(--wos-brand-400); }
 
 .field input:is([type="checkbox"], [type="radio"]) {

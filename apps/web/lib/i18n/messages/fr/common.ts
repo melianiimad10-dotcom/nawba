@@ -2,7 +2,7 @@ import type { Messages } from '../ar';
 
 /** common messages kept together so translations can be reviewed by domain. */
 export const common: Messages['common'] = {
-  appName: 'Workforce OS',
+  appName: 'Nawba',
   companyName: 'Solution Maxi',
   loading: 'Chargement…',
   refresh: 'Actualiser',

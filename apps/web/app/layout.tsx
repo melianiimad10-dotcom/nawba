@@ -17,6 +17,7 @@ import './dashboard.css';
 import './admin.css';
 import './account.css';
 import './workday.css';
+import './nawba.css';
 
 const inter = localFont({
   src: './fonts/inter-latin-variable.woff2',
@@ -65,12 +66,13 @@ const ibmPlexMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Workforce OS',
+  title: 'Nawba',
+  icons: { icon: '/icons/icon-192.svg' },
   description: 'Workforce management platform for Solution Maxi',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#05080d',
+  themeColor: '#005850',
   colorScheme: 'dark',
 };
 

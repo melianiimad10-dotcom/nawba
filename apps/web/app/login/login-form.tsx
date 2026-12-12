@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { FormFeedback } from '@/components/ui/form-feedback';
 
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
 export function LoginForm() {
+  const [visible, setVisible] = useState(false);
   const router = useRouter();
   const { messages } = useI18n();
   const t = messages.login;
@@ -44,35 +46,52 @@ export function LoginForm() {
   }
 
   return (
-    <form className="form login-form" onSubmit={onSubmit} noValidate>
+    <form className="signin-form" onSubmit={onSubmit} noValidate>
       <Field id="login-email" label={t.email}>
         {(props) => (
-          <input
-            {...props}
-            type="email"
-            name="email"
-            autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-            disabled={pending}
-          />
+          <div className="credential">
+            <Mail size={19} aria-hidden="true" />
+            <input
+              dir="ltr"
+              placeholder="name@company.com"
+              {...props}
+              type="email"
+              name="email"
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              disabled={pending}
+            />
+          </div>
         )}
       </Field>
 
       <Field id="login-password" label={t.password}>
         {(props) => (
-          <input
-            {...props}
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            minLength={8}
-            disabled={pending}
-          />
+          <div className="credential">
+            <LockKeyhole size={19} aria-hidden="true" />
+            <input
+              {...props}
+              type={visible ? 'text' : 'password'}
+              dir="ltr"
+              placeholder="••••••••"
+              name="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={8}
+              disabled={pending}
+            />
+            <button
+              type="button"
+              aria-label={visible ? t.hidePassword : t.showPassword}
+              onClick={() => setVisible(!visible)}
+            >
+              {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+            </button>
+          </div>
         )}
       </Field>
 
@@ -86,6 +105,7 @@ export function LoginForm() {
         disabled={pending}
       >
         {pending ? t.submitting : t.submit}
+        {!pending && <ArrowRight size={20} aria-hidden="true" />}
       </Button>
     </form>
   );

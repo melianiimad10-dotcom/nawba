@@ -2,14 +2,14 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Workforce OS',
-    short_name: 'Workforce',
+    name: 'Nawba',
+    short_name: 'Nawba',
     description:
       'Workforce management platform for Solution Maxi',
     start_url: '/',
     display: 'standalone',
-    background_color: '#05080d',
-    theme_color: '#05080d',
+    background_color: '#005850',
+    theme_color: '#005850',
     lang: 'ar',
     dir: 'rtl',
     icons: [
