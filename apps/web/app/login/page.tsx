@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
 import { BrandMark, BrandWordmark } from '@/components/brand';
@@ -22,7 +23,17 @@ export default async function LoginPage() {
           <LanguageSwitcher variant="inline" />
         </header>
         <div className="signin">
-          <h1>{t.title}</h1>
+          <h1>
+            {t.title}
+            <svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
+              <path
+                d="M6 19 10 4M16 24 29 12M22 34 36 31"
+                stroke="currentColor"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </h1>
           <p>{t.subtitle}</p>
           <LoginForm />
         </div>
@@ -32,6 +43,7 @@ export default async function LoginPage() {
         </footer>
       </section>
       <aside className="welcome-view">
+        <Image src="/clock-in.webp" alt="" priority unoptimized fill />
         <h2>{t.storyTitle}</h2>
         <p>{t.storyLead}</p>
       </aside>

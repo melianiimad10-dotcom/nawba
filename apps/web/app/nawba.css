@@ -1,6 +1,6 @@
 .brand-mark {
   flex: none;
-  background: url("/icons/icon-192.svg") center / contain no-repeat;
+  background: url('/icons/icon-192.svg') center / contain no-repeat;
 }
 .brand-wordmark,
 .sidebar-brand .brand-wordmark {
@@ -29,17 +29,18 @@
   color-scheme: light;
   --pine: #005850;
   display: grid;
-  grid-template-columns: 49fr 51fr;
-  background: #fcfbf6;
+  grid-template-columns: minmax(0, 49fr) minmax(0, 51fr);
+  background: radial-gradient(ellipse at 50% 10%, #fffdf7, #faf9f3);
   color: #102f2d;
   padding: 18px;
+  min-height: 100vh;
   min-height: 100dvh;
 }
 .welcome-desk {
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: clamp(18px, 2.7vw, 56px) clamp(25px, 4vw, 80px);
-  gap: 40px;
+  gap: clamp(16px, 4vh, 40px);
 }
 .welcome header,
 .welcome-logo,
@@ -91,22 +92,32 @@
   font-weight: 650;
 }
 .signin {
-  width: min(100%, 408px);
+  width: min(100%, clamp(408px, 30vw, 490px));
   place-self: center;
 }
 .welcome :is(h1, h2) {
   font-family: var(--wos-font-display);
   font-weight: 700;
-  font-size: clamp(2.3rem, 3.45vw, 4rem);
+  font-size: clamp(2rem, min(3.45vw, 6vh), 3.75rem);
   line-height: 1.2;
   letter-spacing: -0.05em;
   color: inherit;
   margin: 0;
   text-wrap: balance;
 }
-html[lang="ar"] .welcome :is(h1, h2) {
+html[lang='ar'] .welcome :is(h1, h2) {
   letter-spacing: 0;
   line-height: 1.55;
+}
+.signin h1 svg {
+  display: inline-block;
+  vertical-align: top;
+  margin-inline-start: 0.12em;
+  width: 0.63em;
+  color: #e8893c;
+}
+[dir='rtl'] .signin h1 svg {
+  transform: scaleX(-1) translateY(25%);
 }
 .signin > p,
 .welcome-view p {
@@ -133,6 +144,7 @@ html[lang="ar"] .welcome :is(h1, h2) {
   align-items: center;
   padding-inline: 16px 6px;
   border: 1px solid #cdd8d3;
+  box-shadow: 0 2px 4px #0e3e3210;
   background: white;
   color: #617873;
   border-radius: 13px;
@@ -161,7 +173,7 @@ html[lang="ar"] .welcome :is(h1, h2) {
 .credential input::placeholder {
   color: #879792;
 }
-[dir="rtl"] .credential input:placeholder-shown {
+[dir='rtl'] .credential input:placeholder-shown {
   text-align: right;
 }
 .credential button {
@@ -180,7 +192,7 @@ html[lang="ar"] .welcome :is(h1, h2) {
   background: #eff6f2;
 }
 .signin-form .ui-button {
-  background: var(--pine);
+  background: linear-gradient(105deg, #00685d, var(--pine));
   color: white;
   min-height: 55px;
   border-radius: 13px;
@@ -193,7 +205,7 @@ html[lang="ar"] .welcome :is(h1, h2) {
 .signin-form .ui-button:hover {
   background: #00453f;
 }
-[dir="rtl"] .signin-form .ui-button svg {
+[dir='rtl'] .signin-form .ui-button svg {
   transform: rotate(180deg);
 }
 .signin-form .alert {
@@ -207,18 +219,85 @@ html[lang="ar"] .welcome :is(h1, h2) {
   display: flex;
   flex-direction: column;
   justify-content: end;
-  background:
-    linear-gradient(transparent 54%, #002f3299 72%, #002323ef),
-    url("/clock-in.webp") 65% 43% / cover;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #063d39;
   border-radius: 26px;
   padding: clamp(32px, 4vw, 80px);
   color: #fffaf0;
+}
+.welcome-view img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 63% 43%;
+}
+.welcome-view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 51%, #002f3299 72%, #002323ef);
 }
 .welcome-view p {
   color: #fffaf0;
   font-size: clamp(1rem, 1.25vw, 1.3rem);
 }
-@media (max-width: 800px) {
+/* Keep the full form in view on laptops and zoomed desktop windows. */
+@media (min-width: 721px) and (max-height: 740px) {
+  .welcome {
+    padding: 13px;
+  }
+  .welcome-desk {
+    padding-block: 2.5vh;
+    gap: 2vh;
+  }
+  .welcome-view {
+    padding: 4.8vh;
+  }
+  .signin-form {
+    gap: 2.5vh;
+    margin-top: 3.5vh;
+  }
+  .signin-form .ui-field {
+    gap: 5px;
+  }
+  .signin-form .credential input {
+    height: clamp(44px, 7.5vh, 52px);
+  }
+  .signin-form .ui-button {
+    min-height: clamp(46px, 8vh, 55px);
+  }
+}
+@media (min-width: 721px) and (max-height: 590px) {
+  .welcome-desk {
+    padding-block: 1vh;
+  }
+  .welcome-logo .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .signin > p,
+  .welcome-view p {
+    margin-top: 2px;
+    font-size: 0.92rem;
+  }
+  .signin-form {
+    margin-top: 12px;
+    gap: 10px;
+  }
+  .welcome-view::before {
+    background: linear-gradient(transparent 45%, #002323f5);
+  }
+}
+@media (min-width: 721px) and (max-aspect-ratio: 4/3) {
+  .welcome-view img {
+    max-height: 70vw;
+    object-position: 55% center;
+    mask-image: linear-gradient(black 71%, transparent);
+  }
+}
+@media (max-width: 720px), (max-width: 1050px) and (max-aspect-ratio: 9/10) {
   .welcome {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -234,11 +313,16 @@ html[lang="ar"] .welcome :is(h1, h2) {
   .welcome-view {
     grid-row: 2;
     min-height: clamp(105px, 19svh, 210px);
-    background: url("/clock-in.webp") center 43% / cover no-repeat;
 
     border-radius: 17px;
   }
-  .welcome-view > * {
+  .welcome-view img {
+    max-height: none;
+    mask-image: none;
+    object-position: center 43%;
+  }
+  .welcome-view::before,
+  .welcome-view > :not(img) {
     display: none;
   }
   .welcome-logo .brand-mark {
