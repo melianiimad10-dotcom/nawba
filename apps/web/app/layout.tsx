@@ -68,7 +68,7 @@ const ibmPlexMono = localFont({
 export const metadata: Metadata = {
   title: 'Nawba',
   icons: { icon: '/icons/icon-192.svg' },
-  description: 'Nawba — workforce management platform for Solution Maxi',
+  description: 'Nawba — attendance, scheduling and payroll for multi-branch teams',
 };
 
 export const viewport: Viewport = {

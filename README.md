@@ -2,7 +2,7 @@
 
 [Open Nawba](https://nawba.wasmer.app/login) · [GitHub](https://github.com/melianiimad10-dotcom/nawba)
 
-Nawba — workforce management platform for Solution Maxi, with an architecture intended to remain modular and SaaS-ready.
+Nawba — attendance, scheduling and payroll for multi-branch teams, with an architecture intended to remain modular and SaaS-ready.
 
 ## Current implementation
 

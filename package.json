@@ -2,7 +2,7 @@
   "name": "nawba",
   "version": "0.1.0",
   "private": true,
-  "description": "Nawba — multi-branch workforce management platform",
+  "description": "Nawba — attendance, scheduling and payroll for multi-branch teams",
   "workspaces": [
     "apps/*",
     "packages/*"
