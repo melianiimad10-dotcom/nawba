@@ -2,7 +2,7 @@
 
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { FormFeedback } from '@/components/ui/form-feedback';
@@ -16,20 +16,36 @@ function useLoginForm(t: Messages['login']) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/api/auth/login', {
+      method: 'HEAD',
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: controller.signal,
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     setPending(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
     setError(null);
 
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
       if (!response.ok) {
-        setError(response.status === 401 ? t.invalid : t.genericError);
+        if (response.status >= 500) setError(t.connection);
+        else setError(response.status === 401 ? t.invalid : t.genericError);
         return;
       }
 
@@ -38,6 +54,7 @@ function useLoginForm(t: Messages['login']) {
     } catch {
       setError(t.connection);
     } finally {
+      clearTimeout(timer);
       setPending(false);
     }
   }

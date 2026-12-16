@@ -96,8 +96,7 @@ export const frCore = {
     password: 'Mot de passe',
     submitting: 'Connexion…',
     invalid: 'Identifiants incorrects.',
-    connection:
-      "Impossible de joindre le service. Vérifiez que l'API est démarrée.",
+    connection: 'Le service ne répond pas. Patientez un instant puis réessayez.',
     genericError: 'Échec de la connexion.',
   },
 };
