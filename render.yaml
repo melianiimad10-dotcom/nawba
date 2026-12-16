@@ -1,15 +1,3 @@
-databases:
-  - name: workforce-demo-db
-    databaseName: workforce
-    user: workforce
-    region: frankfurt
-    plan: free
-    postgresMajorVersion: "16"
-    # Private-only access: Render services can connect internally; no
-    # public IPs are allowed. Add an explicit source if external access is
-    # ever required.
-    ipAllowList: []
-
 services:
   - type: web
     name: workforce-api-imed11
@@ -40,9 +28,7 @@ services:
       - key: TRUST_PROXY
         value: "true"
       - key: DATABASE_URL
-        fromDatabase:
-          name: workforce-demo-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: QR_TOKEN_SECRET
@@ -58,7 +44,7 @@ services:
       # Fill with the exact web origin after the service URL is known:
       # https://<web-host> (no trailing slash).
       - key: CORS_ORIGIN
-        value: https://workforce-os-imed11.vercel.app
+        value: https://nawba.wasmer.app
       # Same exact web origin; used in branch QR scan links.
       - key: WEB_APP_URL
-        value: https://workforce-os-imed11.vercel.app
+        value: https://nawba.wasmer.app
