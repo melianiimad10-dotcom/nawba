@@ -1,33 +1,14 @@
+import { getProxyContext, submitWithSession, validationError } from '@/lib/proxy';
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { updateUserRolesSchema } from '@workforce/shared';
-import { apiFetch, ApiError } from '@/lib/api';
-import { SESSION_COOKIE } from '@/lib/constants';
-import { getMessages } from '@/lib/i18n/messages';
-import { getLocale } from '@/lib/i18n/server';
-import { isSameOrigin } from '@/lib/security';
+import { updateUserRolesSchema } from '@nawba/shared';
 
 export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const messages = getMessages(await getLocale());
-
-  if (!isSameOrigin(request)) {
-    return NextResponse.json(
-      { message: messages.errors.forbidden },
-      { status: 403 },
-    );
-  }
-
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-
-  if (!token) {
-    return NextResponse.json(
-      { message: messages.errors.unauthorized },
-      { status: 401 },
-    );
-  }
+  const session = await getProxyContext(request, true);
+  if (session instanceof NextResponse) return session;
+  const { messages } = session;
 
   const { id } = await context.params;
   const body = await request.json().catch(() => null);
@@ -49,10 +30,7 @@ export async function POST(
     const parsed = updateUserRolesSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json(
-        { message: messages.errors.validation },
-        { status: 400 },
-      );
+      return validationError(messages);
     }
 
     path = `/api/users/${id}/roles`;
@@ -63,38 +41,11 @@ export async function POST(
   }
 
   if (!path) {
-    return NextResponse.json(
-      { message: messages.errors.validation },
-      { status: 400 },
-    );
+    return validationError(messages);
   }
 
-  try {
-    const result = await apiFetch<Record<string, unknown>>(
-      path,
-      init,
-      token,
-    );
-    return NextResponse.json(result);
-  } catch (error) {
-    if (error instanceof ApiError) {
-      const message =
-        error.status === 401
-          ? messages.errors.unauthorized
-          : error.status === 403
-            ? messages.errors.forbidden
-            : error.status === 400
-              ? messages.errors.validation
-              : messages.users.errorAction;
-      return NextResponse.json(
-        { message },
-        { status: error.status },
-      );
-    }
-
-    return NextResponse.json(
-      { message: messages.users.connection },
-      { status: 502 },
-    );
-  }
+  return submitWithSession(session, path, init, {
+    failure: messages.users.errorAction,
+    network: messages.users.connection,
+  });
 }

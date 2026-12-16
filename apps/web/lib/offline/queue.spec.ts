@@ -1,125 +1,97 @@
 import {
   enqueueAttendanceEvent,
   flushQueue,
+  hasUnassignedEvents,
   readQueue,
-  writeQueue,
 } from './queue';
 
-interface FakeWindow {
-  localStorage: {
-    getItem(key: string): string | null;
-    setItem(key: string, value: string): void;
-    removeItem(key: string): void;
-  };
-  dispatchEvent(event: Event): boolean;
-}
+const owner = { organizationId: 'org', userId: 'alice', employeeId: 'emp-a' };
+const other = { organizationId: 'org', userId: 'bob', employeeId: 'emp-b' };
+const punch = { type: 'check_in' as const, occurredAt: '2026-03-02T07:00:00.000Z' };
+const receipt = () =>
+  Response.json(
+    { event: { ...punch, id: 'confirmed', employeeId: owner.employeeId } },
+    { status: 201 },
+  );
 
-function installWindow(): void {
+beforeEach(() => {
   const store = new Map<string, string>();
-
-  const fakeWindow: FakeWindow = {
-    localStorage: {
-      getItem: (key) => store.get(key) ?? null,
-      setItem: (key, value) => {
-        store.set(key, value);
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: {
+      localStorage: {
+        get length() {
+          return store.size;
+        },
+        key: (i: number) => [...store.keys()][i],
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
       },
-      removeItem: (key) => {
-        store.delete(key);
-      },
+      dispatchEvent: jest.fn(),
     },
-    dispatchEvent: jest.fn(),
-  };
-
-  (
-    globalThis as unknown as { window: FakeWindow }
-  ).window = fakeWindow;
-}
-
-describe('offline attendance queue', () => {
-  beforeEach(() => {
-    installWindow();
   });
+});
 
-  it('returns an empty queue for missing or corrupt storage', () => {
-    expect(readQueue()).toEqual([]);
+it('retains original times and ignores damaged entries', () => {
+  const item = enqueueAttendanceEvent(owner, punch);
+  const key = window.localStorage.key(0)!;
+  expect(readQueue(owner)).toEqual([item]);
+  window.localStorage.setItem(key, 'broken');
+  expect(readQueue(owner)).toEqual([]);
+});
 
-    window.localStorage.setItem(
-      'workforce.offline.attendance.v1',
-      '{not-json',
-    );
+it('leaves events for other accounts and unassigned legacy events untouched', async () => {
+  enqueueAttendanceEvent(owner, punch);
+  window.localStorage.setItem('workforce.offline.attendance.v1', JSON.stringify([punch]));
+  const send = jest.fn();
+  await flushQueue(other, send);
+  expect(send).not.toHaveBeenCalled();
+  expect(readQueue(owner)).toHaveLength(1);
+  expect(hasUnassignedEvents()).toBe(true);
+});
 
-    expect(readQueue()).toEqual([]);
-  });
-
-  it('enqueues an attendance event with its original occurredAt', () => {
-    const queued = enqueueAttendanceEvent({
-      type: 'check_in',
-      occurredAt: '2026-11-09T08:00:00.000Z',
+it('removes only the acknowledged event, preserving new arrivals during a flush', async () => {
+  enqueueAttendanceEvent(owner, punch);
+  const send = jest.fn(async () => {
+    enqueueAttendanceEvent(owner, {
+      type: 'check_out',
+      occurredAt: '2026-03-02T16:00:00.000Z',
     });
-
-    expect(queued.type).toBe('check_in');
-    expect(queued.occurredAt).toBe('2026-11-09T08:00:00.000Z');
-    expect(readQueue()).toEqual([queued]);
+    return receipt();
   });
+  await expect(flushQueue(owner, send)).resolves.toEqual({ synced: 1, remaining: 1 });
+  expect(readQueue(owner)[0].type).toBe('check_out');
+  expect(send).toHaveBeenCalledWith(
+    '/api/me/attendance',
+    expect.objectContaining({
+      body: JSON.stringify({ ...punch, expectedOwner: owner }),
+    }),
+  );
+});
 
-  it('removes successfully synced events', async () => {
-    enqueueAttendanceEvent({ type: 'check_in' });
-    const fetcher = jest.fn().mockResolvedValue(
-      new Response('{}', { status: 201 }),
-    );
+it('retains rejected punches for manual review without sending them again', async () => {
+  enqueueAttendanceEvent(owner, punch);
+  const send = jest.fn(async () => new Response('{}', { status: 400 }));
+  await expect(flushQueue(owner, send)).resolves.toEqual({ synced: 0, remaining: 1 });
+  await flushQueue(owner, send);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(readQueue(owner)[0].rejected).toBe(true);
+});
 
-    const result = await flushQueue(
-      fetcher as unknown as typeof fetch,
-    );
+it.each([401, 403, 502])('keeps the original event after a %i', async (status) => {
+  enqueueAttendanceEvent(owner, punch);
+  await flushQueue(owner, async () => new Response(null, { status }));
+  expect(readQueue(owner)[0]).toMatchObject(punch);
+});
 
-    expect(result).toEqual({ synced: 1, remaining: 0 });
-    expect(readQueue()).toEqual([]);
+it('retains the event after a network failure or an incomplete receipt', async () => {
+  enqueueAttendanceEvent(owner, punch);
+  await flushQueue(owner, async () => {
+    throw new Error('offline');
   });
-
-  it('discards duplicate or invalid-sequence responses', async () => {
-    enqueueAttendanceEvent({ type: 'check_in' });
-    const fetcher = jest.fn().mockResolvedValue(
-      new Response('{}', { status: 400 }),
-    );
-
-    const result = await flushQueue(
-      fetcher as unknown as typeof fetch,
-    );
-
-    expect(result).toEqual({ synced: 1, remaining: 0 });
-    expect(readQueue()).toEqual([]);
-  });
-
-  it('keeps events when the network fails', async () => {
-    enqueueAttendanceEvent({ type: 'check_in' });
-    const fetcher = jest
-      .fn()
-      .mockRejectedValue(new Error('offline'));
-
-    const result = await flushQueue(
-      fetcher as unknown as typeof fetch,
-    );
-
-    expect(result).toEqual({ synced: 0, remaining: 1 });
-    expect(readQueue()).toHaveLength(1);
-  });
-
-  it('keeps events when the API is temporarily unavailable', async () => {
-    enqueueAttendanceEvent({ type: 'check_in' });
-    const fetcher = jest.fn().mockResolvedValue(
-      new Response('{}', { status: 502 }),
-    );
-
-    const result = await flushQueue(
-      fetcher as unknown as typeof fetch,
-    );
-
-    expect(result).toEqual({ synced: 0, remaining: 1 });
-    expect(readQueue()).toHaveLength(1);
-  });
-
-  it('writes an empty queue without losing capacity to rerun', () => {
-    writeQueue([]);
-    expect(readQueue()).toEqual([]);
-  });
+  await flushQueue(owner, async () => Response.json({}));
+  expect(readQueue(owner)).toHaveLength(1);
+  await flushQueue(owner, async () => receipt());
+  expect(readQueue(owner)).toHaveLength(0);
 });

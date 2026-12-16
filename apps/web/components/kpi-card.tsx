@@ -1,7 +1,11 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import {
+  motion,
+  useReducedMotion,
+  type TargetAndTransition,
+} from 'motion/react';
 import { IconChip } from '@/components/ui/icon-chip';
 import { CountUp } from './count-up';
 
@@ -24,6 +28,60 @@ const cardVariants = {
     },
   }),
 };
+
+/** Hover and tap motion props, disabled when reduced motion is requested. */
+function kpiMotion(reduceMotion: boolean | null): {
+  whileHover: TargetAndTransition | undefined;
+  whileTap: TargetAndTransition | undefined;
+} {
+  return {
+    whileHover: reduceMotion
+      ? undefined
+      : {
+          y: -3,
+          transition: {
+            duration: 0.18,
+            ease: 'easeOut' as const,
+            delay: 0,
+          },
+        },
+    whileTap: reduceMotion
+      ? undefined
+      : {
+          scale: 0.995,
+          transition: {
+            duration: 0.12,
+            ease: 'easeOut' as const,
+            delay: 0,
+          },
+        },
+  };
+}
+
+/** Animated or static KPI value. */
+function KpiValue({
+  numericValue,
+  value,
+  format,
+  hourShort,
+  minuteShort,
+}: {
+  numericValue?: number;
+  value: string;
+  format: 'integer' | 'duration';
+  hourShort: string;
+  minuteShort: string;
+}) {
+  if (numericValue === undefined) return <>{value}</>;
+  return (
+    <CountUp
+      value={numericValue}
+      format={format}
+      hourShort={hourShort}
+      minuteShort={minuteShort}
+    />
+  );
+}
 
 export function KpiCard({
   label,
@@ -49,6 +107,7 @@ export function KpiCard({
   icon?: ReactNode;
 }) {
   const reduceMotion = useReducedMotion();
+  const motionProps = kpiMotion(reduceMotion);
 
   return (
     <motion.article
@@ -58,45 +117,20 @@ export function KpiCard({
       variants={cardVariants}
       initial={reduceMotion ? false : 'hidden'}
       animate="visible"
-      whileHover={
-        reduceMotion
-          ? undefined
-          : {
-              y: -3,
-              transition: {
-                duration: 0.18,
-                ease: 'easeOut',
-                delay: 0,
-              },
-            }
-      }
-      whileTap={
-        reduceMotion
-          ? undefined
-          : {
-              scale: 0.995,
-              transition: {
-                duration: 0.12,
-                ease: 'easeOut',
-                delay: 0,
-              },
-            }
-      }
+      whileHover={motionProps.whileHover}
+      whileTap={motionProps.whileTap}
     >
       <div className="kpi-top">
         <div>
           <p className="kpi-label">{label}</p>
           <p className="kpi-value">
-            {numericValue !== undefined ? (
-              <CountUp
-                value={numericValue}
-                format={format}
-                hourShort={hourShort}
-                minuteShort={minuteShort}
-              />
-            ) : (
-              value
-            )}
+            <KpiValue
+              numericValue={numericValue}
+              value={value}
+              format={format}
+              hourShort={hourShort}
+              minuteShort={minuteShort}
+            />
           </p>
         </div>
         {icon ? (

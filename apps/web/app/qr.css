@@ -49,12 +49,6 @@
     inset 0 1px 0 var(--wos-glass-highlight);
 }
 
-.qr-branch-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--wos-space-3);
-}
 
 .qr-branch-kicker {
   margin: 0 0 4px;

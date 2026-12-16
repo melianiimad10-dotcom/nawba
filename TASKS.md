@@ -1,4 +1,4 @@
-# Workforce OS Tasks
+# Nawba Tasks
 
 Use this file to track work. Mark a task complete only after its acceptance criteria and tests are verified.
 
@@ -92,7 +92,7 @@ Use this file to track work. Mark a task complete only after its acceptance crit
 - `npx tsc --noEmit -p apps/web/tsconfig.json` — passed.
 - Demo seed — passed with `ALLOW_DEMO_SEED=true`; 7 demo employees and
   idempotent attendance history.
-- `npm run build -w @workforce/web` — passed; **44 route entries (35
+- `npm run build -w @nawba/web` — passed; **44 route entries (35
   static pages)**, including `/shifts`, `/offline`,
   `/manifest.webmanifest`, `/qr`, and `/scan`.
 - Demo integration suite — **10 tests passed** against the demo database;
@@ -115,3 +115,17 @@ Use this file to track work. Mark a task complete only after its acceptance crit
 - [x] QR, scan, login, offline, loading, and error surfaces
 - [x] Verification — monorepo build, typecheck, web 29/29, API 26/229, route matrix 61/61
 - [ ] Optional — remove legacy light aliases once no page uses them
+
+## Audit remediation (2026-12-03)
+- [x] Audit archive script including README, LICENSE, and lockfile
+- [x] LICENSE (MIT) and README authors/preview sections
+- [x] Remove credential/secret literals from env templates, seed, tests, scripts, and docs
+- [x] Require `SEED_EMPLOYEE_PASSWORD` and `DEMO_DATABASE_URL` in demo flows
+- [x] Replace `console.log` in sources and scripts with structured/stdout output
+- [x] Verification — API 30 suites/245, web 4 suites/40, typecheck + build passed
+- [x] Architecture: split functions > 80 lines and files > 400 lines
+- [x] Architecture: deduplicate blocks and reduce nesting
+- [x] Comments: raise documented-line ratio above 3 %
+- [x] Optimisation: remove fetch-in-loop patterns
+- [ ] Optimisation: improve login TTFB (deployment-dependent)
+- [ ] Redeploy and re-run the external audit

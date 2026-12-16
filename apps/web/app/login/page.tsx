@@ -1,61 +1,61 @@
+import Image from 'next/image';
 import { redirect } from 'next/navigation';
+import { ShieldCheck } from 'lucide-react';
 import { BrandMark, BrandWordmark } from '@/components/brand';
-import {
-  Building2,
-  CalendarCheck2,
-  ShieldCheck,
-} from '@/components/icons';
+import { LanguageSelect } from '@/components/language-switcher';
 import { getI18n } from '@/lib/i18n/server';
 import { getSessionToken } from '@/lib/session';
 import { LoginForm } from './login-form';
 
+/**
+ * Resolve session and locale on the server. Keep the public page outside
+ * the dashboard translation provider so the initial HTML only transports
+ * the login strings and language label needed for hydration.
+ */
 export default async function LoginPage() {
-  const token = await getSessionToken();
-  if (token) {
-    redirect('/dashboard');
-  }
-
-  const { messages } = await getI18n();
+  if (await getSessionToken()) redirect('/dashboard');
+  const { messages, locale } = await getI18n();
   const t = messages.login;
 
   return (
-    <main className="login-page">
-      <section
-        className="login-story"
-        aria-label={messages.common.appName}
-      >
-        <div className="login-brand">
-          <BrandMark />
-          <BrandWordmark name={messages.common.appName} />
+    <main className="welcome">
+      <section className="welcome-desk">
+        <header>
+          <div className="welcome-logo">
+            <BrandMark />
+            <BrandWordmark name={messages.common.appName} />
+          </div>
+          <LanguageSelect
+            locale={locale}
+            label={messages.language.label}
+            variant="inline"
+          />
+        </header>
+        <div className="signin">
+          <h1>
+            {t.title}
+            <svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
+              <path
+                d="M6 19 10 4M16 24 29 12M22 34 36 31"
+                stroke="currentColor"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </h1>
+          <p>{t.subtitle}</p>
+          <LoginForm t={t} />
         </div>
-
-        <div className="login-reader" aria-hidden="true" />
-        <h1>{t.storyTitle}</h1>
-        <p className="lead">{t.storyLead}</p>
-
-        <div className="story-points login-story-points">
-          <span>
-            <CalendarCheck2 size={16} aria-hidden="true" />
-            {t.pointLive}
-          </span>
-          <span>
-            <Building2 size={16} aria-hidden="true" />
-            {t.pointBranches}
-          </span>
-          <span>
-            <ShieldCheck size={16} aria-hidden="true" />
-            {t.pointPermissions}
-          </span>
-        </div>
+        <footer>
+          <ShieldCheck size={17} aria-hidden="true" />
+          {t.workspace} <bdi>{messages.common.companyName}</bdi>
+        </footer>
       </section>
-
-      <section className="login-panel">
-        <div className="login-card">
-          <h2>{t.title}</h2>
-          <p className="muted">{t.subtitle}</p>
-          <LoginForm />
-        </div>
-      </section>
+      <aside className="welcome-view">
+        <Image src="/clock-in.webp" alt="" priority unoptimized fill />
+        <h2>{t.storyTitle}</h2>
+        <p>{t.storyLead}</p>
+      </aside>
     </main>
   );
 }

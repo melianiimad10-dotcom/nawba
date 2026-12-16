@@ -1,11 +1,11 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { Button } from '@/components/ui/button';
-import { useI18n } from '@/lib/i18n/client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { FormFeedback } from '@/components/ui/form-feedback';
+import { resolveApiErrorMessage } from '@/lib/api-error';
+import { useI18n } from '@/lib/i18n/client';
 
 export function MarkAllReadButton() {
   const router = useRouter();
@@ -24,11 +24,11 @@ export function MarkAllReadButton() {
 
       if (!response.ok) {
         setError(
-          response.status === 401
-            ? messages.errors.unauthorized
-            : response.status === 403
-              ? messages.errors.forbidden
-              : messages.errors.generic,
+          resolveApiErrorMessage(
+            response.status,
+            messages.errors,
+            messages.errors.generic,
+          ),
         );
         return;
       }
@@ -51,7 +51,9 @@ export function MarkAllReadButton() {
         disabled={pending}
         onClick={markAllRead}
       >
-        {pending ? messages.common.saving : messages.me.markAllRead}
+        {pending
+          ? messages.common.saving
+          : messages.me.markAllRead}
       </Button>
       <FormFeedback error={error} />
     </div>

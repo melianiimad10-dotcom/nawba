@@ -8,6 +8,10 @@ export const employmentTypeSchema = z.enum([
   'intern',
 ]);
 
+/**
+ * Keep employeeNumber textual to preserve leading zeros used by HR.
+ * The internal UUID is separate from this business identifier.
+ */
 export const createEmployeeSchema = z.object({
   organizationId: uuidSchema,
   branchId: uuidSchema,
@@ -23,12 +27,20 @@ export const createEmployeeSchema = z.object({
 
 export type CreateEmployeeInput = z.infer<typeof createEmployeeSchema>;
 
+/**
+ * Employment state is distinct from login state. Personnel records can
+ * remain in reports even after a linked account stops signing in.
+ */
 export const employeeStatusSchema = z.enum([
   'active',
   'suspended',
   'terminated',
 ]);
 
+/**
+ * Optional nullable contact fields allow explicit removal. Send only
+ * changed fields so untouched values survive the update.
+ */
 export const updateEmployeeSchema = z.object({
   fullName: z.string().min(2).max(160).optional(),
   email: emailSchema.nullable().optional(),

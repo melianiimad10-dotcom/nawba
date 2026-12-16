@@ -1,4 +1,4 @@
-export interface AuthenticatedUser {
+export interface AccountIdentity {
   id: string;
   email: string;
   fullName: string;
@@ -6,5 +6,9 @@ export interface AuthenticatedUser {
   branchId?: string;
   employeeId?: string;
   roles: string[];
+}
+
+/** The session endpoint additionally resolves the organization's time zone. */
+export interface AuthenticatedUser extends AccountIdentity {
   timezone: string;
 }

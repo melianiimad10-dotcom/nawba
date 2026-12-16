@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { paginationSchema, uuidSchema } from './common';
+
 import { attendanceDateSchema } from './attendance';
-import { requestStatusSchema } from './correction';
+import { requestListQuerySchema } from './correction';
 
 export const createOvertimeRequestSchema = z.object({
   date: attendanceDateSchema,
@@ -13,12 +13,7 @@ export type CreateOvertimeRequestInput = z.infer<
   typeof createOvertimeRequestSchema
 >;
 
-export const listOvertimeQuerySchema = paginationSchema.extend({
-  status: requestStatusSchema.optional(),
-  employeeId: uuidSchema.optional(),
-  from: attendanceDateSchema.optional(),
-  to: attendanceDateSchema.optional(),
-});
+export const listOvertimeQuerySchema = requestListQuerySchema;
 
 export type ListOvertimeQuery = z.infer<
   typeof listOvertimeQuerySchema

@@ -1,4 +1,4 @@
-# Workforce OS UI Design System
+# Nawba UI Design System
 
 Status: Dark technical console implemented 2026-11-14. The token,
 surface, shell, primitive, and page layers are dark-only; no light-theme
@@ -172,7 +172,7 @@ Drawer usage requires a localized `closeLabel`; it never hardcodes copy.
   `apps/web/app/fonts/`.
 - PWA manifest background/theme `#05080d`.
 - PWA icons use a near-black tile, cyan border, and light W glyph.
-- Service-worker cache is `workforce-os-v3`; old `workforce-os-*`
+- Service-worker cache is `nawba-v6`; old `workforce-os-*`
   caches are deleted on activation.
 - `viewport` metadata sets `themeColor #05080d` and `colorScheme dark`.
 

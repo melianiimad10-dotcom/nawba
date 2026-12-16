@@ -1,88 +1,123 @@
+import type { AttendanceEventType, AttendanceOwner } from '@nawba/shared';
+export const actionLabels = {
+  check_in: 'checkIn',
+  check_out: 'checkOut',
+  break_start: 'breakStart',
+  break_end: 'breakEnd',
+  temporary_exit: 'temporaryExit',
+  return: 'return',
+} as const satisfies Record<AttendanceEventType, string>;
+
 export interface QueuedAttendanceEvent {
   id: string;
-  type: string;
+  type: AttendanceEventType;
   occurredAt: string;
+  attendanceDate?: string;
   deviceId?: string;
-  queuedAt: string;
+  rejected?: boolean;
 }
 
-const STORAGE_KEY = 'workforce.offline.attendance.v1';
+const LEGACY_KEY = 'workforce.offline.attendance.v1';
 export const QUEUE_CHANGE_EVENT = 'workforce-queue-change';
 
-function canUseStorage(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.localStorage);
+/**
+ * Storage is shared by accounts on the same browser. Include both the
+ * account and its employee link in the namespace so a later relinking
+ * cannot replay attendance for a different person.
+ */
+function prefix(owner: AttendanceOwner) {
+  return [
+    'workforce.offline.attendance.v2',
+    owner.organizationId,
+    owner.userId,
+    owner.employeeId,
+    '',
+  ].join('.');
 }
 
-export function readQueue(): QueuedAttendanceEvent[] {
-  if (!canUseStorage()) {
-    return [];
-  }
-
+/**
+ * Legacy entries have no reliable owner. Detect them for the UI without
+ * assigning them to whoever happens to sign in next.
+ */
+export function hasUnassignedEvents(): boolean {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return [];
-    }
-
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return parsed.filter(
-      (item): item is QueuedAttendanceEvent =>
-        Boolean(item) &&
-        typeof item === 'object' &&
-        typeof (item as QueuedAttendanceEvent).id === 'string' &&
-        typeof (item as QueuedAttendanceEvent).type === 'string' &&
-        typeof (item as QueuedAttendanceEvent).occurredAt === 'string',
-    );
+    const items: unknown = JSON.parse(window.localStorage.getItem(LEGACY_KEY) ?? '[]');
+    return Array.isArray(items) && items.length > 0;
   } catch {
-    return [];
+    return false;
   }
 }
 
-export function writeQueue(
-  items: QueuedAttendanceEvent[],
-): void {
-  if (!canUseStorage()) {
-    return;
+/**
+ * Read only the current owner’s records. Browser storage can contain
+ * partial or outdated values, so validate the action and timestamp before
+ * sorting. Replay order matters for paired check-in and check-out events.
+ */
+export function readQueue(owner: AttendanceOwner): QueuedAttendanceEvent[] {
+  const items: QueuedAttendanceEvent[] = [];
+  const namespace = prefix(owner);
+  if (typeof window === 'undefined') return items;
+  for (let i = 0; i < window.localStorage.length; i++) {
+    const key = window.localStorage.key(i);
+    if (!key?.startsWith(namespace)) continue;
+    try {
+      const item = JSON.parse(window.localStorage.getItem(key) ?? 'null');
+      if (
+        item &&
+        key === namespace + item.id &&
+        typeof item.type === 'string' &&
+        Object.hasOwn(actionLabels, item.type) &&
+        Number.isFinite(Date.parse(item.occurredAt))
+      )
+        items.push(item);
+    } catch {
+      // A damaged entry must not block other attendance events.
+    }
   }
+  return items.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));
+}
 
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+/**
+ * Notify listeners in this document explicitly. The browser storage event
+ * is delivered to other documents and would leave this tab stale.
+ */
+function save(owner: AttendanceOwner, item: QueuedAttendanceEvent) {
+  window.localStorage.setItem(prefix(owner) + item.id, JSON.stringify(item));
   window.dispatchEvent(new Event(QUEUE_CHANGE_EVENT));
 }
 
-export function enqueueAttendanceEvent(input: {
-  type: string;
-  occurredAt?: string;
-  deviceId?: string;
-}): QueuedAttendanceEvent {
-  const queued: QueuedAttendanceEvent = {
-    id: crypto.randomUUID(),
-    type: input.type,
-    occurredAt: input.occurredAt ?? new Date().toISOString(),
-    ...(input.deviceId ? { deviceId: input.deviceId } : {}),
-    queuedAt: new Date().toISOString(),
-  };
-
-  writeQueue([...readQueue(), queued]);
-  return queued;
+/**
+ * Store each action under its own random key. Separate records let two
+ * tabs append events without overwriting an entire serialized list.
+ */
+export function enqueueAttendanceEvent(
+  owner: AttendanceOwner,
+  input: Omit<QueuedAttendanceEvent, 'id' | 'rejected'>,
+) {
+  const item = { ...input, id: crypto.randomUUID() };
+  save(owner, item);
+  return item;
 }
 
-export async function flushQueue(
-  fetcher: typeof fetch = fetch,
-): Promise<{ synced: number; remaining: number }> {
-  const items = readQueue();
+/**
+ * Delete only the acknowledged entry. Other tabs may have appended new
+ * events while the request was in flight.
+ */
+export function removeEvent(owner: AttendanceOwner, id: string) {
+  window.localStorage.removeItem(prefix(owner) + id);
+  window.dispatchEvent(new Event(QUEUE_CHANGE_EVENT));
+}
 
-  if (items.length === 0) {
-    return { synced: 0, remaining: 0 };
-  }
-
-  const remaining: QueuedAttendanceEvent[] = [];
+/**
+ * Replay serially to preserve attendance order. Stop on uncertain outcomes
+ * and require a matching employee, action and timestamp before removal.
+ * A validation rejection remains visible for review and is skipped on
+ * the next automatic retry.
+ */
+export async function flushQueue(owner: AttendanceOwner, fetcher: typeof fetch = fetch) {
   let synced = 0;
-
-  for (const item of items) {
+  for (const item of readQueue(owner)) {
+    if (item.rejected) continue;
     try {
       const response = await fetcher('/api/me/attendance', {
         method: 'POST',
@@ -90,21 +125,30 @@ export async function flushQueue(
         body: JSON.stringify({
           type: item.type,
           occurredAt: item.occurredAt,
-          ...(item.deviceId ? { deviceId: item.deviceId } : {}),
+          deviceId: item.deviceId,
+          expectedOwner: owner,
         }),
       });
-
-      // A duplicate or invalid sequence will not become valid on retry.
-      if (response.ok || response.status === 400) {
-        synced += 1;
+      if (response.ok) {
+        const { event } = await response.json();
+        if (
+          !event?.id ||
+          event.employeeId !== owner.employeeId ||
+          event.type !== item.type ||
+          Date.parse(event.occurredAt) !== Date.parse(item.occurredAt)
+        )
+          break;
+        removeEvent(owner, item.id);
+        synced++;
+      } else if (response.status === 400) {
+        if (window.localStorage.getItem(prefix(owner) + item.id))
+          save(owner, { ...item, rejected: true });
       } else {
-        remaining.push(item);
+        break;
       }
     } catch {
-      remaining.push(item);
+      break;
     }
   }
-
-  writeQueue(remaining);
-  return { synced, remaining: remaining.length };
+  return { synced, remaining: readQueue(owner).length };
 }

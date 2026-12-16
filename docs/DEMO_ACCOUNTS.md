@@ -8,7 +8,7 @@ to run in production and requires `ALLOW_DEMO_SEED=true`.
 | Field | Value |
 |---|---|
 | Email | `employee.demo@example.test` |
-| Password | the value of `DEMO_EMPLOYEE_PASSWORD` |
+| Password | `SEED_EMPLOYEE_PASSWORD` (from `.env`) |
 | Role | `employee` only |
 | Organization | Solution Maxi |
 | Branch | Algiers (فرع الجزائر العاصمة) |
@@ -57,14 +57,45 @@ The seed prints only the admin email, never the password.
 ## Resetting the demo account
 
 ```powershell
-cd "C:\Users\imed\Desktop\workforce-os-starter (27)\workforce-os"
+# Run from the extracted Nawba project root.
 $env:ALLOW_DEMO_SEED = "true"
 $env:NODE_ENV = "development"
-$env:DATABASE_URL = $env:DEMO_DATABASE_URL
+# DATABASE_URL and SEED_EMPLOYEE_PASSWORD come from your local .env
 npx prisma db seed
 ```
 
 The seed is deliberately blocked in production.
+
+## Deployed environments
+
+Because the seed cannot run in production, these demo accounts do not
+exist in a deployed database. To create or reset a single administrator
+there without adding demo branches, employees, or attendance data:
+
+```bash
+CONFIRM=YES \
+DATABASE_URL="<database-url-with-credentials>" \
+ADMIN_EMAIL="admin@example.com" \
+ADMIN_PASSWORD="<12-128 characters>" \
+ADMIN_FULL_NAME="Super Administrator" \
+node scripts/create-admin-account.mjs
+```
+
+- `ADMIN_ORGANIZATION_NAME` — required only when several organizations
+  exist; the script lists the valid names when it is missing.
+- `RESET_PASSWORD=YES` — also replace the password of an existing
+  account, clear its lockout, and revoke its sessions.
+- `DRY_RUN=YES` — print the plan and write nothing.
+- The script never prints the password or `DATABASE_URL`.
+
+Accounts live in PostgreSQL, not in Vercel. Registering credentials in
+Vercel creates nothing; either create the account in the database the
+deployed API uses, or point `API_URL` at an API backed by a database
+that already holds it.
+
+Verified locally: create returned `created super_admin`,
+`POST /api/auth/login` returned `201`, a wrong password returned `401`,
+and the temporary account was deleted afterwards.
 
 ## Demo data scale
 

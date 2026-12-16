@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type {
   BranchListItem,
   EmployeeListItem,
-} from '@workforce/shared';
+} from '@nawba/shared';
 import { UserPlus } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';

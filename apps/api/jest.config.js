@@ -10,6 +10,6 @@ module.exports = {
   testEnvironment: 'node',
   setupFiles: ['<rootDir>/test/setup-env.ts'],
   moduleNameMapper: {
-    '^@workforce/shared$': '<rootDir>/../../packages/shared/src',
+    '^@nawba/shared$': '<rootDir>/../../packages/shared/src',
   },
 };

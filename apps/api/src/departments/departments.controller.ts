@@ -1,47 +1,43 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import {
   createDepartmentSchema,
   updateDepartmentSchema,
   type CreateDepartmentInput,
   type UpdateDepartmentInput,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { CurrentUser, ProtectedController, Roles, STAFF_ROLES, type AuthUser } from '../common/auth';
+import { UuidParam, ValidBody } from '../common/pipes/request-params';
 import { DepartmentsService } from './departments.service';
 
-@Controller('departments')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController('departments')
 export class DepartmentsController {
   constructor(
     private readonly departmentsService: DepartmentsService,
   ) {}
 
+  /**
+   * Create a department within a branch.
+   * POST /api/departments
+   * Route policy accepts super_admin, company_admin, branch_manager.
+   * @see createDepartmentSchema for request body validation.
+   */
   @Post()
   @Roles('super_admin', 'company_admin', 'branch_manager')
   create(
-    @Body(new ZodValidationPipe(createDepartmentSchema))
+    @ValidBody(createDepartmentSchema)
     input: CreateDepartmentInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.departmentsService.create(input, user);
   }
 
+  /**
+   * Require a branch filter so the directory cannot span branches by accident.
+   * GET /api/departments
+   * Route policy accepts STAFF_ROLES.
+   */
   @Get()
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager', 'accountant')
+  @Roles(...STAFF_ROLES)
   findAll(
     @Query('branchId', new ParseUUIDPipe()) branchId: string,
     @CurrentUser() user: AuthUser,
@@ -49,23 +45,35 @@ export class DepartmentsController {
     return this.departmentsService.findAll(branchId, user);
   }
 
+  /**
+   * Look up one department independently of the directory filter.
+   * GET /api/departments/:id
+   * Route policy accepts STAFF_ROLES.
+   */
   @Get(':id')
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager', 'accountant')
+  @Roles(...STAFF_ROLES)
   findOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @UuidParam() departmentId: string,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.departmentsService.findOne(id, user);
+    return this.departmentsService.findOne(departmentId, user);
   }
 
+  /**
+   * Apply a partial department update to the resource named in the path.
+   * PATCH /api/departments/:id
+   * Route policy accepts super_admin, company_admin, branch_manager.
+   * @see updateDepartmentSchema for request body validation.
+   */
   @Patch(':id')
   @Roles('super_admin', 'company_admin', 'branch_manager')
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Body(new ZodValidationPipe(updateDepartmentSchema))
+    @UuidParam() id: string,
+    @ValidBody(updateDepartmentSchema)
     input: UpdateDepartmentInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.departmentsService.update(id, input, user);
   }
 }
+

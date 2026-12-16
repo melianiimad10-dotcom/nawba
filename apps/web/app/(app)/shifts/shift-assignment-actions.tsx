@@ -1,15 +1,13 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
-import { Clock3 } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { useI18n } from '@/lib/i18n/client';
-import type { ShiftAssignmentDto } from '@workforce/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { ShiftAssignmentDto } from '@nawba/shared';
+import { Clock3 } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { FormFeedback } from '@/components/ui/form-feedback';
+import { resolveApiErrorMessage } from '@/lib/api-error';
+import { useI18n } from '@/lib/i18n/client';
 
 export function ShiftAssignmentActions({
   assignment,
@@ -37,7 +35,9 @@ export function ShiftAssignmentActions({
       );
 
       if (!response.ok) {
-        setError(apiErrorMessage(response.status, messages.errors, t.endError));
+        setError(
+          resolveApiErrorMessage(response.status, messages.errors, t.endError),
+        );
         return;
       }
 

@@ -1,4 +1,4 @@
-import { payrollMonth, type PayrollMonthView } from '@workforce/shared';
+import { payrollMonth, type PayrollMonthView } from '@nawba/shared';
 import { getLocale } from '@/lib/i18n/server';
 import { requireUser, getSessionToken } from '@/lib/session';
 import { apiFetch } from '@/lib/api';

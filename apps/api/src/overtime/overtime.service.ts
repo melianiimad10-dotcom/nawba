@@ -1,9 +1,5 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { requestMetadata } from '../common/request-record';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type {
   CreateOvertimeRequestInput,
@@ -11,10 +7,10 @@ import type {
   ListOvertimeQuery,
   OvertimeRequestDto,
   PagedResult,
-} from '@workforce/shared';
-import { AuditService } from '../audit/audit.service';
+} from '@nawba/shared';
+import { AuditService, auditActor, auditScope } from '../audit/audit.service';
 import { todayInTimeZone } from '../attendance/attendance.time';
-import { resolveAccessScope } from '../common/auth/access';
+import { requestScope, requireRequestEmployee, assertRequestManager } from '../common/request-access';
 import type { AuthUser } from '../common/auth/auth-user';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -44,7 +40,7 @@ export class OvertimeService {
     input: CreateOvertimeRequestInput,
     user: AuthUser,
   ): Promise<OvertimeRequestDto> {
-    const employee = await this.requireEmployee(user);
+    const employee = await requireRequestEmployee(this.prisma, user);
     const timezone = await this.organizationTimeZone(
       employee.organizationId,
     );
@@ -86,10 +82,7 @@ export class OvertimeService {
     });
 
     await this.audit.record({
-      organizationId: employee.organizationId,
-      branchId: employee.branchId,
-      actorUserId: user.userId,
-      actorRole: user.roles.join(','),
+      ...auditScope(user, employee.organizationId, employee.branchId),
       action: 'overtime.requested',
       entityType: 'overtime_request',
       entityId: request.id,
@@ -119,29 +112,9 @@ export class OvertimeService {
     query: ListOvertimeQuery,
     user: AuthUser,
   ): Promise<PagedResult<OvertimeRequestDto>> {
-    const scope = resolveAccessScope(user);
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
-    const where: Prisma.OvertimeRequestWhereInput = {
-      organizationId: user.organizationId,
-      ...(query.status ? { status: query.status } : {}),
-      ...(query.employeeId ? { employeeId: query.employeeId } : {}),
-    };
-
-    if (scope === 'self') {
-      if (!user.employeeId) {
-        throw new ForbiddenException('Employee account is not linked');
-      }
-      if (query.employeeId && query.employeeId !== user.employeeId) {
-        throw new ForbiddenException('Employee access denied');
-      }
-      where.employeeId = user.employeeId;
-    } else if (scope === 'branch') {
-      if (!user.branchId) {
-        throw new ForbiddenException('Branch scope required');
-      }
-      where.branchId = user.branchId;
-    }
+    const where: Prisma.OvertimeRequestWhereInput = requestScope(user, query);
 
     if (query.from || query.to) {
       where.date = {
@@ -187,7 +160,7 @@ export class OvertimeService {
       throw new NotFoundException('Overtime request not found');
     }
 
-    this.assertManagerScope(request, user);
+    assertRequestManager(request, user);
 
     if (request.status !== 'pending') {
       throw new BadRequestException('Request is not pending');
@@ -210,8 +183,7 @@ export class OvertimeService {
         data: {
           organizationId: request.organizationId,
           branchId: request.branchId,
-          actorUserId: user.userId,
-          actorRole: user.roles.join(','),
+          ...auditActor(user),
           action: `overtime.${input.decision}`,
           entityType: 'overtime_request',
           entityId: id,
@@ -253,33 +225,6 @@ export class OvertimeService {
     return this.toDto(updated);
   }
 
-  private async requireEmployee(user: AuthUser) {
-    if (!user.employeeId) {
-      throw new ForbiddenException('Employee account is not linked');
-    }
-
-    const employee = await this.prisma.employee.findUnique({
-      where: { id: user.employeeId },
-      select: {
-        id: true,
-        fullName: true,
-        organizationId: true,
-        branchId: true,
-        status: true,
-      },
-    });
-
-    if (!employee || employee.organizationId !== user.organizationId) {
-      throw new ForbiddenException('Employee access denied');
-    }
-
-    if (employee.status !== 'active') {
-      throw new ForbiddenException('Employee account is not active');
-    }
-
-    return employee;
-  }
-
   private async organizationTimeZone(
     organizationId: string,
   ): Promise<string> {
@@ -290,50 +235,11 @@ export class OvertimeService {
     return organization?.timezone ?? 'Africa/Algiers';
   }
 
-  private assertManagerScope(
-    request: { organizationId: string; branchId: string },
-    user: AuthUser,
-  ): void {
-    const scope = resolveAccessScope(user);
-
-    if (scope === 'global') {
-      return;
-    }
-
-    if (request.organizationId !== user.organizationId) {
-      throw new ForbiddenException('Organization access denied');
-    }
-
-    if (scope === 'organization') {
-      return;
-    }
-
-    if (scope === 'branch' && request.branchId === user.branchId) {
-      return;
-    }
-
-    throw new ForbiddenException('Manager access denied');
-  }
-
   private toDto(item: OvertimeRecord): OvertimeRequestDto {
     return {
-      id: item.id,
-      employeeId: item.employeeId,
-      employeeName: item.employee.fullName,
-      employeeNumber: item.employee.employeeNumber,
-      branchId: item.branchId,
-      branchName: item.branch.name,
       date: item.date.toISOString().slice(0, 10),
       minutes: item.minutes,
-      reason: item.reason,
-      status: item.status,
-      requestedByUserId: item.requestedByUserId,
-      requestedByName: item.requestedBy.fullName,
-      decidedByUserId: item.decidedByUserId,
-      decidedByName: item.decidedBy?.fullName ?? null,
-      decisionNote: item.decisionNote,
-      decidedAt: item.decidedAt?.toISOString() ?? null,
-      createdAt: item.createdAt.toISOString(),
+      ...requestMetadata(item),
     };
   }
 }

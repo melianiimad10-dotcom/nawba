@@ -5,5 +5,5 @@
     "API_URL": "https://workforce-api-imed11.onrender.com"
   },
   "installCommand": "cd ../.. && npm ci --include=dev",
-  "buildCommand": "cd ../.. && npm run build -w @workforce/shared && npm run build -w @workforce/web"
+  "buildCommand": "cd ../.. && npm run build -w @nawba/shared && npm run build -w @nawba/web"
 }

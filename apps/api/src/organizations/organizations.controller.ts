@@ -1,52 +1,55 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Post } from '@nestjs/common';
 import {
   createOrganizationSchema,
   type CreateOrganizationInput,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { CurrentUser, ProtectedController, Roles, STAFF_ROLES, type AuthUser } from '../common/auth';
+import { UuidParam, ValidBody } from '../common/pipes/request-params';
 import { OrganizationsService } from './organizations.service';
 
-@Controller('organizations')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController('organizations')
 export class OrganizationsController {
   constructor(
     private readonly organizationsService: OrganizationsService,
   ) {}
 
+  /**
+   * Create a tenant through the global administration policy.
+   * POST /api/organizations
+   * Route policy accepts super_admin.
+   * @see createOrganizationSchema for request body validation.
+   */
   @Post()
   @Roles('super_admin')
   create(
-    @Body(new ZodValidationPipe(createOrganizationSchema))
+    @ValidBody(createOrganizationSchema)
     input: CreateOrganizationInput,
   ) {
     return this.organizationsService.create(input);
   }
 
+  /**
+   * Enumerate tenants for platform administration.
+   * GET /api/organizations
+   * Route policy accepts super_admin.
+   */
   @Get()
   @Roles('super_admin')
   findAll() {
     return this.organizationsService.findAll();
   }
 
+  /**
+   * Resolve the requested tenant subject to the caller’s scope.
+   * GET /api/organizations/:id
+   * Route policy accepts STAFF_ROLES.
+   */
   @Get(':id')
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager', 'accountant')
+  @Roles(...STAFF_ROLES)
   findOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @UuidParam() organizationId: string,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.organizationsService.findOne(id, user);
+    return this.organizationsService.findOne(organizationId, user);
   }
 }

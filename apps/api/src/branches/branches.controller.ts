@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Patch, Post } from '@nestjs/common';
 import {
   createBranchSchema,
   listBranchesQuerySchema,
@@ -16,33 +6,40 @@ import {
   type CreateBranchInput,
   type ListBranchesQuery,
   type UpdateBranchInput,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { ADMIN_ROLES, CurrentUser, ProtectedController, Roles, STAFF_ROLES, type AuthUser } from '../common/auth';
+import { UuidParam, ValidBody, ValidQuery } from '../common/pipes/request-params';
 import { BranchesService } from './branches.service';
 
-@Controller('branches')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController('branches')
 export class BranchesController {
   constructor(private readonly branchesService: BranchesService) {}
 
+  /**
+   * Register a branch under the organization specified in the body.
+   * POST /api/branches
+   * Route policy accepts ADMIN_ROLES.
+   * @see createBranchSchema for request body validation.
+   */
   @Post()
-  @Roles('super_admin', 'company_admin')
+  @Roles(...ADMIN_ROLES)
   create(
-    @Body(new ZodValidationPipe(createBranchSchema)) input: CreateBranchInput,
+    @ValidBody(createBranchSchema) input: CreateBranchInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.branchesService.create(input, user);
   }
 
+  /**
+   * Default the directory to the caller’s organization when no filter is supplied.
+   * GET /api/branches
+   * Route policy accepts STAFF_ROLES.
+   * @see listBranchesQuerySchema for query parameter validation.
+   */
   @Get()
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager', 'accountant')
+  @Roles(...STAFF_ROLES)
   findAll(
-    @Query(new ZodValidationPipe(listBranchesQuerySchema))
+    @ValidQuery(listBranchesQuerySchema)
     query: ListBranchesQuery,
     @CurrentUser() user: AuthUser,
   ) {
@@ -52,20 +49,31 @@ export class BranchesController {
     );
   }
 
+  /**
+   * Resolve a branch by ID within the caller’s scope.
+   * GET /api/branches/:id
+   * Route policy accepts STAFF_ROLES.
+   */
   @Get(':id')
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager', 'accountant')
+  @Roles(...STAFF_ROLES)
   findOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @UuidParam() branchId: string,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.branchesService.findOne(id, user);
+    return this.branchesService.findOne(branchId, user);
   }
 
+  /**
+   * Patch branch details without changing its parent organization.
+   * PATCH /api/branches/:id
+   * Route policy accepts ADMIN_ROLES.
+   * @see updateBranchSchema for request body validation.
+   */
   @Patch(':id')
-  @Roles('super_admin', 'company_admin')
+  @Roles(...ADMIN_ROLES)
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Body(new ZodValidationPipe(updateBranchSchema))
+    @UuidParam() id: string,
+    @ValidBody(updateBranchSchema)
     input: UpdateBranchInput,
     @CurrentUser() user: AuthUser,
   ) {

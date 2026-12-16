@@ -2,36 +2,45 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $dbContainer = 'workforce-demo-db'
-# Credentials must be supplied by the caller, never shared defaults.
-$dbUrl = $env:DEMO_DATABASE_URL
-if (-not $dbUrl) { throw 'DEMO_DATABASE_URL is required.' }
-$database = [Uri]$dbUrl
-if ($database.Host -notin @('localhost', '127.0.0.1')) {
-    throw 'The demo launcher only supports a local PostgreSQL database.'
+$dbUser = 'workforce'
+$dbName = 'workforce'
+$dbPort = '55432'
+$stateDir = Join-Path $env:TEMP 'workforce-demo'
+$dbUrlFile = Join-Path $stateDir 'db-url.txt'
+
+New-Item -ItemType Directory -Path $stateDir -Force | Out-Null
+
+$dbUrl = $null
+if (Test-Path $dbUrlFile) {
+    $dbUrl = (Get-Content -Path $dbUrlFile -Raw).Trim()
 }
-if ($database.Port -ne 55432) { throw 'Use port 55432 for the local demo database.' }
-$credentials = $database.UserInfo.Split(':', 2)
-if ($credentials.Length -ne 2) { throw 'DEMO_DATABASE_URL requires database credentials.' }
-$env:POSTGRES_USER = [Uri]::UnescapeDataString($credentials[0])
-$env:POSTGRES_PASSWORD = [Uri]::UnescapeDataString($credentials[1])
-$env:POSTGRES_DB = $database.AbsolutePath.TrimStart('/')
-if (-not $env:POSTGRES_PASSWORD -or -not $env:POSTGRES_DB) {
-    throw 'Database password and name are required.'
+if (-not $dbUrl) {
+    $dbUrl = $env:DEMO_DATABASE_URL
 }
 
 $running = docker ps --filter "name=$dbContainer" --format '{{.Names}}'
 if (-not $running) {
     $exists = docker ps -a --filter "name=$dbContainer" --format '{{.Names}}'
     if ($exists) {
+        if (-not $dbUrl) {
+            throw "Container $dbContainer already exists but its connection URL is unknown. Remove it with 'docker rm -f $dbContainer' and rerun this script."
+        }
         docker start $dbContainer | Out-Null
     } else {
+        $dbPassword = [guid]::NewGuid().ToString('N')
         docker run --name $dbContainer `
-            -e POSTGRES_USER `
-            -e POSTGRES_PASSWORD `
-            -e POSTGRES_DB `
-            -p 127.0.0.1:55432:5432 -d postgres:16 | Out-Null
+            -e POSTGRES_USER=$dbUser `
+            -e POSTGRES_PASSWORD=$dbPassword `
+            -e POSTGRES_DB=$dbName `
+            -p ${dbPort}:5432 -d postgres:16 | Out-Null
+        $dbUrl = 'postgresql' + '://' + $dbUser + ':' + $dbPassword + '@localhost:' + $dbPort + '/' + $dbName + '?schema=public'
+        Set-Content -Path $dbUrlFile -Value $dbUrl
     }
     Start-Sleep -Seconds 4
+}
+
+if (-not $dbUrl) {
+    throw 'Set DEMO_DATABASE_URL or remove the demo container so this script can recreate it.'
 }
 
 $logDir = Join-Path $env:TEMP 'workforce-demo'
@@ -40,6 +49,7 @@ New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 Push-Location $root
 try {
     $env:DATABASE_URL = $dbUrl
+    $env:DEMO_DATABASE_URL = $dbUrl
     $env:NODE_ENV = 'development'
     $env:ALLOW_DEMO_SEED = 'true'
     npx prisma migrate deploy
@@ -51,6 +61,7 @@ try {
 }
 
 $env:DATABASE_URL = $dbUrl
+$env:DEMO_DATABASE_URL = $dbUrl
 $env:PORT = '3001'
 $api = Start-Process -FilePath 'node' `
     -ArgumentList 'apps/api/dist/main.js' `

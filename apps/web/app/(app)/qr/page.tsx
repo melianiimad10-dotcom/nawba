@@ -1,66 +1,60 @@
-import {
-  AlertCircle,
-  Clock3,
-  QrCode,
-  ScanLine,
-  ShieldCheck,
-} from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
-import { ButtonLink } from '@/components/ui/button-link';
-import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader } from '@/components/ui/page-header';
-import { Panel, PanelHeader } from '@/components/ui/panel';
-import { StatCard } from '@/components/ui/stat-card';
-import { Table, TableWrap } from '@/components/ui/table';
-import { apiFetch } from '@/lib/api';
-import { formatDateTime } from '@/lib/format';
-import { interpolate } from '@/lib/i18n/interpolate';
-import { getI18n } from '@/lib/i18n/server';
-import { canManageQr } from '@/lib/roles';
-import { getSessionToken, requireUser } from '@/lib/session';
 import type {
   PagedResult,
   QrCodeDto,
   QrScanDto,
   QrScanResult,
-} from '@workforce/shared';
+} from '@nawba/shared';
 import { redirect } from 'next/navigation';
+import { ShieldCheck } from '@/components/icons';
+import { Badge } from '@/components/ui/badge';
+import { PageHeader } from '@/components/ui/page-header';
+import { apiFetch } from '@/lib/api';
+import { interpolate } from '@/lib/i18n/interpolate';
+import { getI18n } from '@/lib/i18n/server';
+import type { Locale, Messages } from '@/lib/i18n/types';
+import { canManageQr } from '@/lib/roles';
+import { getSessionToken, requireUser } from '@/lib/session';
 import {
-  BranchQrCard,
-  emptyScans,
-  PAGE_SIZE,
-  QrHistoryFilters,
-  readPage,
-  readString,
-  RESULT_VALUES,
-  resultTone,
-} from './page-sections';
+  QR_RESULT_VALUES,
+  QrBranchGrid,
+  QrScanHistoryPanel,
+  QrStatsGrid,
+} from './qr-panels';
 
-export default async function QrPage({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    result?: string;
-    branchId?: string;
-    search?: string;
-    page?: string;
-  }>;
-}) {
-  const user = await requireUser();
+const PAGE_SIZE = 20;
 
-  if (!canManageQr(user)) {
-    redirect('/dashboard');
-  }
+type QrPageSearchParams = {
+  result?: string;
+  branchId?: string;
+  search?: string;
+  page?: string;
+};
 
-  const token = await getSessionToken();
-  const { messages, locale } = await getI18n();
-  const t = messages.qr;
-  const params = await searchParams;
+function readString(value: string | string[] | undefined): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function readPage(value: string | string[] | undefined): number {
+  const parsed = Number(readString(value));
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+}
+
+function emptyScans(page: number): PagedResult<QrScanDto> {
+  return { items: [], total: 0, page, pageSize: PAGE_SIZE };
+}
+
+/** Loads QR codes and the filtered scan history for the requested page. */
+async function loadQrPageData(
+  token: string | undefined,
+  params: QrPageSearchParams,
+) {
   const page = readPage(params.page);
   const branchId = readString(params.branchId);
   const search = readString(params.search);
   const resultParam = readString(params.result);
-  const result = RESULT_VALUES.includes(resultParam as QrScanResult)
+  const result: QrScanResult | '' = QR_RESULT_VALUES.includes(
+    resultParam as QrScanResult,
+  )
     ? (resultParam as QrScanResult)
     : '';
 
@@ -68,7 +62,6 @@ export default async function QrPage({
     page: String(page),
     pageSize: String(PAGE_SIZE),
   });
-
   if (branchId) scanQuery.set('branchId', branchId);
   if (result) scanQuery.set('result', result);
   if (search) scanQuery.set('search', search);
@@ -82,42 +75,33 @@ export default async function QrPage({
     ).catch(() => emptyScans(page)),
   ]);
 
-  const activeCodes =
-    codes?.filter((code) => code.status === 'active').length ?? 0;
-  const disabledCodes =
-    codes?.filter((code) => code.status === 'disabled').length ?? 0;
-  const now = Date.now();
-  const expiringSoon =
-    codes?.filter((code) => {
-      if (code.status !== 'active' || !code.tokenExpiresAt) {
-        return false;
-      }
-      const expires = new Date(code.tokenExpiresAt).getTime();
-      return expires > now && expires - now <= 60 * 60 * 1000;
-    }).length ?? 0;
-
-  const pages = Math.max(
-    1,
-    Math.ceil(scans.total / Math.max(scans.pageSize, 1)),
-  );
-
   const branchOptions = Array.from(
-    new Map(
-      (codes ?? []).map((code) => [code.branchId, code.branchName]),
-    ).entries(),
+    new Map((codes ?? []).map((c) => [c.branchId, c.branchName])).entries(),
   ).map(([id, name]) => ({ id, name }));
 
-  const paginationParams = new URLSearchParams();
-  if (branchId) paginationParams.set('branchId', branchId);
-  if (result) paginationParams.set('result', result);
-  if (search) paginationParams.set('search', search);
+  return { page, branchId, search, result, codes, scans, branchOptions };
+}
 
-  function pageHref(next: number): string {
-    const query = new URLSearchParams(paginationParams);
-    query.set('page', String(next));
-    return `/qr?${query.toString()}`;
-  }
-
+/** QR administration panels and stats for the loaded data. */
+function QrPageContent({
+  codes,
+  scans,
+  branchOptions,
+  filters,
+  user,
+  locale,
+  messages,
+  t,
+}: {
+  codes: QrCodeDto[] | null;
+  scans: PagedResult<QrScanDto>;
+  branchOptions: Array<{ id: string; name: string }>;
+  filters: { branchId: string; result: QrScanResult | ''; search: string };
+  user: Awaited<ReturnType<typeof requireUser>>;
+  locale: Locale;
+  messages: Messages;
+  t: Messages['qr'];
+}) {
   return (
     <div className="stack">
       <PageHeader
@@ -134,171 +118,70 @@ export default async function QrPage({
           ) : undefined
         }
       />
-
       {codes === null ? (
         <div className="alert alert-danger" role="alert">
           {t.loadError}
         </div>
       ) : (
         <>
-          <section className="qr-stats" aria-label={t.title}>
-            <StatCard
-              label={t.activeCodes}
-              value={activeCodes}
-              tone="brand"
-              icon={<QrCode size={20} aria-hidden="true" />}
-            />
-            <StatCard
-              label={t.disabledCodes}
-              value={disabledCodes}
-              tone="danger"
-              icon={<AlertCircle size={20} aria-hidden="true" />}
-            />
-            <StatCard
-              label={t.expiringSoon}
-              value={expiringSoon}
-              tone="warning"
-              icon={<Clock3 size={20} aria-hidden="true" />}
-            />
-            <StatCard
-              label={t.totalScans}
-              value={scans.total}
-              tone="neutral"
-              icon={<ScanLine size={20} aria-hidden="true" />}
-            />
-          </section>
-
+          <QrStatsGrid
+            codes={codes}
+            totalScans={scans.total}
+            messages={messages}
+          />
           <div className="qr-security-note">
             <ShieldCheck size={18} aria-hidden="true" />
             <p>{t.securityNote}</p>
           </div>
-
-          {codes.length === 0 ? (
-            <EmptyState
-              icon={<QrCode size={22} aria-hidden="true" />}
-              title={t.noActiveToken}
-            />
-          ) : (
-            <section className="qr-branch-grid" aria-label={t.title}>
-              {codes.map((code) => {
-                const hasCode = code.status === 'active' && Boolean(code.svg);
-
-                return (
-                  <BranchQrCard
-                    code={code}
-                    t={t}
-                    user={user}
-                    locale={locale}
-                    hasCode={hasCode}
-                  />
-                );
-              })}
-            </section>
-          )}
-        </>
-      )}
-
-      <Panel>
-        <PanelHeader
-          title={t.scanHistory}
-          description={t.scanHistoryHint}
-          actions={<Badge tone="neutral">{scans.total}</Badge>}
-        />
-
-        {
-          <QrHistoryFilters
-            t={t}
-            result={result}
-            branchId={branchId}
-            branchOptions={branchOptions}
-            search={search}
+          <QrBranchGrid
+            codes={codes}
+            timezone={user.timezone}
+            locale={locale}
             messages={messages}
           />
-        }
-
-        {scans.items.length === 0 ? (
-          <EmptyState
-            icon={<ScanLine size={22} aria-hidden="true" />}
-            title={t.emptyScans}
-          />
-        ) : (
-          <TableWrap>
-            <Table>
-              <caption className="sr-only">{t.scanHistory}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t.employee}</th>
-                  <th scope="col">{t.branch}</th>
-                  <th scope="col">{t.action}</th>
-                  <th scope="col">{t.result}</th>
-                  <th scope="col">{t.reason}</th>
-                  <th scope="col">{t.occurredAt}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {scans.items.map((scan) => (
-                  <tr key={scan.id}>
-                    <td>
-                      <div className="qr-scan-employee">
-                        <span className="person-name">{scan.employeeName}</span>
-                        <span className="person-meta">
-                          <bdi>{scan.employeeNumber}</bdi>
-                        </span>
-                      </div>
-                    </td>
-                    <td>{scan.branchName ?? messages.common.notAvailable}</td>
-                    <td>
-                      {scan.action
-                        ? t.actions[scan.action]
-                        : messages.common.notAvailable}
-                    </td>
-                    <td>
-                      <Badge tone={resultTone(scan.result)} dot>
-                        {t.results[scan.result]}
-                      </Badge>
-                    </td>
-                    <td>{scan.reason ?? messages.common.notAvailable}</td>
-                    <td>
-                      {formatDateTime(scan.occurredAt, user.timezone, locale)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </TableWrap>
-        )}
-
-        {pages > 1 ? (
-          <div className="qr-pagination">
-            <p>
-              {interpolate(t.pageOf, {
-                page: String(scans.page),
-                pages: String(pages),
-              })}
-            </p>
-            <div className="form-actions">
-              {scans.page > 1 ? (
-                <ButtonLink
-                  href={pageHref(scans.page - 1)}
-                  variant="secondary"
-                  size="sm"
-                >
-                  {t.previousPage}
-                </ButtonLink>
-              ) : null}
-              {scans.page < pages ? (
-                <ButtonLink
-                  href={pageHref(scans.page + 1)}
-                  variant="secondary"
-                  size="sm"
-                >
-                  {t.nextPage}
-                </ButtonLink>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
-      </Panel>
+        </>
+      )}
+      <QrScanHistoryPanel
+        scans={scans}
+        branchOptions={branchOptions}
+        filters={filters}
+        timezone={user.timezone}
+        locale={locale}
+        messages={messages}
+      />
     </div>
+  );
+}
+
+/** Branch QR administration and scan audit history page. */
+export default async function QrPage({
+  searchParams,
+}: {
+  searchParams: Promise<QrPageSearchParams>;
+}) {
+  const user = await requireUser();
+  if (!canManageQr(user)) {
+    redirect('/dashboard');
+  }
+
+  const token = await getSessionToken();
+  const { messages, locale } = await getI18n();
+  const data = await loadQrPageData(token, await searchParams);
+
+  return (
+    <QrPageContent
+      codes={data.codes}
+      scans={data.scans}
+      branchOptions={data.branchOptions}
+      filters={{
+        branchId: data.branchId,
+        result: data.result,
+        search: data.search,
+      }}
+      user={user}
+      locale={locale}
+      messages={messages}
+      t={messages.qr}
+    />
   );
 }

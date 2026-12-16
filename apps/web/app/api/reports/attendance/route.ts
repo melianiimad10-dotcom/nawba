@@ -1,8 +1,7 @@
-import { NextResponse } from 'next/server';
-import { attendanceReportQuerySchema } from '@workforce/shared';
+import { attendanceReportQuerySchema } from '@nawba/shared';
 import { getMessages } from '@/lib/i18n/messages';
 import { getLocale } from '@/lib/i18n/server';
-import { proxyFile, proxyJson } from '@/lib/proxy';
+import { proxyFile, proxyJson, validationError } from '@/lib/proxy';
 
 export async function GET(request: Request) {
   const messages = getMessages(await getLocale());
@@ -12,10 +11,7 @@ export async function GET(request: Request) {
   );
 
   if (!parsed.success) {
-    return NextResponse.json(
-      { message: messages.errors.validation },
-      { status: 400 },
-    );
+    return validationError(messages);
   }
 
   const search = new URLSearchParams();

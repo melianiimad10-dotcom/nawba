@@ -23,6 +23,43 @@ describe('JwtAuthGuard session refresh', () => {
   };
   let context: ExecutionContext;
 
+  function authorize(role: string) {
+    request.headers.authorization = 'Bearer token';
+    verifyAsync.mockResolvedValue({
+      sub: 'user-1',
+      organizationId: 'org-1',
+      roles: [role],
+      tokenVersion: 0,
+    });
+  }
+
+  /** Keep the current database identity independent from the signed claims. */
+  function account({
+    role,
+    roleOrg = 'org-1',
+    ...overrides
+  }: {
+    role?: string;
+    roleOrg?: string;
+    status?: string;
+    tokenVersion?: number;
+    branchId?: string;
+    employeeId?: string;
+  }) {
+    findUnique.mockResolvedValue({
+      id: 'user-1',
+      status: 'active',
+      organizationId: 'org-1',
+      branchId: null,
+      employeeId: null,
+      tokenVersion: 0,
+      userRoles: role
+        ? [{ organizationId: roleOrg, role: { name: role, organizationId: roleOrg } }]
+        : [],
+      ...overrides,
+    });
+  }
+
   beforeEach(() => {
     jest.clearAllMocks();
     request = { headers: {} };
@@ -34,125 +71,45 @@ describe('JwtAuthGuard session refresh', () => {
   });
 
   it('rejects a missing bearer token', async () => {
-    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it('rejects an invalid token', async () => {
     request.headers.authorization = 'Bearer bad-token';
     verifyAsync.mockRejectedValue(new Error('invalid'));
 
-    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it('rejects a missing or inactive user', async () => {
-    request.headers.authorization = 'Bearer token';
-    verifyAsync.mockResolvedValue({
-      sub: 'user-1',
-      organizationId: 'org-1',
-      roles: ['employee'],
-      tokenVersion: 0,
-    });
+    authorize('employee');
 
     findUnique.mockResolvedValue(null);
-    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
 
-    findUnique.mockResolvedValue({
-      id: 'user-1',
-      status: 'inactive',
-      organizationId: 'org-1',
-      branchId: null,
-      employeeId: null,
-      tokenVersion: 0,
-      userRoles: [],
-    });
-    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    account({ status: 'inactive' });
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it('rejects an active user with no roles', async () => {
-    request.headers.authorization = 'Bearer token';
-    verifyAsync.mockResolvedValue({
-      sub: 'user-1',
-      organizationId: 'org-1',
-      roles: ['employee'],
-      tokenVersion: 0,
-    });
-    findUnique.mockResolvedValue({
-      id: 'user-1',
-      status: 'active',
-      organizationId: 'org-1',
-      branchId: null,
-      employeeId: null,
-      tokenVersion: 0,
-      userRoles: [],
-    });
+    authorize('employee');
+    account({});
 
-    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('rejects a token whose version was revoked', async () => {
-    request.headers.authorization = 'Bearer token';
-    verifyAsync.mockResolvedValue({
-      sub: 'user-1',
-      organizationId: 'org-1',
-      roles: ['employee'],
-      tokenVersion: 0,
-    });
-    findUnique.mockResolvedValue({
-      id: 'user-1',
-      status: 'active',
-      organizationId: 'org-1',
-      branchId: null,
-      employeeId: null,
-      tokenVersion: 1,
-      userRoles: [
-        {
-          organizationId: 'org-1',
-          role: { name: 'employee', organizationId: 'org-1' },
-        },
-      ],
-    });
+    authorize('employee');
+    account({ tokenVersion: 1, role: 'employee', roleOrg: 'org-1' });
 
-    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it('ignores role assignments from another organization', async () => {
-    request.headers.authorization = 'Bearer token';
-    verifyAsync.mockResolvedValue({
-      sub: 'user-1',
-      organizationId: 'org-1',
-      roles: ['super_admin'],
-      tokenVersion: 0,
-    });
-    findUnique.mockResolvedValue({
-      id: 'user-1',
-      status: 'active',
-      organizationId: 'org-1',
-      branchId: null,
-      employeeId: null,
-      tokenVersion: 0,
-      userRoles: [
-        {
-          organizationId: 'org-2',
-          role: { name: 'super_admin', organizationId: 'org-2' },
-        },
-      ],
-    });
+    authorize('super_admin');
+    account({ role: 'super_admin', roleOrg: 'org-2' });
 
-    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('refreshes identity and roles from the database', async () => {
@@ -165,19 +122,11 @@ describe('JwtAuthGuard session refresh', () => {
       roles: ['employee'],
       tokenVersion: 0,
     });
-    findUnique.mockResolvedValue({
-      id: 'user-1',
-      status: 'active',
-      organizationId: 'org-1',
+    account({
       branchId: 'branch-1',
       employeeId: 'emp-1',
-      tokenVersion: 0,
-      userRoles: [
-        {
-          organizationId: 'org-1',
-          role: { name: 'branch_manager', organizationId: 'org-1' },
-        },
-      ],
+      role: 'branch_manager',
+      roleOrg: 'org-1',
     });
 
     await expect(guard.canActivate(context)).resolves.toBe(true);

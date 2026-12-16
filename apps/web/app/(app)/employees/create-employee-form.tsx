@@ -1,36 +1,20 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
+import { useState } from 'react';
+import type { BranchListItem } from '@nawba/shared';
 import { EmptyState } from '@/components/ui/empty-state';
+import { FormFeedback } from '@/components/ui/form-feedback';
+import { useJsonForm } from '@/lib/use-json-form';
 import { useI18n } from '@/lib/i18n/client';
-import type { BranchListItem } from '@workforce/shared';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import type { Messages } from '@/lib/i18n/types';
+import {
+  CreateEmployeeFields,
+  type CreateEmployeeDraft,
+} from './create-employee-fields';
 
-const employmentTypes = [
-  'full_time',
-  'part_time',
-  'contract',
-  'intern',
-] as const;
-
-export function CreateEmployeeForm({
-  branches,
-  onSaved,
-}: {
-  branches: BranchListItem[];
-  onSaved?: () => void;
-}) {
-  const router = useRouter();
-  const { messages } = useI18n();
-  const t = messages.employees;
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [form, setForm] = useState({
+/** Draft state for onboarding a new employee. */
+function useCreateEmployeeDraft(branches: BranchListItem[]) {
+  const [form, setForm] = useState<CreateEmployeeDraft>({
     fullName: '',
     employeeNumber: '',
     branchId: branches[0]?.id ?? '',
@@ -41,163 +25,88 @@ export function CreateEmployeeForm({
     startDate: new Date().toLocaleDateString('en-CA'),
   });
 
-  function update(field: keyof typeof form, value: string) {
+  function update(field: keyof CreateEmployeeDraft, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      const response = await fetch('/api/employees', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: form.fullName.trim(),
-          employeeNumber: form.employeeNumber.trim(),
-          branchId: form.branchId,
-          email: form.email.trim() || undefined,
-          phone: form.phone.trim() || undefined,
-          jobTitle: form.jobTitle.trim() || undefined,
-          employmentType: form.employmentType,
-          startDate: form.startDate,
-        }),
-      });
-
-      if (!response.ok) {
-        setError(
-          apiErrorMessage(response.status, messages.errors, t.errorCreate),
-        );
-        return;
-      }
-
-      setSuccess(t.created);
-      setForm((current) => ({
-        ...current,
-        fullName: '',
-        employeeNumber: '',
-        email: '',
-        phone: '',
-        jobTitle: '',
-      }));
-      router.refresh();
-      onSaved?.();
-    } catch {
-      setError(t.connection);
-    } finally {
-      setPending(false);
-    }
+  function resetFields() {
+    setForm((current) => ({
+      ...current,
+      fullName: '',
+      employeeNumber: '',
+      email: '',
+      phone: '',
+      jobTitle: '',
+    }));
   }
+
+  return { form, update, resetFields };
+}
+
+/** Submit state and API handler for employee onboarding. */
+function useCreateEmployeeSubmit(
+  draft: ReturnType<typeof useCreateEmployeeDraft>,
+  messages: Messages,
+  onSaved?: () => void,
+) {
+  const t = messages.employees;
+  return useJsonForm({
+    path: '/api/employees',
+    method: 'POST',
+    payload: () => ({
+      fullName: draft.form.fullName.trim(),
+      employeeNumber: draft.form.employeeNumber.trim(),
+      branchId: draft.form.branchId,
+      email: draft.form.email.trim() || undefined,
+      phone: draft.form.phone.trim() || undefined,
+      jobTitle: draft.form.jobTitle.trim() || undefined,
+      employmentType: draft.form.employmentType,
+      startDate: draft.form.startDate,
+    }),
+    failure: t.errorCreate,
+    network: t.connection,
+    confirmation: t.created,
+    reset: draft.resetFields,
+    onSaved,
+  });
+}
+
+/** Form component for onboarding a new employee into a branch. */
+export function CreateEmployeeForm({
+  branches,
+  onSaved,
+}: {
+  branches: BranchListItem[];
+  onSaved?: () => void;
+}) {
+  const { messages } = useI18n();
+  const t = messages.employees;
+  const draft = useCreateEmployeeDraft(branches);
+  const submit = useCreateEmployeeSubmit(draft, messages, onSaved);
 
   if (branches.length === 0) {
     return <EmptyState title={t.noBranches} hint={t.noBranchesHint} />;
   }
 
   return (
-    <form className="form form-grid" onSubmit={onSubmit}>
-      <label className="field">
-        <span>{t.fields.fullName}</span>
-        <input
-          value={form.fullName}
-          onChange={(event) => update('fullName', event.target.value)}
-          required
-          minLength={2}
-          disabled={pending}
-        />
-      </label>
-      <label className="field">
-        <span>{t.fields.employeeNumber}</span>
-        <input
-          dir="ltr"
-          value={form.employeeNumber}
-          onChange={(event) => update('employeeNumber', event.target.value)}
-          required
-          disabled={pending}
-          placeholder={t.employeeNumberPlaceholder}
-        />
-      </label>
-      <label className="field">
-        <span>{t.fields.branch}</span>
-        <select
-          value={form.branchId}
-          onChange={(event) => update('branchId', event.target.value)}
-          required
-          disabled={pending}
-        >
-          {branches.map((branch) => (
-            <option key={branch.id} value={branch.id}>
-              {branch.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>{t.fields.jobTitle}</span>
-        <input
-          value={form.jobTitle}
-          onChange={(event) => update('jobTitle', event.target.value)}
-          disabled={pending}
-        />
-      </label>
-      <label className="field">
-        <span>{t.fields.email}</span>
-        <input
-          dir="ltr"
-          type="email"
-          value={form.email}
-          onChange={(event) => update('email', event.target.value)}
-          disabled={pending}
-        />
-      </label>
-      <label className="field">
-        <span>{t.fields.phone}</span>
-        <input
-          dir="ltr"
-          value={form.phone}
-          onChange={(event) => update('phone', event.target.value)}
-          disabled={pending}
-        />
-      </label>
-      <label className="field">
-        <span>{t.fields.employmentType}</span>
-        <select
-          value={form.employmentType}
-          onChange={(event) => update('employmentType', event.target.value)}
-          disabled={pending}
-        >
-          {employmentTypes.map((value) => (
-            <option key={value} value={value}>
-              {t.types[value]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>{t.fields.startDate}</span>
-        <input
-          type="date"
-          value={form.startDate}
-          onChange={(event) => update('startDate', event.target.value)}
-          required
-          disabled={pending}
-        />
-      </label>
-
+    <form className="form form-grid" onSubmit={submit.onSubmit}>
+      <CreateEmployeeFields
+        form={draft.form}
+        branches={branches}
+        pending={submit.pending}
+        onUpdate={draft.update}
+        t={t}
+      />
       <div className="form-actions">
         <button
           className="button button-primary"
           type="submit"
-          disabled={pending}
+          disabled={submit.pending}
         >
-          {pending ? t.saving : t.addButton}
+          {submit.pending ? t.saving : t.addButton}
         </button>
       </div>
-
-      <FormFeedback error={error} />
-      <FormFeedback success={success} />
+      <FormFeedback error={submit.error} success={submit.success} />
     </form>
   );
 }

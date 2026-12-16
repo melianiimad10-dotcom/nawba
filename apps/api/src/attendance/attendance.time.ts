@@ -1,5 +1,10 @@
 const MINUTES_PER_DAY = 24 * 60;
 
+/**
+ * Interpret localized clock parts as UTC to measure the offset at this
+ * instant. Some Intl implementations render midnight as 24, which would
+ * advance Date.UTC by another day without normalization.
+ */
 function getTimeZoneOffsetMinutes(date: Date, timeZone: string): number {
   const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -31,12 +36,21 @@ function getTimeZoneOffsetMinutes(date: Date, timeZone: string): number {
   return Math.round((asUtc - date.getTime()) / 60_000);
 }
 
+/**
+ * Perform calendar arithmetic in UTC so a host time zone change cannot
+ * move a date label backward during serialization.
+ */
 export function addDays(date: string, days: number): string {
   const value = new Date(`${date}T00:00:00.000Z`);
   value.setUTCDate(value.getUTCDate() + days);
   return value.toISOString().slice(0, 10);
 }
 
+/**
+ * Convert a local minute to an instant using the offset at an approximate
+ * UTC time. This one-pass estimate can be ambiguous near a daylight-saving
+ * transition and does not choose between repeated local times.
+ */
 export function zonedDateTimeToUtc(
   date: string,
   minuteOfDay: number,
@@ -48,6 +62,11 @@ export function zonedDateTimeToUtc(
   return new Date(base.getTime() + (minuteOfDay - offset) * 60_000);
 }
 
+/**
+ * Use an inclusive start and exclusive end for database filters.
+ * Compute each midnight separately because consecutive local dates
+ * can have different offsets.
+ */
 export function dateRangeInTimeZone(
   date: string,
   timeZone: string,
@@ -58,6 +77,10 @@ export function dateRangeInTimeZone(
   };
 }
 
+/**
+ * Derive the calendar label in the selected zone. An injected clock lets
+ * tests exercise midnight without changing the process time zone.
+ */
 export function todayInTimeZone(
   timeZone: string,
   now = new Date(),
@@ -70,6 +93,10 @@ export function todayInTimeZone(
   }).format(now);
 }
 
+/**
+ * Use local noon to stay away from midnight transitions. The result
+ * uses the same Monday-first numbering as the shift schema.
+ */
 export function weekdayInTimeZone(date: string, timeZone: string): number {
   const midday = zonedDateTimeToUtc(date, 12 * 60, timeZone);
   const weekday = new Intl.DateTimeFormat('en-US', {
@@ -88,6 +115,10 @@ export function weekdayInTimeZone(date: string, timeZone: string): number {
   return weekdays[weekday] ?? 1;
 }
 
+/**
+ * Anchor an overnight shift to the date it starts. Convert the following
+ * day’s closing minute separately to preserve its local wall time.
+ */
 export function shiftWindow(
   date: string,
   startMinute: number,

@@ -8,6 +8,6 @@ const dirty = execFileSync('git', ['status', '--porcelain'], {
 });
 if (dirty.trim())
   throw new Error('Commit the reviewed changes before packaging an audit.');
-const output = resolve(process.argv[2] ?? '../workforce-os-audit.zip');
+const output = resolve(process.argv[2] ?? '../nawba-audit.zip');
 execFileSync('git', ['archive', '--format=zip', `--output=${output}`, 'HEAD']);
 process.stdout.write(`Audit archive: ${output}\n`);

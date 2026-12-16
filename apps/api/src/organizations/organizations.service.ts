@@ -1,9 +1,5 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import type { CreateOrganizationInput } from '@workforce/shared';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import type { CreateOrganizationInput } from '@nawba/shared';
 import {
   assertOrganizationAccess,
   resolveAccessScope,

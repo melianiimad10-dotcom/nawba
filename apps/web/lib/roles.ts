@@ -1,4 +1,4 @@
-import type { AuthenticatedUser } from '@workforce/shared';
+import type { AuthenticatedUser } from '@nawba/shared';
 
 const EMPLOYEE_DIRECTORY_ROLES = [
   'super_admin',

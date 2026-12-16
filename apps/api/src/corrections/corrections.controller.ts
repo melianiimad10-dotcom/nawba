@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Post } from '@nestjs/common';
 import {
   createCorrectionSchema,
   decideRequestSchema,
@@ -15,68 +6,63 @@ import {
   type CreateCorrectionInput,
   type DecideRequestInput,
   type ListCorrectionsQuery,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { ALL_ROLES, CurrentUser, MANAGER_ROLES, ProtectedController, REQUESTER_ROLES, Roles, type AuthUser } from '../common/auth';
+import { UuidParam, ValidBody, ValidQuery } from '../common/pipes/request-params';
 import { CorrectionsService } from './corrections.service';
 
-@Controller('attendance/corrections')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController('attendance/corrections')
 export class CorrectionsController {
   constructor(
     private readonly correctionsService: CorrectionsService,
   ) {}
 
+  /**
+   * Submit an attendance adjustment for review.
+   * POST /api/attendance/corrections
+   * Route policy accepts REQUESTER_ROLES.
+   * @see createCorrectionSchema for request body validation.
+   */
   @Post()
-  @Roles(
-    'employee',
-    'branch_manager',
-    'hr_manager',
-    'company_admin',
-    'super_admin',
-  )
+  @Roles(...REQUESTER_ROLES)
   create(
-    @Body(new ZodValidationPipe(createCorrectionSchema))
+    @ValidBody(createCorrectionSchema)
     input: CreateCorrectionInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.correctionsService.create(input, user);
   }
 
+  /**
+   * List correction requests within the caller’s access scope.
+   * GET /api/attendance/corrections
+   * Route policy accepts ALL_ROLES.
+   * @see listCorrectionsQuerySchema for query parameter validation.
+   */
   @Get()
-  @Roles(
-    'employee',
-    'branch_manager',
-    'hr_manager',
-    'company_admin',
-    'super_admin',
-    'accountant',
-  )
+  @Roles(...ALL_ROLES)
   list(
-    @Query(new ZodValidationPipe(listCorrectionsQuerySchema))
+    @ValidQuery(listCorrectionsQuerySchema)
     query: ListCorrectionsQuery,
     @CurrentUser() user: AuthUser,
   ) {
     return this.correctionsService.list(query, user);
   }
 
+  /**
+   * Apply a review decision to the adjustment identified in the path.
+   * POST /api/attendance/corrections/:id/decision
+   * Route policy accepts MANAGER_ROLES.
+   * @see decideRequestSchema for request body validation.
+   */
   @Post(':id/decision')
-  @Roles(
-    'branch_manager',
-    'hr_manager',
-    'company_admin',
-    'super_admin',
-  )
+  @Roles(...MANAGER_ROLES)
   decide(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Body(new ZodValidationPipe(decideRequestSchema))
+    @UuidParam() adjustmentId: string,
+    @ValidBody(decideRequestSchema)
     input: DecideRequestInput,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.correctionsService.decide(id, input, user);
+    return this.correctionsService.decide(adjustmentId, input, user);
   }
 }

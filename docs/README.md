@@ -39,12 +39,3 @@ this page as the starting point when looking for project guidance.
 Project tracking stays at the repository root: [progress](../PROGRESS.md),
 [tasks](../TASKS.md), and [changelog](../CHANGELOG.md). Persistent Claude
 Code instructions are in [CLAUDE.md](../CLAUDE.md).
-
-## Reproducing the code audit
-
-Run `npm run typecheck`, `npm test`, `npm run test:web`, `npm run build`,
-and `npm audit --omit=dev`. Commit the verified source, then run
-`node scripts/package-audit.mjs`. The archive includes README, documentation,
-tests and package-lock.json. Never upload an archive containing real `.env` files.
-
-See [the audit remediation record](docs/AUDIT_REMEDIATION.md) for scope and limitations.

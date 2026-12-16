@@ -8,12 +8,20 @@ import {
 } from './locales';
 import { getMessages, type Messages } from './messages';
 
+/**
+ * Treat the language cookie as untrusted input. Old or unsupported
+ * values fall back to the default language before dictionary lookup.
+ */
 export async function getLocale(): Promise<Locale> {
   const store = await cookies();
   const value = store.get(LOCALE_COOKIE)?.value;
   return isLocale(value) ? value : defaultLocale;
 }
 
+/**
+ * Resolve direction and messages from one locale to keep the server
+ * markup and the client language selector consistent.
+ */
 export async function getI18n(): Promise<{
   locale: Locale;
   dir: 'rtl' | 'ltr';

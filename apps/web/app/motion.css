@@ -1,5 +1,5 @@
 /*
- * Workforce OS motion layer.
+ * Nawba motion layer.
  * CSS handles the app shell and feedback; dashboard KPI cards and charts are
  * animated in their client components with Motion. CSS rules that used to
  * animate those same elements are removed so the two never stack.
@@ -194,7 +194,8 @@
     box-shadow var(--wos-motion-fast) ease;
 }
 
-.button {
+.button,
+.nav-link {
   transition:
     background-color var(--wos-motion-fast) ease,
     border-color var(--wos-motion-fast) ease,
@@ -208,14 +209,6 @@
   transform: none;
 }
 
-.nav-link {
-  transition:
-    background-color var(--wos-motion-fast) ease,
-    border-color var(--wos-motion-fast) ease,
-    box-shadow var(--wos-motion-fast) ease,
-    color var(--wos-motion-fast) ease,
-    transform var(--wos-motion-fast) var(--wos-ease);
-}
 
 .field input,
 .field select,

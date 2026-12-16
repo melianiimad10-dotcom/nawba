@@ -1,87 +1,58 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import type { EmployeeListItem, ShiftDto } from '@nawba/shared';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field } from '@/components/ui/field';
+import { SubmitActions } from '@/components/ui/submit-actions';
+import { useJsonForm } from '@/lib/use-json-form';
+import type { Messages } from '@/lib/i18n/types';
 import { useI18n } from '@/lib/i18n/client';
-import type { EmployeeListItem, ShiftDto } from '@workforce/shared';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
 
-export function ShiftAssignmentForm({
-  employees,
-  shifts,
-}: {
+type ShiftAssignmentFieldsProps = {
   employees: EmployeeListItem[];
   shifts: ShiftDto[];
-}) {
-  const router = useRouter();
-  const { messages } = useI18n();
-  const t = messages.shifts;
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [employeeId, setEmployeeId] = useState(employees[0]?.id ?? '');
-  const [shiftId, setShiftId] = useState(shifts[0]?.id ?? '');
-  const [effectiveFrom, setEffectiveFrom] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
-  const [effectiveTo, setEffectiveTo] = useState('');
+  employeeId: string;
+  setEmployeeId: (v: string) => void;
+  shiftId: string;
+  setShiftId: (v: string) => void;
+  effectiveFrom: string;
+  setEffectiveFrom: (v: string) => void;
+  effectiveTo: string;
+  setEffectiveTo: (v: string) => void;
+  pending: boolean;
+  t: Messages['shifts'];
+};
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      const response = await fetch('/api/shifts/assignments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          employeeId,
-          shiftId,
-          effectiveFrom,
-          ...(effectiveTo ? { effectiveTo } : {}),
-        }),
-      });
-
-      if (!response.ok) {
-        setError(
-          apiErrorMessage(response.status, messages.errors, t.assignError),
-        );
-        return;
-      }
-
-      setSuccess(t.assigned);
-      router.refresh();
-    } catch {
-      setError(t.assignError);
-    } finally {
-      setPending(false);
-    }
-  }
-
-  if (employees.length === 0) {
-    return <EmptyState title={t.noEmployees} hint={t.noEmployeesHint} />;
-  }
-
-  if (shifts.length === 0) {
-    return <EmptyState title={t.noShifts} hint={t.noShiftsHint} />;
-  }
-
+/** Employee and shift selectors for an assignment. */
+function ShiftAssignmentCoreFields({
+  employees,
+  shifts,
+  employeeId,
+  setEmployeeId,
+  shiftId,
+  setShiftId,
+  pending,
+  t,
+}: Pick<
+  ShiftAssignmentFieldsProps,
+  | 'employees'
+  | 'shifts'
+  | 'employeeId'
+  | 'setEmployeeId'
+  | 'shiftId'
+  | 'setShiftId'
+  | 'pending'
+  | 't'
+>) {
   return (
-    <form className="form form-grid" onSubmit={onSubmit}>
+    <>
       <Field id="assignment-employee" label={t.employee}>
         {(props) => (
           <select
             {...props}
             value={employeeId}
-            onChange={(event) => setEmployeeId(event.target.value)}
+            onChange={(e) => setEmployeeId(e.target.value)}
             disabled={pending}
           >
             {employees.map((employee) => (
@@ -92,13 +63,12 @@ export function ShiftAssignmentForm({
           </select>
         )}
       </Field>
-
       <Field id="assignment-shift" label={t.shift}>
         {(props) => (
           <select
             {...props}
             value={shiftId}
-            onChange={(event) => setShiftId(event.target.value)}
+            onChange={(e) => setShiftId(e.target.value)}
             disabled={pending}
           >
             {shifts.map((shift) => (
@@ -109,45 +79,143 @@ export function ShiftAssignmentForm({
           </select>
         )}
       </Field>
+    </>
+  );
+}
 
+/** Effective date range inputs for an assignment. */
+function ShiftAssignmentDateFields({
+  effectiveFrom,
+  setEffectiveFrom,
+  effectiveTo,
+  setEffectiveTo,
+  pending,
+  t,
+}: Pick<
+  ShiftAssignmentFieldsProps,
+  'effectiveFrom' | 'setEffectiveFrom' | 'effectiveTo' | 'setEffectiveTo' | 'pending' | 't'
+>) {
+  return (
+    <>
       <Field id="assignment-from" label={t.effectiveFrom}>
         {(props) => (
           <input
             {...props}
             type="date"
             value={effectiveFrom}
-            onChange={(event) => setEffectiveFrom(event.target.value)}
+            onChange={(e) => setEffectiveFrom(e.target.value)}
             required
             disabled={pending}
           />
         )}
       </Field>
-
       <Field id="assignment-to" label={t.effectiveTo}>
         {(props) => (
           <input
             {...props}
             type="date"
             value={effectiveTo}
-            onChange={(event) => setEffectiveTo(event.target.value)}
+            onChange={(e) => setEffectiveTo(e.target.value)}
             disabled={pending}
           />
         )}
       </Field>
+    </>
+  );
+}
 
-      <div className="form-actions">
-        <Button
-          type="submit"
-          variant="primary"
-          loading={pending}
-          disabled={pending || !employeeId || !shiftId}
-        >
-          {pending ? t.assigning : t.assign}
-        </Button>
-      </div>
+function ShiftAssignmentFields(props: ShiftAssignmentFieldsProps) {
+  return (
+    <>
+      <ShiftAssignmentCoreFields {...props} />
+      <ShiftAssignmentDateFields {...props} />
+    </>
+  );
+}
 
-      <FormFeedback error={error} />
-      <FormFeedback success={success} />
+/** Draft state for a shift assignment. */
+function useShiftAssignmentDraft(employees: EmployeeListItem[], shifts: ShiftDto[]) {
+  const [employeeId, setEmployeeId] = useState(employees[0]?.id ?? '');
+  const [shiftId, setShiftId] = useState(shifts[0]?.id ?? '');
+  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().slice(0, 10));
+  const [effectiveTo, setEffectiveTo] = useState('');
+
+  return {
+    employeeId,
+    setEmployeeId,
+    shiftId,
+    setShiftId,
+    effectiveFrom,
+    setEffectiveFrom,
+    effectiveTo,
+    setEffectiveTo,
+  };
+}
+
+/** Submit state and API handler for a shift assignment. */
+function useSubmitAssignment(
+  draft: ReturnType<typeof useShiftAssignmentDraft>,
+  messages: Messages,
+) {
+  const t = messages.shifts;
+  return useJsonForm({
+    path: '/api/shifts/assignments',
+    method: 'POST',
+    payload: () => ({
+      employeeId: draft.employeeId,
+      shiftId: draft.shiftId,
+      effectiveFrom: draft.effectiveFrom,
+      ...(draft.effectiveTo ? { effectiveTo: draft.effectiveTo } : {}),
+    }),
+    failure: t.assignError,
+    network: t.assignError,
+    confirmation: t.assigned,
+  });
+}
+
+/** Form for assigning an active employee to a branch shift over a date range. */
+export function ShiftAssignmentForm({
+  employees,
+  shifts,
+}: {
+  employees: EmployeeListItem[];
+  shifts: ShiftDto[];
+}) {
+  const { messages } = useI18n();
+  const t = messages.shifts;
+  const draft = useShiftAssignmentDraft(employees, shifts);
+  const submit = useSubmitAssignment(draft, messages);
+
+  if (employees.length === 0) {
+    return <EmptyState title={t.noEmployees} hint={t.noEmployeesHint} />;
+  }
+  if (shifts.length === 0) {
+    return <EmptyState title={t.noShifts} hint={t.noShiftsHint} />;
+  }
+
+  return (
+    <form className="form form-grid" onSubmit={submit.onSubmit}>
+      <ShiftAssignmentFields
+        employees={employees}
+        shifts={shifts}
+        employeeId={draft.employeeId}
+        setEmployeeId={draft.setEmployeeId}
+        shiftId={draft.shiftId}
+        setShiftId={draft.setShiftId}
+        effectiveFrom={draft.effectiveFrom}
+        setEffectiveFrom={draft.setEffectiveFrom}
+        effectiveTo={draft.effectiveTo}
+        setEffectiveTo={draft.setEffectiveTo}
+        pending={submit.pending}
+        t={t}
+      />
+      <SubmitActions
+        size="md"
+        submit={submit}
+        saving={t.assigning}
+        label={t.assign}
+        disabled={!draft.employeeId || !draft.shiftId}
+      />
     </form>
   );
 }

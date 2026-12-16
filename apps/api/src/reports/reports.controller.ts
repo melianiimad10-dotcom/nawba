@@ -1,39 +1,27 @@
-import {
-  Controller,
-  Get,
-  Query,
-  Res,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import {
   attendanceReportQuerySchema,
   type AttendanceReportQuery,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { ALL_ROLES, CurrentUser, ProtectedController, Roles, type AuthUser } from '../common/auth';
+import { ValidQuery } from '../common/pipes/request-params';
 import { ReportsService } from './reports.service';
 
-@Controller('reports')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController('reports')
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
+  /**
+   * Use the same scoped report for JSON, CSV and spreadsheet responses.
+   * GET /api/reports/attendance
+   * Route policy accepts ALL_ROLES.
+   * @see attendanceReportQuerySchema for query parameter validation.
+   */
   @Get('attendance')
-  @Roles(
-    'employee',
-    'branch_manager',
-    'hr_manager',
-    'company_admin',
-    'super_admin',
-    'accountant',
-  )
+  @Roles(...ALL_ROLES)
   async attendance(
-    @Query(new ZodValidationPipe(attendanceReportQuerySchema))
+    @ValidQuery(attendanceReportQuerySchema)
     query: AttendanceReportQuery,
     @CurrentUser() user: AuthUser,
     @Res({ passthrough: true }) response: Response,

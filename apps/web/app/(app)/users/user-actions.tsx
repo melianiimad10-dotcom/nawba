@@ -1,24 +1,24 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
-import { Check, Copy, KeyRound } from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Drawer } from '@/components/ui/drawer';
-import { useI18n } from '@/lib/i18n/client';
-import { MANAGEABLE_ROLES } from '@/lib/user-roles';
-import type { UserListItem } from '@workforce/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { UserListItem } from '@nawba/shared';
+import { ActionDrawer } from '@/components/ui/action-drawer';
+import { useI18n } from '@/lib/i18n/client';
+import type { Messages } from '@/lib/i18n/types';
+import { UserDrawerSections } from './user-drawer-sections';
 
-export function UserActions({ user }: { user: UserListItem }) {
+function userActionError(status: number, messages: Messages): string {
+  if (status === 401) return messages.errors.unauthorized;
+  if (status === 403) return messages.errors.forbidden;
+  if (status === 400) return messages.errors.validation;
+  return messages.users.errorAction;
+}
+
+/** Status, role, and password-reset state for one user account. */
+function useUserActions(user: UserListItem, messages: Messages) {
   const router = useRouter();
-  const { messages } = useI18n();
   const t = messages.users;
-  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -31,25 +31,19 @@ export function UserActions({ user }: { user: UserListItem }) {
     setPending(action);
     setError(null);
     setNotice(null);
-
     try {
       const response = await fetch(`/api/users/${user.id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, ...body }),
       });
-
       if (!response.ok) {
-        setError(
-          apiErrorMessage(response.status, messages.errors, t.errorAction),
-        );
+        setError(userActionError(response.status, messages));
         return;
       }
-
       const result = (await response.json().catch(() => ({}))) as {
         token?: unknown;
       };
-
       if (action === 'password-reset' && result.token) {
         setResetToken(String(result.token));
         setCopied(false);
@@ -59,7 +53,6 @@ export function UserActions({ user }: { user: UserListItem }) {
         setStatus(action === 'activate' ? 'active' : 'inactive');
         setNotice(t.statusUpdated);
       }
-
       router.refresh();
     } catch {
       setError(t.connection);
@@ -71,14 +64,13 @@ export function UserActions({ user }: { user: UserListItem }) {
   function toggleRole(role: string) {
     setRoles((current) =>
       current.includes(role)
-        ? current.filter((name) => name !== role)
+        ? current.filter((item) => item !== role)
         : [...current, role],
     );
   }
 
   async function copyToken() {
     if (!resetToken) return;
-
     try {
       await navigator.clipboard.writeText(resetToken);
       setCopied(true);
@@ -89,125 +81,46 @@ export function UserActions({ user }: { user: UserListItem }) {
     }
   }
 
-  const toggleStatusAction = status === 'active' ? 'deactivate' : 'activate';
+  return {
+    pending,
+    error,
+    notice,
+    roles,
+    status,
+    resetToken,
+    copied,
+    call,
+    toggleRole,
+    copyToken,
+  };
+}
+
+/** Drawer trigger and state controller for user status, role, and password reset actions. */
+export function UserActions({ user }: { user: UserListItem }) {
+  const { messages } = useI18n();
+  const t = messages.users;
+  const state = useUserActions(user, messages);
 
   return (
-    <>
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        onClick={() => setOpen(true)}
-      >
-        {t.manage}
-      </Button>
-
-      <Drawer
-        open={open}
-        onClose={() => setOpen(false)}
-        title={user.fullName}
-        description={user.email}
-        closeLabel={messages.common.close}
-      >
-        <div className="user-drawer">
-          <section className="user-drawer-section">
-            <div className="user-drawer-status">
-              <h3>{t.status}</h3>
-              <Badge tone={status === 'active' ? 'success' : 'danger'} dot>
-                {status === 'active' ? t.active : t.inactive}
-              </Badge>
-            </div>
-            <div className="form-actions">
-              <Button
-                type="button"
-                variant={status === 'active' ? 'danger' : 'primary'}
-                size="sm"
-                loading={pending === toggleStatusAction}
-                disabled={pending !== null}
-                onClick={() => call(toggleStatusAction)}
-              >
-                {status === 'active' ? t.deactivate : t.activate}
-              </Button>
-            </div>
-          </section>
-
-          <section className="user-drawer-section">
-            <h3>{t.resetPassword}</h3>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              loading={pending === 'password-reset'}
-              disabled={pending !== null}
-              leadingIcon={<KeyRound size={16} aria-hidden="true" />}
-              onClick={() => call('password-reset')}
-            >
-              {pending === 'password-reset' ? t.resetting : t.resetPassword}
-            </Button>
-
-            {resetToken ? (
-              <div className="user-token-box">
-                <p className="user-token-label">{t.resetTokenLabel}</p>
-                <code className="user-token-value">{resetToken}</code>
-                <p className="muted user-token-hint">{t.resetTokenHint}</p>
-                <div className="form-actions">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    leadingIcon={
-                      copied ? (
-                        <Check size={16} aria-hidden="true" />
-                      ) : (
-                        <Copy size={16} aria-hidden="true" />
-                      )
-                    }
-                    onClick={copyToken}
-                  >
-                    {copied ? t.copied : t.copy}
-                  </Button>
-                </div>
-              </div>
-            ) : null}
-          </section>
-
-          <section className="user-drawer-section">
-            <h3>{t.roles}</h3>
-            <div className="role-grid">
-              {MANAGEABLE_ROLES.map((role) => (
-                <label key={role}>
-                  <input
-                    type="checkbox"
-                    checked={roles.includes(role)}
-                    onChange={() => toggleRole(role)}
-                    disabled={pending !== null}
-                  />
-                  {messages.roles[role]}
-                </label>
-              ))}
-            </div>
-            <div className="form-actions">
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                loading={pending === 'roles'}
-                disabled={pending !== null || roles.length === 0}
-                onClick={() => call('roles', { roleNames: roles })}
-              >
-                {t.saveRoles}
-              </Button>
-            </div>
-          </section>
-
-          {notice ? (
-            <p className="alert alert-success" role="status">
-              {notice}
-            </p>
-          ) : null}
-          <FormFeedback error={error} />
-        </div>
-      </Drawer>
-    </>
+    <ActionDrawer
+      trigger={t.manage}
+      title={user.fullName}
+      description={user.email}
+      closeLabel={messages.common.close}
+    >
+      <UserDrawerSections
+        status={state.status}
+        roles={state.roles}
+        pending={state.pending}
+        resetToken={state.resetToken}
+        copied={state.copied}
+        notice={state.notice}
+        error={state.error}
+        onCall={(action, body) => void state.call(action, body)}
+        onToggleRole={state.toggleRole}
+        onCopyToken={() => void state.copyToken()}
+        messages={messages}
+      />
+    </ActionDrawer>
   );
 }

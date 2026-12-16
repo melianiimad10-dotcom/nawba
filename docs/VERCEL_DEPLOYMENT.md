@@ -86,7 +86,7 @@ The project-level file is
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm ci --include=dev",
-  "buildCommand": "cd ../.. && npm run build -w @workforce/shared && npm run build -w @workforce/web"
+  "buildCommand": "cd ../.. && npm run build -w @nawba/shared && npm run build -w @nawba/web"
 }
 ```
 
@@ -97,7 +97,7 @@ Why these commands:
   included.
 - `npm ci --include=dev` installs the workspace dev dependencies needed
   by Next.js and TypeScript.
-- The shared package is built first because `@workforce/shared` resolves
+- The shared package is built first because `@nawba/shared` resolves
   to `packages/shared/dist`.
 - `outputDirectory` is omitted; the Next.js preset uses `apps/web/.next`.
 

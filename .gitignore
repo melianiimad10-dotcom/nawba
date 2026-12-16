@@ -5,6 +5,7 @@ node_modules/
 dist/
 build/
 .next/
+.next-package/
 coverage/
 *.tsbuildinfo
 
@@ -21,3 +22,6 @@ coverage/
 # Logs and operating system files
 *.log
 .DS_Store
+
+# Generated audit archives
+nawba-audit*.zip

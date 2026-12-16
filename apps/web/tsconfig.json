@@ -37,9 +37,10 @@
     ".next-p6/types/**/*.ts",
     ".next-p7-build/types/**/*.ts",
     ".next-p7/types/**/*.ts",
+    ".next-p7b/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-p7b/types/**/*.ts"
+    ".next-package/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

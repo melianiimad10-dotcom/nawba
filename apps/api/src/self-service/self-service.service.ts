@@ -2,8 +2,8 @@ import { ForbiddenException, Injectable } from '@nestjs/common';
 import type {
   MyProfileDto,
   UpdateMyProfileInput,
-} from '@workforce/shared';
-import { AuditService } from '../audit/audit.service';
+} from '@nawba/shared';
+import { AuditService, auditScope } from '../audit/audit.service';
 import type { AuthUser } from '../common/auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -101,10 +101,7 @@ export class SelfServiceService {
     });
 
     await this.audit.record({
-      organizationId: employee.organizationId,
-      branchId: employee.branchId,
-      actorUserId: user.userId,
-      actorRole: user.roles.join(','),
+      ...auditScope(user, employee.organizationId, employee.branchId),
       action: 'employee.profile.updated',
       entityType: 'employee',
       entityId: employee.id,

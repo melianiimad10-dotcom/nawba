@@ -1,8 +1,8 @@
 {
-  "name": "workforce-os",
+  "name": "nawba",
   "version": "0.1.0",
   "private": true,
-  "description": "Workforce OS — multi-branch workforce management platform",
+  "description": "Nawba — multi-branch workforce management platform",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -11,15 +11,16 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "npm run build -w @workforce/shared && npm run build -w @workforce/api && npm run build -w @workforce/web",
-    "dev": "npm run build -w @workforce/shared && concurrently -n api,web -c blue,green \"npm run start:dev -w @workforce/api\" \"npm run dev -w @workforce/web\"",
-    "test": "npm run test -w @workforce/api",
+    "build": "npm run build -w @nawba/shared && npm run build -w @nawba/api && npm run build -w @nawba/web",
+    "build:web-package": "npm run build -w @nawba/shared && node scripts/build-web-package.mjs",
+    "dev": "npm run build -w @nawba/shared && concurrently -n api,web -c blue,green \"npm run start:dev -w @nawba/api\" \"npm run dev -w @nawba/web\"",
+    "test": "npm run test -w @nawba/api",
     "test:integration": "node node_modules/jest/bin/jest.js --runInBand --config apps/api/jest.integration.config.js",
     "verify:qr": "node scripts/verify-qr-offshift.mjs",
     "verify:rate": "node scripts/verify-rate-limit.mjs",
     "verify:rate:3101": "node scripts/verify-rate-limit-3101.mjs",
     "test:web": "node node_modules/jest/bin/jest.js --runInBand --config apps/web/jest.config.js",
-    "typecheck": "npm run build -w @workforce/shared && npm run typecheck -w @workforce/api && npm run typecheck -w @workforce/web",
+    "typecheck": "npm run build -w @nawba/shared && npm run typecheck -w @nawba/api && npm run typecheck -w @nawba/web",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:dev": "prisma migrate dev",
@@ -32,12 +33,12 @@
     "seed": "tsx apps/api/prisma/seed.ts"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0",
-    "dotenv": "^16.4.7",
-    "prettier": "^3.4.2",
-    "prisma": "^6.2.1",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.3"
+    "concurrently": "9.2.5",
+    "dotenv": "16.6.1",
+    "prettier": "3.9.10",
+    "prisma": "6.19.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
   },
   "overrides": {
     "@prisma/config": {

@@ -17,6 +17,25 @@ export function LanguageSwitcher({
 }) {
   const { locale, messages } = useI18n();
 
+  return (
+    <LanguageSelect
+      locale={locale}
+      label={messages.language.label}
+      variant={variant}
+    />
+  );
+}
+
+// Public pages only need a localized label, not the authenticated app dictionary.
+export function LanguageSelect({
+  locale,
+  label,
+  variant = 'floating',
+}: {
+  locale: Locale;
+  label: string;
+  variant?: 'floating' | 'inline';
+}) {
   function change(next: Locale) {
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
     window.location.reload();
@@ -29,14 +48,12 @@ export function LanguageSwitcher({
         variant === 'inline' && 'language-switcher-inline',
       )}
     >
-      <span className="sr-only">{messages.language.label}</span>
-      {variant === 'inline' ? (
-        <Globe2 size={16} aria-hidden="true" />
-      ) : null}
+      <span className="sr-only">{label}</span>
+      {variant === 'inline' ? <Globe2 size={16} aria-hidden="true" /> : null}
       <select
         value={locale}
         onChange={(event) => change(event.target.value as Locale)}
-        aria-label={messages.language.label}
+        aria-label={label}
       >
         {locales.map((value) => (
           <option key={value} value={value}>

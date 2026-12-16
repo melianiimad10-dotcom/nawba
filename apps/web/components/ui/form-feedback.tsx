@@ -1,11 +1,17 @@
-/** Live regions share the same semantics across asynchronous forms. */
-export function FormFeedback({
-  error,
-  success,
-}: {
-  error?: string | null;
-  success?: string | null;
-}) {
+import type { ReactNode } from 'react';
+
+export interface FormFeedbackProps {
+  /** Error message; rendered as an assertive alert so screen readers announce it. */
+  error?: ReactNode;
+  /** Success message; rendered as a polite status update. */
+  success?: ReactNode;
+}
+
+/**
+ * Standard error / success messages shown under a form after submission.
+ * Renders nothing when both messages are empty.
+ */
+export function FormFeedback({ error, success }: FormFeedbackProps) {
   return (
     <>
       {error ? (

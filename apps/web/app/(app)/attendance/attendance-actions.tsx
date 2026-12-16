@@ -1,80 +1,64 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
+import { useState } from 'react';
+import type { EmployeeListItem } from '@nawba/shared';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field } from '@/components/ui/field';
+import { FormFeedback } from '@/components/ui/form-feedback';
+import { useJsonForm } from '@/lib/use-json-form';
 import { useI18n } from '@/lib/i18n/client';
-import type { EmployeeListItem } from '@workforce/shared';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import type { Messages } from '@/lib/i18n/types';
 
-export function AttendanceActions({
-  employees,
-}: {
-  employees: EmployeeListItem[];
-}) {
-  const router = useRouter();
-  const { messages } = useI18n();
+/** Submit state and request handler for recording a manual attendance event. */
+function useAttendanceEventForm(
+  employees: EmployeeListItem[],
+  messages: Messages,
+) {
   const t = messages.attendance;
-  const eventTypes = [
-    { value: 'check_in', label: t.checkIn },
-    { value: 'check_out', label: t.checkOut },
-    { value: 'break_start', label: t.breakStart },
-    { value: 'break_end', label: t.breakEnd },
-  ];
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
   const [employeeId, setEmployeeId] = useState(employees[0]?.id ?? '');
   const [type, setType] = useState('check_in');
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    setSuccess(null);
+  const submit = useJsonForm({
+    path: '/api/attendance/events',
+    method: 'POST',
+    payload: () => ({ employeeId, type, source: 'manual' }),
+    failure: t.error,
+    network: t.connection,
+    confirmation: t.success,
+  });
 
-    try {
-      const response = await fetch('/api/attendance/events', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          employeeId,
-          type,
-          source: 'manual',
-        }),
-      });
+  return { ...submit, employeeId, setEmployeeId, type, setType };
+}
 
-      if (!response.ok) {
-        setError(apiErrorMessage(response.status, messages.errors, t.error));
-        return;
-      }
-
-      setSuccess(t.success);
-      router.refresh();
-    } catch {
-      setError(t.connection);
-    } finally {
-      setPending(false);
-    }
-  }
-
-  if (employees.length === 0) {
-    return <EmptyState title={t.noEmployees} hint={t.noEmployeesHint} />;
-  }
-
+/** Employee and event-type selectors for the attendance form. */
+function AttendanceFields({
+  employees,
+  employeeId,
+  onEmployeeChange,
+  type,
+  onTypeChange,
+  eventTypes,
+  pending,
+  t,
+}: {
+  employees: EmployeeListItem[];
+  employeeId: string;
+  onEmployeeChange: (value: string) => void;
+  type: string;
+  onTypeChange: (value: string) => void;
+  eventTypes: Array<{ value: string; label: string }>;
+  pending: boolean;
+  t: Messages['attendance'];
+}) {
   return (
-    <form className="form form-grid attendance-record-form" onSubmit={onSubmit}>
+    <>
       <Field id="attendance-employee" label={t.employee}>
         {(props) => (
           <select
             {...props}
             value={employeeId}
-            onChange={(event) => setEmployeeId(event.target.value)}
+            onChange={(event) => onEmployeeChange(event.target.value)}
             disabled={pending}
           >
             {employees.map((employee) => (
@@ -91,7 +75,7 @@ export function AttendanceActions({
           <select
             {...props}
             value={type}
-            onChange={(event) => setType(event.target.value)}
+            onChange={(event) => onTypeChange(event.target.value)}
             disabled={pending}
           >
             {eventTypes.map((event) => (
@@ -102,20 +86,57 @@ export function AttendanceActions({
           </select>
         )}
       </Field>
+    </>
+  );
+}
+
+export function AttendanceActions({
+  employees,
+}: {
+  employees: EmployeeListItem[];
+}) {
+  const { messages } = useI18n();
+  const t = messages.attendance;
+  const form = useAttendanceEventForm(employees, messages);
+  const eventTypes = [
+    { value: 'check_in', label: t.checkIn },
+    { value: 'check_out', label: t.checkOut },
+    { value: 'break_start', label: t.breakStart },
+    { value: 'break_end', label: t.breakEnd },
+  ];
+
+  if (employees.length === 0) {
+    return <EmptyState title={t.noEmployees} hint={t.noEmployeesHint} />;
+  }
+
+  return (
+    <form
+      className="form form-grid attendance-record-form"
+      onSubmit={form.onSubmit}
+    >
+      <AttendanceFields
+        employees={employees}
+        employeeId={form.employeeId}
+        onEmployeeChange={form.setEmployeeId}
+        type={form.type}
+        onTypeChange={form.setType}
+        eventTypes={eventTypes}
+        pending={form.pending}
+        t={t}
+      />
 
       <div className="form-actions">
         <Button
           type="submit"
           variant="primary"
-          loading={pending}
-          disabled={pending || !employeeId}
+          loading={form.pending}
+          disabled={form.pending || !form.employeeId}
         >
-          {pending ? t.submitting : t.submit}
+          {form.pending ? t.submitting : t.submit}
         </Button>
       </div>
 
-      <FormFeedback error={error} />
-      <FormFeedback success={success} />
+      <FormFeedback error={form.error} success={form.success} />
     </form>
   );
 }

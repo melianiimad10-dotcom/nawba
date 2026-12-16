@@ -25,6 +25,7 @@ describe('AttendanceService self-scope', () => {
   const shiftAssignmentFindMany = jest.fn();
   const shiftAssignmentFindFirst = jest.fn();
   const attendanceEventFindMany = jest.fn();
+  const leaveFindMany = jest.fn();
   const prisma = {
     organization: { findUnique: organizationFindUnique },
     employee: {
@@ -35,9 +36,21 @@ describe('AttendanceService self-scope', () => {
       findMany: shiftAssignmentFindMany,
       findFirst: shiftAssignmentFindFirst,
     },
+    leaveRequest: { findMany: leaveFindMany },
     attendanceEvent: { findMany: attendanceEventFindMany },
   } as unknown as PrismaService;
   const service = new AttendanceService(prisma);
+
+  function assignWeekdayShift(startHour: number, endHour: number) {
+    shiftAssignmentFindFirst.mockResolvedValue({
+      shift: {
+        startMinute: startHour * 60,
+        endMinute: endHour * 60,
+        workingDays: [1, 2, 3, 4, 5],
+        graceMinutes: 10,
+      },
+    });
+  }
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -63,6 +76,7 @@ describe('AttendanceService self-scope', () => {
       status: 'active',
       branch: { id: 'branch-1', name: 'Main' },
     });
+    leaveFindMany.mockResolvedValue([]);
     shiftAssignmentFindMany.mockResolvedValue([]);
     shiftAssignmentFindFirst.mockResolvedValue(null);
     attendanceEventFindMany.mockResolvedValue([]);
@@ -75,15 +89,15 @@ describe('AttendanceService self-scope', () => {
   });
 
   it('rejects attendance listing for a branch manager without a branch', async () => {
-    await expect(
-      service.listEvents({}, branchManagerWithoutBranch),
-    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.listEvents({}, branchManagerWithoutBranch)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it('rejects the dashboard for a branch manager without a branch', async () => {
-    await expect(
-      service.getDashboard({}, branchManagerWithoutBranch),
-    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.getDashboard({}, branchManagerWithoutBranch)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it('scopes listEvents to the current employee', async () => {
@@ -104,120 +118,145 @@ describe('AttendanceService self-scope', () => {
     );
     expect(attendanceEventFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ employeeId: 'emp-1' }),
+        where: expect.objectContaining({ employeeId: { in: ['emp-1'] } }),
       }),
     );
     expect(result.rows).toHaveLength(1);
     expect(result.totalEmployees).toBe(1);
   });
 
-  it('resolves the shift window for a time inside the shift margins', async () => {
-    shiftAssignmentFindFirst.mockResolvedValue({
-      shift: {
-        startMinute: 8 * 60,
-        endMinute: 17 * 60,
-        workingDays: [1, 2, 3, 4, 5],
-        graceMinutes: 10,
+  it('uses the same calendar for reports and payroll, preserving punches on leave days', async () => {
+    shiftAssignmentFindMany.mockResolvedValue([
+      {
+        employeeId: 'emp-1',
+        effectiveFrom: new Date('2026-01-01'),
+        effectiveTo: null,
+        shift: {
+          id: 'day',
+          workingDays: [1, 2, 3, 4, 5],
+          startMinute: 480,
+          endMinute: 1020,
+          graceMinutes: 0,
+        },
       },
-    });
-
-    const at = zonedDateTimeToUtc(
-      '2026-11-09',
-      10 * 60,
-      'Africa/Algiers',
+    ]);
+    leaveFindMany.mockResolvedValue([
+      {
+        employeeId: 'emp-1',
+        startDate: new Date('2026-03-09'),
+        endDate: new Date('2026-03-09'),
+      },
+    ]);
+    const day = await service.getDashboard({ date: '2026-03-09' }, employeeUser);
+    expect(day.absent).toBe(0);
+    expect(day.rows[0].status).toBe('on_leave');
+    const issues = await service.countPayrollIssues(
+      'org-1',
+      ['emp-1'],
+      '2026-03-07',
+      '2026-03-10',
     );
+    expect(issues.get('emp-1')).toBe(1);
+    attendanceEventFindMany.mockResolvedValue([
+      {
+        employeeId: 'emp-1',
+        type: 'check_in',
+        occurredAt: new Date('2026-03-09T07:00:00Z'),
+      },
+    ]);
+    expect(
+      (await service.getDashboard({ date: '2026-03-09' }, employeeUser)).rows[0].status,
+    ).toBe('missing_checkout');
+  });
+
+  it('excludes future payroll periods and shifts still in progress', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-03-10T09:00:00Z'));
+    try {
+      shiftAssignmentFindMany.mockResolvedValue([
+        {
+          employeeId: 'emp-1',
+          effectiveFrom: new Date('2026-01-01'),
+          effectiveTo: null,
+          shift: {
+            id: 'night',
+            workingDays: [1, 2, 3, 4, 5],
+            startMinute: 1320,
+            endMinute: 720,
+            graceMinutes: 0,
+          },
+        },
+      ]);
+      expect(
+        (await service.countPayrollIssues('org-1', ['emp-1'], '2026-03-09', '2026-03-31'))
+          .size,
+      ).toBe(0);
+      expect(
+        (await service.countPayrollIssues('org-1', ['emp-1'], '2026-04-01', '2026-04-30'))
+          .size,
+      ).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('refuses a queued event whose recorded owner differs from the session', async () => {
+    await expect(
+      service.recordSelfEvent(
+        {
+          type: 'check_in',
+          expectedOwner: { userId: 'user-2', employeeId: 'emp-2', organizationId: 'org-1' },
+        },
+        employeeUser,
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(employeeFindUnique).not.toHaveBeenCalled();
+  });
+
+  it('resolves the shift window for a time inside the shift margins', async () => {
+    assignWeekdayShift(8, 17);
+
+    const at = zonedDateTimeToUtc('2026-11-09', 10 * 60, 'Africa/Algiers');
     const result = await service.resolveShiftWindow('emp-1', at);
 
     expect(result?.date).toBe('2026-11-09');
     expect(result?.start.toISOString()).toBe(
-      zonedDateTimeToUtc(
-        '2026-11-09',
-        6 * 60,
-        'Africa/Algiers',
-      ).toISOString(),
+      zonedDateTimeToUtc('2026-11-09', 6 * 60, 'Africa/Algiers').toISOString(),
     );
     expect(result?.end.toISOString()).toBe(
-      zonedDateTimeToUtc(
-        '2026-11-09',
-        21 * 60,
-        'Africa/Algiers',
-      ).toISOString(),
+      zonedDateTimeToUtc('2026-11-09', 21 * 60, 'Africa/Algiers').toISOString(),
     );
   });
 
   it('rejects a time outside the assigned shift margins', async () => {
-    shiftAssignmentFindFirst.mockResolvedValue({
-      shift: {
-        startMinute: 8 * 60,
-        endMinute: 17 * 60,
-        workingDays: [1, 2, 3, 4, 5],
-        graceMinutes: 10,
-      },
-    });
+    assignWeekdayShift(8, 17);
 
-    const at = zonedDateTimeToUtc(
-      '2026-11-09',
-      2 * 60 + 32,
-      'Africa/Algiers',
-    );
+    const at = zonedDateTimeToUtc('2026-11-09', 2 * 60 + 32, 'Africa/Algiers');
 
-    await expect(
-      service.resolveShiftWindow('emp-1', at),
-    ).resolves.toBeNull();
+    await expect(service.resolveShiftWindow('emp-1', at)).resolves.toBeNull();
   });
 
   it('resolves an overnight shift to its starting date', async () => {
-    shiftAssignmentFindFirst.mockResolvedValue({
-      shift: {
-        startMinute: 22 * 60,
-        endMinute: 6 * 60,
-        workingDays: [1, 2, 3, 4, 5],
-        graceMinutes: 10,
-      },
-    });
+    assignWeekdayShift(22, 6);
 
-    const at = zonedDateTimeToUtc(
-      '2026-11-10',
-      2 * 60 + 32,
-      'Africa/Algiers',
-    );
+    const at = zonedDateTimeToUtc('2026-11-10', 2 * 60 + 32, 'Africa/Algiers');
     const result = await service.resolveShiftWindow('emp-1', at);
 
     expect(result?.date).toBe('2026-11-09');
   });
 
   it('rejects a non-working day', async () => {
-    shiftAssignmentFindFirst.mockResolvedValue({
-      shift: {
-        startMinute: 8 * 60,
-        endMinute: 17 * 60,
-        workingDays: [1, 2, 3, 4, 5],
-        graceMinutes: 10,
-      },
-    });
+    assignWeekdayShift(8, 17);
 
-    const saturday = zonedDateTimeToUtc(
-      '2026-11-14',
-      10 * 60,
-      'Africa/Algiers',
-    );
+    const saturday = zonedDateTimeToUtc('2026-11-14', 10 * 60, 'Africa/Algiers');
 
-    await expect(
-      service.resolveShiftWindow('emp-1', saturday),
-    ).resolves.toBeNull();
+    await expect(service.resolveShiftWindow('emp-1', saturday)).resolves.toBeNull();
   });
 
   it('rejects a time with no shift assignment', async () => {
     shiftAssignmentFindFirst.mockResolvedValue(null);
 
-    const at = zonedDateTimeToUtc(
-      '2026-11-09',
-      10 * 60,
-      'Africa/Algiers',
-    );
+    const at = zonedDateTimeToUtc('2026-11-09', 10 * 60, 'Africa/Algiers');
 
-    await expect(
-      service.resolveShiftWindow('emp-1', at),
-    ).resolves.toBeNull();
+    await expect(service.resolveShiftWindow('emp-1', at)).resolves.toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import type { AccountIdentity } from './auth';
 import type {
   AttendanceEventDto,
   AttendanceStatus,
@@ -13,15 +14,7 @@ export interface PagedResult<T> {
 }
 
 export interface MyProfileDto {
-  user: {
-    id: string;
-    email: string;
-    fullName: string;
-    organizationId: string;
-    branchId?: string;
-    employeeId?: string;
-    roles: string[];
-  };
+  user: AccountIdentity;
   employee: {
     id: string;
     employeeNumber: string;
@@ -65,15 +58,17 @@ export interface MyAttendanceStatsDto {
   totalEarlyLeaveMinutes: number;
 }
 
-export interface CorrectionRequestDto {
+/** Display fields shared by assignments and employee request histories. */
+export interface EmployeeRecordSummary {
   id: string;
   employeeId: string;
   employeeName: string;
   employeeNumber: string;
   branchId: string;
   branchName: string;
-  type: AttendanceEventType;
-  occurredAt: string;
+}
+
+interface ReviewedRequest extends EmployeeRecordSummary {
   reason: string;
   status: RequestStatus;
   requestedByUserId: string;
@@ -83,6 +78,11 @@ export interface CorrectionRequestDto {
   decisionNote: string | null;
   decidedAt: string | null;
   createdAt: string;
+}
+
+export interface CorrectionRequestDto extends ReviewedRequest {
+  type: AttendanceEventType;
+  occurredAt: string;
 }
 
 export interface LeaveTypeDto {
@@ -103,47 +103,17 @@ export interface LeaveBalanceDto {
   remainingDays: number;
 }
 
-export interface LeaveRequestDto {
-  id: string;
-  employeeId: string;
-  employeeName: string;
-  employeeNumber: string;
-  branchId: string;
-  branchName: string;
+export interface LeaveRequestDto extends ReviewedRequest {
   leaveTypeId: string;
   leaveTypeName: string;
   startDate: string;
   endDate: string;
   days: number;
-  reason: string;
-  status: RequestStatus;
-  requestedByUserId: string;
-  requestedByName: string;
-  decidedByUserId: string | null;
-  decidedByName: string | null;
-  decisionNote: string | null;
-  decidedAt: string | null;
-  createdAt: string;
 }
 
-export interface OvertimeRequestDto {
-  id: string;
-  employeeId: string;
-  employeeName: string;
-  employeeNumber: string;
-  branchId: string;
-  branchName: string;
+export interface OvertimeRequestDto extends ReviewedRequest {
   date: string;
   minutes: number;
-  reason: string;
-  status: RequestStatus;
-  requestedByUserId: string;
-  requestedByName: string;
-  decidedByUserId: string | null;
-  decidedByName: string | null;
-  decisionNote: string | null;
-  decidedAt: string | null;
-  createdAt: string;
 }
 
 export interface NotificationDto {

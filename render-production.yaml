@@ -1,4 +1,4 @@
-# Workforce OS — Render Blueprint (review-only).
+# Nawba — Render Blueprint (review-only).
 #
 # Applying this file creates billable cloud resources. Review
 # docs/CLOUD_DEPLOYMENT.md and approve the plan before connecting a repo.
@@ -31,7 +31,7 @@ services:
     plan: 0.5c-512mb
     autoDeployTrigger: commit
     healthCheckPath: /api/health/ready
-    buildCommand: "npm ci --include=dev && npm run build -w @workforce/shared && npx prisma generate && npm run build -w @workforce/api"
+    buildCommand: "npm ci --include=dev && npm run build -w @nawba/shared && npx prisma generate && npm run build -w @nawba/api"
     # Paid web services support preDeployCommand. Migrations run after the
     # build and before the new instance starts.
     preDeployCommand: "npx prisma migrate deploy"
@@ -81,7 +81,7 @@ services:
     plan: 0.5c-512mb
     autoDeployTrigger: commit
     healthCheckPath: /login
-    buildCommand: "npm ci --include=dev && npm run build -w @workforce/shared && npm run build -w @workforce/web"
+    buildCommand: "npm ci --include=dev && npm run build -w @nawba/shared && npm run build -w @nawba/web"
     startCommand: "cd apps/web && npx next start -H 0.0.0.0 -p $PORT"
     buildFilter:
       paths:

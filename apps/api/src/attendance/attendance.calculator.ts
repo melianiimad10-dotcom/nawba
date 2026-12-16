@@ -1,4 +1,4 @@
-import type { AttendanceEventType, AttendanceStatus } from '@workforce/shared';
+import type { AttendanceEventType, AttendanceStatus } from '@nawba/shared';
 
 export interface ShiftWindowLike {
   start: Date;
@@ -19,7 +19,7 @@ export interface AttendanceCalculation {
   workedMinutes: number;
   lateMinutes: number;
   earlyLeaveMinutes: number;
-  status: AttendanceStatus;
+  status: Exclude<AttendanceStatus, 'on_leave'>;
 }
 
 export const EARLY_WINDOW_MINUTES = 120;
@@ -47,6 +47,10 @@ export function attendanceEventWindow(
   };
 }
 
+/**
+ * Include both boundary instants. QR admission and event filtering must
+ * agree when a scan falls exactly on the early or late cutoff.
+ */
 export function isWithinAttendanceWindow(
   shift: Pick<ShiftWindowLike, 'start' | 'end'>,
   at: Date,
@@ -58,13 +62,12 @@ export function isWithinAttendanceWindow(
   );
 }
 
+/** Computes worked minutes, breaks, lateness, and session status for one shift window. */
 export function calculateAttendance(
   shift: ShiftWindowLike | null,
   events: AttendanceEventLike[],
 ): AttendanceCalculation {
-  if (!shift) {
-    return emptyCalculation('off');
-  }
+  if (!shift) return emptyCalculation('off');
 
   const window = attendanceEventWindow(shift);
   const windowStart = window.start.getTime();
@@ -77,9 +80,7 @@ export function calculateAttendance(
     .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
 
   const checkIn = relevant.find((event) => event.type === 'check_in') ?? null;
-  if (!checkIn) {
-    return emptyCalculation('absent');
-  }
+  if (!checkIn) return emptyCalculation('absent');
 
   const checkOut =
     [...relevant]
@@ -90,22 +91,16 @@ export function calculateAttendance(
           event.occurredAt.getTime() >= checkIn.occurredAt.getTime(),
       ) ?? null;
 
-  const breakMinutes = sumPairedDurations(
-    relevant,
-    'break_start',
-    'break_end',
-  );
+  const breakMinutes = sumPairedDurations(relevant, 'break_start', 'break_end');
   const temporaryExitMinutes = sumPairedDurations(
     relevant,
     'temporary_exit',
     'return',
   );
-
   const lateMinutes = Math.max(
     0,
-    Math.round(
-      (checkIn.occurredAt.getTime() - shift.start.getTime()) / 60_000,
-    ) - shift.graceMinutes,
+    Math.round((checkIn.occurredAt.getTime() - shift.start.getTime()) / 60_000) -
+      shift.graceMinutes,
   );
 
   if (!checkOut) {
@@ -120,13 +115,32 @@ export function calculateAttendance(
       status: 'missing_checkout',
     };
   }
+  return buildCompletedCalculation(
+    shift,
+    checkIn.occurredAt,
+    checkOut.occurredAt,
+    breakMinutes,
+    temporaryExitMinutes,
+    lateMinutes,
+  );
+}
 
+/**
+ * Once both punches exist, subtract completed pauses from elapsed time.
+ * Clamp the result at zero because overlapping or inconsistent pairs
+ * must never generate negative worked time.
+ */
+function buildCompletedCalculation(
+  shift: ShiftWindowLike,
+  checkInAt: Date,
+  checkOutAt: Date,
+  breakMinutes: number,
+  temporaryExitMinutes: number,
+  lateMinutes: number,
+): AttendanceCalculation {
   const presenceMinutes = Math.max(
     0,
-    Math.round(
-      (checkOut.occurredAt.getTime() - checkIn.occurredAt.getTime()) /
-        60_000,
-    ),
+    Math.round((checkOutAt.getTime() - checkInAt.getTime()) / 60_000),
   );
   const workedMinutes = Math.max(
     0,
@@ -134,14 +148,12 @@ export function calculateAttendance(
   );
   const earlyLeaveMinutes = Math.max(
     0,
-    Math.round(
-      (shift.end.getTime() - checkOut.occurredAt.getTime()) / 60_000,
-    ),
+    Math.round((shift.end.getTime() - checkOutAt.getTime()) / 60_000),
   );
 
   return {
-    checkInAt: checkIn.occurredAt,
-    checkOutAt: checkOut.occurredAt,
+    checkInAt,
+    checkOutAt,
     breakMinutes,
     temporaryExitMinutes,
     workedMinutes,
@@ -156,6 +168,11 @@ export function calculateAttendance(
   };
 }
 
+/**
+ * Walk events in chronological order. A repeated opening replaces the
+ * previous one, and a closing event consumes at most one opening.
+ * An unclosed interval contributes no guessed duration.
+ */
 function sumPairedDurations(
   events: AttendanceEventLike[],
   startType: AttendanceEventType,
@@ -179,7 +196,11 @@ function sumPairedDurations(
   return total;
 }
 
-function emptyCalculation(status: AttendanceStatus): AttendanceCalculation {
+/**
+ * A day off and an absence share the same empty measurements. Keep the
+ * status supplied by the caller so reporting can distinguish them.
+ */
+function emptyCalculation(status: AttendanceCalculation['status']): AttendanceCalculation {
   return {
     checkInAt: null,
     checkOutAt: null,
@@ -190,4 +211,10 @@ function emptyCalculation(status: AttendanceStatus): AttendanceCalculation {
     earlyLeaveMinutes: 0,
     status,
   };
+}
+
+/** Match database bounds to the inclusive window used by the calculator. */
+export function attendanceEventRange(shift: AttendanceEventWindow) {
+  const { start, end } = attendanceEventWindow(shift);
+  return { gte: start, lte: end };
 }

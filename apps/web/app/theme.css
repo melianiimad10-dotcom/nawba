@@ -1,10 +1,4 @@
-/*
- * Workforce OS design tokens — dark technical console.
- *
- * One theme only: near-black graphite surfaces, white/cyan type, electric
- * cyan accent used sparingly for actions, active state, data, and focus.
- * Legacy aliases keep page CSS rendering while every layer is rewritten.
- */
+/* Nawba workspace palette and shared design tokens. */
 
 :root {
   color-scheme: dark;
@@ -31,17 +25,17 @@
   --wos-text-2xl: 1.75rem;
   --wos-text-3xl: 2.25rem;
 
-  /* Brand — electric cyan */
-  --wos-brand-50: #e6fbff;
-  --wos-brand-100: #c7f6ff;
-  --wos-brand-200: #9aeeff;
-  --wos-brand-300: #67e8f9;
-  --wos-brand-400: #22d3ee;
-  --wos-brand-500: #06b6d4;
-  --wos-brand-600: #0891b2;
-  --wos-brand-700: #0e7490;
-  --wos-brand-800: #155e75;
-  --wos-brand-900: #164e63;
+  /* Brand — sea green */
+  --wos-brand-50: #e6fff8;
+  --wos-brand-100: #c7f8eb;
+  --wos-brand-200: #a4f2de;
+  --wos-brand-300: #77e5cf;
+  --wos-brand-400: #43d4bb;
+  --wos-brand-500: #19b69f;
+  --wos-brand-600: #099780;
+  --wos-brand-700: #087666;
+  --wos-brand-800: #095e54;
+  --wos-brand-900: #104b46;
   --wos-accent-contrast: #04121a;
 
   /* Semantic */
@@ -130,7 +124,7 @@
   --wos-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Data visualisation */
-  --wos-chart-1: #22d3ee;
+  --wos-chart-1: #43d4bb;
   --wos-chart-2: #34d399;
   --wos-chart-3: #fbbf24;
   --wos-chart-4: #fb7185;

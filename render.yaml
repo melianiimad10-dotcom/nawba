@@ -18,7 +18,7 @@ services:
     plan: free
     autoDeployTrigger: commit
     healthCheckPath: /api/health/ready
-    buildCommand: "npm ci --include=dev && npm run build -w @workforce/shared && npx prisma generate && npm run build -w @workforce/api"
+    buildCommand: "npm ci --include=dev && npm run build -w @nawba/shared && npx prisma generate && npm run build -w @nawba/api"
     startCommand: "npx prisma migrate deploy && node scripts/bootstrap-render-demo.mjs && node apps/api/dist/main.js"
     buildFilter:
       paths:

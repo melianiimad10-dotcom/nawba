@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Put,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Patch, Post, Put } from '@nestjs/common';
 import {
   createUserSchema,
   listUsersQuerySchema,
@@ -19,86 +8,125 @@ import {
   type ListUsersQuery,
   type UpdateUserInput,
   type UpdateUserRolesInput,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { ADMIN_ROLES, CurrentUser, ProtectedController, Roles, type AuthUser } from '../common/auth';
+import { UuidParam, ValidBody, ValidQuery } from '../common/pipes/request-params';
 import { UsersService } from './users.service';
 
-@Controller('users')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('super_admin', 'company_admin')
+@ProtectedController('users')
+@Roles(...ADMIN_ROLES)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  /**
+   * Search user accounts independently of the employee directory.
+   * GET /api/users
+   * Route policy accepts ADMIN_ROLES.
+   * @see listUsersQuerySchema for query parameter validation.
+   */
   @Get()
   findAll(
-    @Query(new ZodValidationPipe(listUsersQuerySchema))
+    @ValidQuery(listUsersQuerySchema)
     query: ListUsersQuery,
     @CurrentUser() user: AuthUser,
   ) {
     return this.usersService.findAll(query, user);
   }
 
+  /**
+   * Read a user account by its account ID.
+   * GET /api/users/:id
+   * Route policy accepts ADMIN_ROLES.
+   */
   @Get(':id')
   findOne(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @UuidParam() id: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.usersService.findOne(id, user);
   }
 
+  /**
+   * Provision a sign-in account under the administrator’s scope.
+   * POST /api/users
+   * Route policy accepts ADMIN_ROLES.
+   * @see createUserSchema for request body validation.
+   */
   @Post()
   create(
-    @Body(new ZodValidationPipe(createUserSchema))
+    @ValidBody(createUserSchema)
     input: CreateUserInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.usersService.create(input, user);
   }
 
+  /**
+   * Update account details separately from role replacement.
+   * PATCH /api/users/:id
+   * Route policy accepts ADMIN_ROLES.
+   * @see updateUserSchema for request body validation.
+   */
   @Patch(':id')
   update(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Body(new ZodValidationPipe(updateUserSchema))
+    @UuidParam() id: string,
+    @ValidBody(updateUserSchema)
     input: UpdateUserInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.usersService.update(id, input, user);
   }
 
+  /**
+   * Allow the selected account to sign in again.
+   * POST /api/users/:id/activate
+   * Route policy accepts ADMIN_ROLES.
+   */
   @Post(':id/activate')
   activate(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @UuidParam() id: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.usersService.setStatus(id, 'active', user);
   }
 
+  /**
+   * Disable account access without deleting employee history.
+   * POST /api/users/:id/deactivate
+   * Route policy accepts ADMIN_ROLES.
+   */
   @Post(':id/deactivate')
   deactivate(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @UuidParam() id: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.usersService.setStatus(id, 'inactive', user);
   }
 
+  /**
+   * Replace the complete role set in a single operation.
+   * PUT /api/users/:id/roles
+   * Route policy accepts ADMIN_ROLES.
+   * @see updateUserRolesSchema for request body validation.
+   */
   @Put(':id/roles')
   replaceRoles(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Body(new ZodValidationPipe(updateUserRolesSchema))
+    @UuidParam() id: string,
+    @ValidBody(updateUserRolesSchema)
     input: UpdateUserRolesInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.usersService.replaceRoles(id, input, user);
   }
 
+  /**
+   * Start an administrative reset for the selected account.
+   * POST /api/users/:id/password-reset
+   * Route policy accepts ADMIN_ROLES.
+   */
   @Post(':id/password-reset')
   createPasswordReset(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @UuidParam() id: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.usersService.createPasswordResetToken(id, user);

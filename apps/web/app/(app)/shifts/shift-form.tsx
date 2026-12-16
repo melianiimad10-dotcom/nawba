@@ -1,30 +1,21 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import type { BranchListItem } from '@nawba/shared';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Field } from '@/components/ui/field';
+import { SubmitActions } from '@/components/ui/submit-actions';
+import { useJsonForm } from '@/lib/use-json-form';
 import { useI18n } from '@/lib/i18n/client';
-import type { BranchListItem } from '@workforce/shared';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import type { Messages } from '@/lib/i18n/types';
+import { ShiftCoreFields, ShiftScheduleFields } from './shift-form-fields';
 
 function toMinutes(value: string): number {
   const [hours, minutes] = value.split(':').map(Number);
   return (hours ?? 0) * 60 + (minutes ?? 0);
 }
 
-export function ShiftForm({ branches }: { branches: BranchListItem[] }) {
-  const router = useRouter();
-  const { messages } = useI18n();
-  const t = messages.shifts;
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-
+/** Draft state for the shift creation form. */
+function useShiftDraft(branches: BranchListItem[]) {
   const [branchId, setBranchId] = useState(branches[0]?.id ?? '');
   const [name, setName] = useState('');
   const [start, setStart] = useState('08:00');
@@ -33,9 +24,7 @@ export function ShiftForm({ branches }: { branches: BranchListItem[] }) {
   const [graceMinutes, setGraceMinutes] = useState(10);
   const [workingDays, setWorkingDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [overtimeEligible, setOvertimeEligible] = useState(true);
-  const [effectiveFrom, setEffectiveFrom] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
+  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().slice(0, 10));
   const [effectiveTo, setEffectiveTo] = useState('');
 
   function toggleDay(day: number) {
@@ -46,205 +35,104 @@ export function ShiftForm({ branches }: { branches: BranchListItem[] }) {
     );
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    setSuccess(null);
+  return {
+    branchId,
+    setBranchId,
+    name,
+    setName,
+    start,
+    setStart,
+    end,
+    setEnd,
+    breakMinutes,
+    setBreakMinutes,
+    graceMinutes,
+    setGraceMinutes,
+    workingDays,
+    toggleDay,
+    overtimeEligible,
+    setOvertimeEligible,
+    effectiveFrom,
+    setEffectiveFrom,
+    effectiveTo,
+    setEffectiveTo,
+  };
+}
 
-    try {
-      const response = await fetch('/api/shifts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          branchId,
-          name,
-          startMinute: toMinutes(start),
-          endMinute: toMinutes(end),
-          breakMinutes,
-          graceMinutes,
-          workingDays,
-          overtimeEligible,
-          effectiveFrom,
-          ...(effectiveTo ? { effectiveTo } : {}),
-        }),
-      });
+/** Submit state and API handler for shift creation. */
+function useCreateShiftSubmit(draft: ReturnType<typeof useShiftDraft>, messages: Messages) {
+  const t = messages.shifts;
+  return useJsonForm({
+    path: '/api/shifts',
+    method: 'POST',
+    payload: () => ({
+      branchId: draft.branchId,
+      name: draft.name,
+      startMinute: toMinutes(draft.start),
+      endMinute: toMinutes(draft.end),
+      breakMinutes: draft.breakMinutes,
+      graceMinutes: draft.graceMinutes,
+      workingDays: draft.workingDays,
+      overtimeEligible: draft.overtimeEligible,
+      effectiveFrom: draft.effectiveFrom,
+      ...(draft.effectiveTo ? { effectiveTo: draft.effectiveTo } : {}),
+    }),
+    failure: t.createError,
+    network: t.createError,
+    confirmation: t.created,
+    reset: () => draft.setName(''),
+  });
+}
 
-      if (!response.ok) {
-        setError(
-          apiErrorMessage(response.status, messages.errors, t.createError),
-        );
-        return;
-      }
-
-      setSuccess(t.created);
-      setName('');
-      router.refresh();
-    } catch {
-      setError(t.createError);
-    } finally {
-      setPending(false);
-    }
-  }
+/** Form for creating a branch shift schedule and working-day rules. */
+export function ShiftForm({ branches }: { branches: BranchListItem[] }) {
+  const { messages } = useI18n();
+  const t = messages.shifts;
+  const draft = useShiftDraft(branches);
+  const submit = useCreateShiftSubmit(draft, messages);
 
   if (branches.length === 0) {
     return <EmptyState title={t.noBranches} hint={t.noBranchesHint} />;
   }
 
   return (
-    <form className="form form-grid" onSubmit={onSubmit}>
-      <Field id="shift-branch" label={t.branch}>
-        {(props) => (
-          <select
-            {...props}
-            value={branchId}
-            onChange={(event) => setBranchId(event.target.value)}
-            disabled={pending}
-          >
-            {branches.map((branch) => (
-              <option key={branch.id} value={branch.id}>
-                {branch.name}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-
-      <Field id="shift-name" label={t.name}>
-        {(props) => (
-          <input
-            {...props}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={120}
-            required
-            disabled={pending}
-          />
-        )}
-      </Field>
-
-      <Field id="shift-start" label={t.startTime}>
-        {(props) => (
-          <input
-            {...props}
-            type="time"
-            value={start}
-            onChange={(event) => setStart(event.target.value)}
-            required
-            disabled={pending}
-          />
-        )}
-      </Field>
-
-      <Field id="shift-end" label={t.endTime}>
-        {(props) => (
-          <input
-            {...props}
-            type="time"
-            value={end}
-            onChange={(event) => setEnd(event.target.value)}
-            required
-            disabled={pending}
-          />
-        )}
-      </Field>
-
-      <Field id="shift-break" label={t.breakMinutes}>
-        {(props) => (
-          <input
-            {...props}
-            type="number"
-            min={0}
-            max={240}
-            value={breakMinutes}
-            onChange={(event) => setBreakMinutes(Number(event.target.value))}
-            disabled={pending}
-          />
-        )}
-      </Field>
-
-      <Field id="shift-grace" label={t.graceMinutes}>
-        {(props) => (
-          <input
-            {...props}
-            type="number"
-            min={0}
-            max={120}
-            value={graceMinutes}
-            onChange={(event) => setGraceMinutes(Number(event.target.value))}
-            disabled={pending}
-          />
-        )}
-      </Field>
-
-      <div className="field">
-        <span>{t.workingDays}</span>
-        <div className="role-grid">
-          {t.dayLabels.map((label, index) => {
-            const day = index + 1;
-            return (
-              <label key={day}>
-                <input
-                  type="checkbox"
-                  checked={workingDays.includes(day)}
-                  onChange={() => toggleDay(day)}
-                  disabled={pending}
-                />
-                {label}
-              </label>
-            );
-          })}
-        </div>
-      </div>
-
-      <label className="field">
-        <span>{t.overtimeEligible}</span>
-        <input
-          type="checkbox"
-          checked={overtimeEligible}
-          onChange={(event) => setOvertimeEligible(event.target.checked)}
-          disabled={pending}
-        />
-      </label>
-
-      <Field id="shift-from" label={t.effectiveFrom}>
-        {(props) => (
-          <input
-            {...props}
-            type="date"
-            value={effectiveFrom}
-            onChange={(event) => setEffectiveFrom(event.target.value)}
-            required
-            disabled={pending}
-          />
-        )}
-      </Field>
-
-      <Field id="shift-to" label={t.effectiveTo}>
-        {(props) => (
-          <input
-            {...props}
-            type="date"
-            value={effectiveTo}
-            onChange={(event) => setEffectiveTo(event.target.value)}
-            disabled={pending}
-          />
-        )}
-      </Field>
-
-      <div className="form-actions">
-        <Button
-          type="submit"
-          variant="primary"
-          loading={pending}
-          disabled={pending || !branchId || !name}
-        >
-          {pending ? t.saving : t.save}
-        </Button>
-      </div>
-
-      <FormFeedback error={error} />
-      <FormFeedback success={success} />
+    <form className="form form-grid" onSubmit={submit.onSubmit}>
+      <ShiftCoreFields
+        branches={branches}
+        branchId={draft.branchId}
+        setBranchId={draft.setBranchId}
+        name={draft.name}
+        setName={draft.setName}
+        start={draft.start}
+        setStart={draft.setStart}
+        end={draft.end}
+        setEnd={draft.setEnd}
+        breakMinutes={draft.breakMinutes}
+        setBreakMinutes={draft.setBreakMinutes}
+        graceMinutes={draft.graceMinutes}
+        setGraceMinutes={draft.setGraceMinutes}
+        pending={submit.pending}
+        t={t}
+      />
+      <ShiftScheduleFields
+        workingDays={draft.workingDays}
+        onToggleDay={draft.toggleDay}
+        overtimeEligible={draft.overtimeEligible}
+        setOvertimeEligible={draft.setOvertimeEligible}
+        effectiveFrom={draft.effectiveFrom}
+        setEffectiveFrom={draft.setEffectiveFrom}
+        effectiveTo={draft.effectiveTo}
+        setEffectiveTo={draft.setEffectiveTo}
+        pending={submit.pending}
+        t={t}
+      />
+      <SubmitActions
+        size="md"
+        submit={submit}
+        saving={t.saving}
+        label={t.save}
+        disabled={!draft.branchId || !draft.name}
+      />
     </form>
   );
 }

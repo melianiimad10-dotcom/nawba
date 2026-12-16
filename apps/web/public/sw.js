@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workforce-os-v3';
+const CACHE_NAME = 'nawba-v6';
 const PRECACHE = [
   '/offline',
   '/manifest.webmanifest',
@@ -22,7 +22,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('workforce-os-') && key !== CACHE_NAME)
+            .filter((key) => (key.startsWith('workforce-os-') || key.startsWith('nawba-v')) && key !== CACHE_NAME)
             .map((key) => caches.delete(key)),
         ),
       )

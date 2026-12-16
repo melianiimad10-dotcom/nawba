@@ -1,14 +1,11 @@
+import { hrActor } from '../common/request.test-helpers';
 import type { AuthUser } from '../common/auth/auth-user';
 import type { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from './audit.service';
 
 const ORG_ID = 'org-1';
 
-const hrUser: AuthUser = {
-  userId: 'user-hr',
-  organizationId: ORG_ID,
-  roles: ['hr_manager'],
-};
+const hrUser = hrActor(ORG_ID);
 
 const superAdmin: AuthUser = {
   userId: 'user-root',

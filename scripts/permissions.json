@@ -1,0 +1,34 @@
+[
+  [
+    "organizations:manage",
+    "Manage organizations"
+  ],
+  [
+    "branches:manage",
+    "Manage branches"
+  ],
+  [
+    "departments:manage",
+    "Manage departments"
+  ],
+  [
+    "employees:manage",
+    "Manage employees"
+  ],
+  [
+    "employees:read",
+    "Read employees"
+  ],
+  [
+    "attendance:manage",
+    "Manage attendance"
+  ],
+  [
+    "attendance:read",
+    "Read attendance"
+  ],
+  [
+    "audit:read",
+    "Read audit logs"
+  ]
+]

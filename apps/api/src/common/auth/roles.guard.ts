@@ -12,6 +12,11 @@ import { ROLES_KEY } from './roles.decorator';
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
+  /**
+   * Method policies override controller defaults. Combining the two lists
+   * would broaden a route that intentionally restricts a class policy.
+   * Resource ownership is checked separately by the feature service.
+   */
   canActivate(context: ExecutionContext): boolean {
     const required = this.reflector.getAllAndOverride<string[]>(ROLES_KEY, [
       context.getHandler(),
@@ -22,9 +27,7 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('Route policy missing');
     }
 
-    const request = context
-      .switchToHttp()
-      .getRequest<{ user?: AuthUser }>();
+    const request = context.switchToHttp().getRequest<{ user?: AuthUser }>();
     const user = request.user;
     if (!user) {
       throw new ForbiddenException('Authentication required');

@@ -1,20 +1,12 @@
+import { getWriteMessages } from '@/lib/proxy';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { apiFetch } from '@/lib/api';
 import { SESSION_COOKIE } from '@/lib/constants';
-import { getMessages } from '@/lib/i18n/messages';
-import { getLocale } from '@/lib/i18n/server';
-import { isSameOrigin } from '@/lib/security';
 
 export async function POST(request: Request) {
-  const messages = getMessages(await getLocale());
-
-  if (!isSameOrigin(request)) {
-    return NextResponse.json(
-      { message: messages.errors.forbidden },
-      { status: 403 },
-    );
-  }
+  const messages = await getWriteMessages(request);
+  if (messages instanceof NextResponse) return messages;
 
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;

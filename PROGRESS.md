@@ -1,6 +1,6 @@
-# Workforce OS — Production Progress
+# Nawba — Production Progress
 
-Last updated: 2026-11-11
+Last updated: 2026-12-03
 
 ## Current phase
 
@@ -16,6 +16,38 @@ Phase 4 — Branch QR attendance backend and UI, including camera
 scanning (implemented 2026-11-09 and 2026-11-10).
 
 Next: browser UI runtime verification and handover documentation.
+
+## Audit remediation (2026-12-03 — 2026-12-04)
+
+External code audit scored D (49/100): Sécurité 18/100 (weight 40 %),
+Architecture 57/100 (35 %), Optimisation 89/100 (25 %). Phases 0–2 are
+complete:
+
+- Phase 0 — audit packaging: `scripts/make-audit-zip.mjs` builds an
+  archive that includes `README.md`, `LICENSE`, `package-lock.json` and
+  the sanitized docs; README gained preview/author sections; demo docs
+  no longer print passwords or credential URLs.
+- Phase 1 — security: all credential and secret literals were removed
+  from `.env.example`, the demo seed, test fixtures, and scripts;
+  `SEED_EMPLOYEE_PASSWORD` and `DEMO_DATABASE_URL` are now required
+  inputs; test passwords are generated per run.
+- Phase 2 — debug traces: every `console.log` in sources and scripts was
+  replaced with NestJS `Logger` or `process.stdout.write`.
+
+- Phase 3 — architecture: every flagged long file and function was
+  split (i18n messages by domain, API services by responsibility, seed
+  scripts by stage, web pages into panels and hooks), duplicated
+  status-to-message chains now use the shared `resolveApiErrorMessage`
+  helper, nested Prisma payloads were hoisted, and the documented-line
+  ratio is above 3 %.
+- Phase 4 — optimisation: verification scripts no longer issue fetches
+  inside loops (parallel requests or sequential recursion).
+
+Verification: API tests 30 suites/245 passed, web tests 4 suites/40
+passed, shared/API/web typecheck and production build passed, and the
+local audit-heuristics check reports zero files over 400 lines and
+zero functions over 80 lines. Remaining: a fresh deployment (server
+header and login TTFB live checks) and the external re-audit.
 
 ## UI redesign — Phase 0 and Phase 1 (complete)
 
@@ -282,7 +314,7 @@ Next: browser UI runtime verification and handover documentation.
   preview process was stopped by the preview manager after startup.
 - Demo seed — executed with `ALLOW_DEMO_SEED=true`; 7 demo employees and
   an idempotent attendance history (no duplicate events).
-- `npm run build -w @workforce/web` — passed; **44 route entries (35
+- `npm run build -w @nawba/web` — passed; **44 route entries (35
   static pages)**, including `/shifts`, `/offline`,
   `/manifest.webmanifest`, `/qr`, and `/scan`.
 - Demo runtime integration — **10 tests passed** against the demo

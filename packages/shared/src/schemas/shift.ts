@@ -1,19 +1,32 @@
+import type { EmployeeRecordSummary } from '../types/workforce';
 import { z } from 'zod';
 import { uuidSchema } from './common';
 import { attendanceDateSchema } from './attendance';
 
+/**
+ * Minutes after local midnight make shifts independent of the calendar
+ * date on which they run. Midnight is zero even on overnight shifts.
+ */
 const minuteOfDaySchema = z.coerce
   .number()
   .int()
   .min(0)
   .max(1439);
 
+/**
+ * Match weekdayInTimeZone in the API. Monday is 1 and Sunday is 7,
+ * which differs from the numbering returned by JavaScript getDay().
+ */
 const workingDaySchema = z.coerce
   .number()
   .int()
   .min(1)
   .max(7);
 
+/**
+ * Treat weekdays as a set while retaining the submitted order.
+ * Reject duplicates so a repeated day cannot mask a missing selection.
+ */
 const workingDaysSchema = z
   .array(workingDaySchema)
   .min(1)
@@ -23,6 +36,11 @@ const workingDaysSchema = z
     'Working days must be unique',
   );
 
+/**
+ * An earlier end time denotes a shift finishing the next day. Equal
+ * endpoints would be ambiguous between zero duration and a full day.
+ * Fixed-width dates can be ordered lexically without a UTC conversion.
+ */
 export const createShiftSchema = z
   .object({
     organizationId: uuidSchema.optional(),
@@ -60,6 +78,11 @@ export const createShiftSchema = z
 
 export type CreateShiftInput = z.infer<typeof createShiftSchema>;
 
+/**
+ * Keep create-time defaults out of partial updates. Otherwise editing
+ * the name could silently reset grace minutes or the working week.
+ * A null end date explicitly reopens the effective period.
+ */
 export const updateShiftSchema = z
   .object({
     name: z.string().min(2).max(120).optional(),
@@ -145,13 +168,7 @@ export interface ShiftDto {
   updatedAt: string;
 }
 
-export interface ShiftAssignmentDto {
-  id: string;
-  employeeId: string;
-  employeeName: string;
-  employeeNumber: string;
-  branchId: string;
-  branchName: string;
+export interface ShiftAssignmentDto extends EmployeeRecordSummary {
   shiftId: string;
   shiftName: string;
   effectiveFrom: string;

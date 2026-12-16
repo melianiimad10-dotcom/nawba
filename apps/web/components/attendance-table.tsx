@@ -1,6 +1,6 @@
 'use client';
 
-import type { AttendanceRow } from '@workforce/shared';
+import type { AttendanceRow } from '@nawba/shared';
 import { Avatar } from '@/components/ui/avatar';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Table, TableWrap } from '@/components/ui/table';

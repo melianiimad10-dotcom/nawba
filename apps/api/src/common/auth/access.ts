@@ -63,10 +63,18 @@ export function resolveAccessScope(user: AuthUser): AccessScope {
   return resolved as AccessScope;
 }
 
+/**
+ * Check effective scope because a manager may also have an employee link.
+ * The presence of that link alone does not imply self-only access.
+ */
 export function isEmployeeOnly(user: AuthUser): boolean {
   return resolveAccessScope(user) === 'self';
 }
 
+/**
+ * Directory browsing is a separate permission from reading one record.
+ * Validate the complete role set before matching a directory grant.
+ */
 export function canViewEmployeeDirectory(user: AuthUser): boolean {
   resolveAccessScope(user);
   return user.roles.some((role) =>
@@ -74,6 +82,10 @@ export function canViewEmployeeDirectory(user: AuthUser): boolean {
   );
 }
 
+/**
+ * Keep the write policy independent from the directory policy. Future
+ * read-only directory grants must not imply access to personnel changes.
+ */
 export function canManageEmployees(user: AuthUser): boolean {
   resolveAccessScope(user);
   return user.roles.some((role) =>
@@ -81,6 +93,11 @@ export function canManageEmployees(user: AuthUser): boolean {
   );
 }
 
+/**
+ * Order checks from tenant to branch to self. For self access compare
+ * the linked employee UUID, since the login account and personnel record
+ * are distinct entities even when they share an email address.
+ */
 export function assertEmployeeReadAccess(
   user: AuthUser,
   employee: {
@@ -117,11 +134,19 @@ export function assertEmployeeReadAccess(
   throw new ForbiddenException('Employee access denied');
 }
 
+/**
+ * Indicates whether branch filtering may be omitted. Organization-level
+ * callers still need the tenant predicate on every query.
+ */
 export function canAccessAllBranches(user: AuthUser): boolean {
   const scope = resolveAccessScope(user);
   return scope === 'global' || scope === 'organization';
 }
 
+/**
+ * Only a global scope can cross the organization boundary. A successful
+ * check here does not yet establish branch or employee ownership.
+ */
 export function assertOrganizationAccess(
   user: AuthUser,
   organizationId: string,
@@ -137,6 +162,10 @@ export function assertOrganizationAccess(
   }
 }
 
+/**
+ * Check the tenant before comparing branch IDs. Self-service callers
+ * must use the employee-specific policy even if a branch is linked.
+ */
 export function assertBranchAccess(
   user: AuthUser,
   organizationId: string,

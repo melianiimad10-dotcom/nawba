@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import type { PayrollDraft } from '@workforce/shared';
+import type { PayrollDraft } from '@nawba/shared';
 
 // Money is stored in centimes. The DGI table advances in 10 DA steps
 // and publishes withholding to the nearest tenth of a dinar.
