@@ -1,0 +1,4 @@
+CREATE TABLE "branch_nfc" (
+  "branch_id" UUID PRIMARY KEY REFERENCES "branches"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "digest" CHAR(64) NOT NULL UNIQUE
+);

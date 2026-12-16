@@ -1,3 +1,4 @@
+import { NfcController } from './nfc.controller';
 import { Module } from '@nestjs/common';
 import { AttendanceModule } from '../attendance/attendance.module';
 import { QrController } from './qr.controller';
@@ -8,7 +9,7 @@ import { QrTokenService } from './qr-token.service';
 
 @Module({
   imports: [AttendanceModule],
-  controllers: [QrController],
+  controllers: [QrController, NfcController],
   providers: [
     QrService,
     QrTokenService,

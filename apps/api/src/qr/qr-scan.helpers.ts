@@ -243,6 +243,12 @@ export async function claimTokenAndRecordScan(
   },
 ) {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM employees WHERE id = ${input.employee.id}::uuid FOR UPDATE`;
+    const recent = await tx.attendanceEvent.findFirst({
+      where: { employeeId: input.employee.id, source: 'rfid',
+        occurredAt: { gte: new Date(input.now.getTime() - DUPLICATE_WINDOW_MS) } },
+    });
+    if (recent) throw new QrConflictError();
     const claimed = await tx.attendanceQrToken.updateMany({
       where: {
         id: input.token.id,

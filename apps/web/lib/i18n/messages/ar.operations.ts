@@ -77,7 +77,7 @@ export const arOperations = {
   },
   qr: {
     eyebrow: 'الحضور',
-    title: 'رموز QR للفروع',
+    title: 'رموز QR / NFC للفروع',
     subtitle: 'أصدر وأدر رمز الحضور الخاص بالفرع.',
     activeCodes: 'رموز نشطة',
     disabledCodes: 'رموز معطلة',
@@ -122,9 +122,8 @@ export const arOperations = {
     reason: 'السبب',
     occurredAt: 'الوقت',
     emptyScans: 'لا توجد عمليات مسح بعد.',
-    scanTitle: 'امسح رمز QR الخاص بالفرع',
-    scanHint:
-      'افتح الرمز المعروض عند مدخل الفرع وامسحه، أو الصق الرمز.',
+    scanTitle: 'امسح رمز QR / NFC الخاص بالفرع',
+    scanHint: 'فعّل NFC وقرّب الهاتف من بادج الفرع لتسجيل الدخول أو الخروج تلقائياً، أو امسح رمز QR.',
     cameraStart: 'المسح بالكاميرا',
     cameraRetry: 'إعادة محاولة الكاميرا',
     cameraClose: 'إغلاق الماسح',

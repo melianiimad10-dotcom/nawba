@@ -104,8 +104,9 @@ function createQrMocks() {
 /** Wires the mocks into a Prisma-shaped client and transaction object. */
 function createQrPrisma(mocks: ReturnType<typeof createQrMocks>) {
   const tx = {
+    $queryRaw: jest.fn(),
     attendanceQrToken: { updateMany: mocks.txTokenUpdateMany },
-    attendanceEvent: { create: mocks.txEventCreate },
+    attendanceEvent: { create: mocks.txEventCreate, findFirst: jest.fn() },
     attendanceQrScan: { create: mocks.txScanCreate },
   };
 

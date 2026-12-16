@@ -75,7 +75,7 @@ export const frOperations = {
   },
   qr: {
     eyebrow: 'Présence',
-    title: 'Codes QR des agences',
+    title: 'Codes QR / NFC des agences',
     subtitle: "Émettez et gérez le code QR de pointage de l'agence.",
     activeCodes: 'Codes actifs',
     disabledCodes: 'Codes désactivés',
@@ -121,9 +121,8 @@ export const frOperations = {
     reason: 'Motif',
     occurredAt: 'Heure',
     emptyScans: 'Aucun scan enregistré.',
-    scanTitle: "Scannez le code QR de l'agence",
-    scanHint:
-      "Ouvrez le code affiché à l'entrée de votre agence et scannez-le, ou collez le jeton.",
+    scanTitle: "Scannez le code QR / NFC de l'agence",
+    scanHint: 'Activez le NFC puis approchez le téléphone du badge de l’agence pour pointer une entrée ou une sortie, ou scannez le QR.',
     cameraStart: 'Scanner avec la caméra',
     cameraRetry: 'Réessayer la caméra',
     cameraClose: 'Fermer le scanner',
