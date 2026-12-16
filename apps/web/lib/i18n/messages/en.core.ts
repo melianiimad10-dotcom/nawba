@@ -96,8 +96,7 @@ export const enCore = {
     password: 'Password',
     submitting: 'Signing in…',
     invalid: 'Invalid credentials.',
-    connection:
-      'Cannot reach the service. Check that the API is running.',
+    connection: 'The service is not responding. Wait a moment and try again.',
     genericError: 'Sign-in failed.',
   },
 };

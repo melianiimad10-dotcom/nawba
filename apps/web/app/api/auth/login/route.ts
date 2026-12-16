@@ -4,6 +4,16 @@ import { loginSchema } from '@nawba/shared';
 import { apiFetch, ApiError } from '@/lib/api';
 import { SESSION_COOKIE } from '@/lib/constants';
 
+/** Start the API while the user fills in the form. Never send credentials. */
+export async function HEAD() {
+  try {
+    await apiFetch('/api/health', { signal: AbortSignal.timeout(8000) });
+    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
+}
+
 /**
  * Create an HTTP-only session from the API response. Only the public
  * user data belongs in the JSON body. Check origin before issuing the
@@ -30,6 +40,7 @@ export async function POST(request: Request) {
       };
     }>('/api/auth/login', {
       method: 'POST',
+      signal: AbortSignal.timeout(12000),
       body: JSON.stringify(parsed.data),
     });
 
@@ -46,6 +57,9 @@ export async function POST(request: Request) {
     });
     return response;
   } catch (error) {
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      return NextResponse.json({ message: messages.login.connection }, { status: 504 });
+    }
     if (error instanceof ApiError) {
       return NextResponse.json(
         {
