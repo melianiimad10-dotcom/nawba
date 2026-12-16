@@ -1,4 +1,4 @@
-import type { EmployeeRecordSummary } from '../types/workforce';
+import type { EmployeeRecordSummary } from '../types/operations';
 import { z } from 'zod';
 import { uuidSchema } from './common';
 import { attendanceDateSchema } from './attendance';

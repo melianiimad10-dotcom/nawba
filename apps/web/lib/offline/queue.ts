@@ -17,22 +17,41 @@ export interface QueuedAttendanceEvent {
   rejected?: boolean;
 }
 
+// Keys written by builds released before the Nawba name. They are read
+// only to recover punches that were still waiting on a device.
 const LEGACY_KEY = 'workforce.offline.attendance.v1';
-export const QUEUE_CHANGE_EVENT = 'workforce-queue-change';
+const PREVIOUS_NAMESPACE = 'workforce.offline.attendance.v2';
+const NAMESPACE = 'nawba.offline.attendance.v2';
+export const QUEUE_CHANGE_EVENT = 'nawba-queue-change';
 
 /**
  * Storage is shared by accounts on the same browser. Include both the
  * account and its employee link in the namespace so a later relinking
  * cannot replay attendance for a different person.
  */
-function prefix(owner: AttendanceOwner) {
-  return [
-    'workforce.offline.attendance.v2',
-    owner.organizationId,
-    owner.userId,
-    owner.employeeId,
-    '',
-  ].join('.');
+function prefix(owner: AttendanceOwner, namespace = NAMESPACE) {
+  return [namespace, owner.organizationId, owner.userId, owner.employeeId, ''].join('.');
+}
+
+/**
+ * Move this owner's punches saved under the previous namespace so they
+ * are replayed instead of being left behind after the rename.
+ */
+function adoptPreviousEntries(owner: AttendanceOwner) {
+  const from = prefix(owner, PREVIOUS_NAMESPACE);
+  const to = prefix(owner);
+  const keys: string[] = [];
+  for (let i = 0; i < window.localStorage.length; i++) {
+    const key = window.localStorage.key(i);
+    if (key?.startsWith(from)) keys.push(key);
+  }
+  for (const key of keys) {
+    const value = window.localStorage.getItem(key);
+    const target = to + key.slice(from.length);
+    if (value !== null && window.localStorage.getItem(target) === null)
+      window.localStorage.setItem(target, value);
+    window.localStorage.removeItem(key);
+  }
 }
 
 /**
@@ -57,6 +76,7 @@ export function readQueue(owner: AttendanceOwner): QueuedAttendanceEvent[] {
   const items: QueuedAttendanceEvent[] = [];
   const namespace = prefix(owner);
   if (typeof window === 'undefined') return items;
+  adoptPreviousEntries(owner);
   for (let i = 0; i < window.localStorage.length; i++) {
     const key = window.localStorage.key(i);
     if (!key?.startsWith(namespace)) continue;

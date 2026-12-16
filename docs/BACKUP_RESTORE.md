@@ -11,8 +11,8 @@
 ## Local demo backup
 
 ```bash
-docker exec workforce-demo-db pg_dump -U workforce -d workforce -Fc \
-  > workforce-demo-$(date +%Y%m%d-%H%M%S).dump
+docker exec nawba-demo-db pg_dump -U nawba -d nawba -Fc \
+  > nawba-demo-$(date +%Y%m%d-%H%M%S).dump
 ```
 
 ## Production backup
@@ -21,7 +21,7 @@ Use the managed PostgreSQL provider's automated backups where available.
 For self-managed PostgreSQL:
 
 ```bash
-pg_dump "$DATABASE_URL" -Fc -f workforce-$(date +%Y%m%d-%H%M%S).dump
+pg_dump "$DATABASE_URL" -Fc -f nawba-$(date +%Y%m%d-%H%M%S).dump
 ```
 
 - Run at least daily.

@@ -34,7 +34,7 @@ if (!adminEmail || !adminPassword) {
 }
 
 const token = await login(adminEmail, adminPassword);
-const cookie = `workforce_token=${token}`;
+const cookie = `nawba_token=${token}`;
 const pages = [
   '/dashboard',
   '/me',

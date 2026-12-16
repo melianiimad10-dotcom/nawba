@@ -18,6 +18,6 @@ export * from './schemas/qr';
 export * from './types/auth';
 export * from './types/employee';
 export * from './types/user';
-export * from './types/workforce';
+export * from './types/operations';
 export * from './types/qr';
 export * from './schemas/payroll';

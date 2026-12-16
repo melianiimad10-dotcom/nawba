@@ -18,7 +18,7 @@ const url = new URL('/login', process.env.WEB_APP_URL ?? 'http://localhost:3000'
 async function measure(locale) {
   const start = performance.now();
   const response = await fetch(url, {
-    headers: { Cookie: 'workforce_locale=' + locale },
+    headers: { Cookie: 'nawba_locale=' + locale },
     redirect: 'manual',
     signal: AbortSignal.timeout(15000),
   });

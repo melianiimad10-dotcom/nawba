@@ -59,7 +59,7 @@
       configured behind the trusted proxy
 - [ ] Optional MFA decision recorded
 
-## Workforce workflows
+## Staff workflows
 
 - [ ] Check-in/check-out rejects duplicates and invalid sequences
 - [ ] Late/early/missing-checkout calculations verified

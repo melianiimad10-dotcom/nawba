@@ -145,7 +145,7 @@ Verified on 2026-11-09:
 - Database counts: 137 attendance events, 7 employees, 2 users, 2 QR
   scans, 6 audit logs.
 - Local backup/restore drill passed: dump restored to
-  `workforce_restore`, row counts matched the live database, and the
+  a temporary restore database, row counts matched the live database, and the
   restore database was dropped.
 - `npx tsc -p packages/shared/tsconfig.json` passed.
 - `npx tsc -p apps/api/tsconfig.build.json` passed.

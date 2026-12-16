@@ -61,14 +61,14 @@ Status: Foundation and attendance schema implemented with Prisma/PostgreSQL.
 - Account linkage: `prisma/migrations/0002_user_employee_link`.
 - Session/tenant roles: `prisma/migrations/0003_session_and_tenant_roles`.
 - Apply with `npm run prisma:migrate` or `npx prisma migrate deploy`.
-- Workforce workflows: `prisma/migrations/0005_workforce_workflows`.
+- Staff workflows: `prisma/migrations/0005_workforce_workflows`.
 - QR attendance: `prisma/migrations/0006_qr_attendance`.
 - Explicit off-shift QR result:
   `prisma/migrations/0007_qr_off_shift_result`.
 - Seed with `npm run prisma:seed` only when `ALLOW_DEMO_SEED=true` and
   `NODE_ENV` is not `production`; the seed refuses otherwise.
 
-## Workforce workflow tables
+## Staff workflow tables
 
 - `attendance_adjustments` — correction requests with requester/decider
   references, status, reason, and decision note. Approval creates a new

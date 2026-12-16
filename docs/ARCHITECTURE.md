@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Foundation, attendance engine, workforce workflows, QR attendance
+Status: Foundation, attendance engine, staff workflows, QR attendance
 backend, camera QR scanning, and authenticated UI implemented.
 
 ## Monorepo

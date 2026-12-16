@@ -1,11 +1,11 @@
 import { isSameOrigin } from './security';
 
 const originalOrigin = process.env.WEB_PUBLIC_ORIGIN;
-const target = 'https://workforce.example';
+const target = 'https://nawba.example';
 const request = (headers: Record<string, string>) =>
   new Request(target + '/api/auth/login', {
     method: 'POST',
-    headers: { host: 'workforce.example', ...headers },
+    headers: { host: 'nawba.example', ...headers },
   });
 
 beforeEach(() => { delete process.env.WEB_PUBLIC_ORIGIN; });
@@ -24,8 +24,8 @@ describe('origin checks for web mutations', () => {
     {},
     { 'sec-fetch-site': 'none' },
     { origin: 'null' },
-    { origin: 'http://workforce.example' },
-    { origin: 'https://workforce.example:8443' },
+    { origin: 'http://nawba.example' },
+    { origin: 'https://nawba.example:8443' },
     { origin: 'https://other.example' },
     { origin: target, 'sec-fetch-site': 'same-site' },
     { origin: target, 'sec-fetch-site': 'cross-site' },

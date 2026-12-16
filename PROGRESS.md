@@ -9,7 +9,7 @@ Phase 1 — Authorization, tenancy, and session hardening (complete).
 Phase 2 — Account lifecycle backend and account-management UI
 (complete).
 
-Phase 3 — Workforce workflows and employee self-service (complete;
+Phase 3 — Staff workflows and employee self-service (complete;
 backend verified on 2026-11-09).
 
 Phase 4 — Branch QR attendance backend and UI, including camera
@@ -200,7 +200,7 @@ header and login TTFB live checks) and the external re-audit.
   or workflow behavior changed.
 - Next: deployment and handover.
 
-## Completed in the workforce-workflow phase
+## Completed in the staff-workflow phase
 
 - Employee self-service API and `/me` UI: own profile, attendance
   history/statistics, check-in/check-out, breaks, temporary exits, and
@@ -301,7 +301,7 @@ header and login TTFB live checks) and the external re-audit.
 - Database integrity — 137 attendance events, 7 employees, 2 users,
   2 QR scans, and 6 audit logs; `attendance_events_immutable` and
   `audit_logs_immutable` triggers present.
-- Local backup/restore drill — dump restored to `workforce_restore`;
+- Local backup/restore drill — dump restored to a temporary restore database;
   row counts matched live; restore database dropped.
 - `npx tsc -p packages/shared/tsconfig.json` — passed.
 - `npx tsc -p apps/api/tsconfig.build.json` — passed.
@@ -410,7 +410,7 @@ header and login TTFB live checks) and the external re-audit.
   table headers, badges) as self-hosted `next/font/local` assets with
   OFL texts; Inter and Noto Sans Arabic remain the body fonts.
 - Rebuilt the shell: 264 px dark sidebar, cyan active rail, mono nav
-  groups, `WORKFORCE / OS` wordmark, dark topbar, user menu, command
+  groups, first wordmark (before Nawba), dark topbar, user menu, command
   palette, mobile drawer, and dark dialogs/drawers.
 - Restyled every page surface: login split story, dashboard hero and
   desk calendar, KPI/stat tiles, donut and trend charts, dense employee
@@ -418,7 +418,7 @@ header and login TTFB live checks) and the external re-audit.
   cards with white quiet zones, scanner frame/scan line, self-service
   tabs, offline/loading/error states, and print output.
 - Updated PWA manifest colors to `#05080d`, recolored both icons, and
-  bumped the service-worker cache to `workforce-os-v3`.
+  bumped the service-worker cache to `v3`.
 - Verification: full monorepo build passed (44 web route entries, 35
   static pages); root typecheck and API build passed; web tests 3
   suites/29; API tests 26 suites/229; route/API matrix 61/61.

@@ -122,7 +122,7 @@ async function login(account) {
 
 async function probePage(path, token) {
   const response = await fetch(`${WEB_URL}${path}`, {
-    headers: token ? { Cookie: `workforce_token=${token}` } : {},
+    headers: token ? { Cookie: `nawba_token=${token}` } : {},
     redirect: 'manual',
   });
   const html = await response.text();

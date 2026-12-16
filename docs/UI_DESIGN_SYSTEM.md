@@ -103,7 +103,7 @@ The canonical layer is `apps/web/app/ui.css`; components live in
 | `Drawer` | native `<dialog>` side panel, focus handling, Escape/cancel, backdrop click, scroll lock |
 | `TableWrap`, `Table`, `TableToolbar` | dense data tables with sticky mono headers |
 | `Avatar`, `IconChip` | identity and metric icon treatments |
-| `BrandMark`, `BrandWordmark` | W monogram and `WORKFORCE / OS` wordmark derived from `messages.common.appName` |
+| `BrandMark`, `BrandWordmark` | Nawba monogram and wordmark derived from `messages.common.appName` |
 
 ## Shell components
 
@@ -172,7 +172,7 @@ Drawer usage requires a localized `closeLabel`; it never hardcodes copy.
   `apps/web/app/fonts/`.
 - PWA manifest background/theme `#05080d`.
 - PWA icons use a near-black tile, cyan border, and light W glyph.
-- Service-worker cache is `nawba-v6`; old `workforce-os-*`
+- Service-worker cache is `nawba-v6`; older `nawba-v*`
   caches are deleted on activation.
 - `viewport` metadata sets `themeColor #05080d` and `colorScheme dark`.
 

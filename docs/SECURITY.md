@@ -1,6 +1,6 @@
 # Security and Privacy
 
-Status: Foundation, attendance, workforce workflows, authorization, and
+Status: Foundation, attendance, staff workflows, authorization, and
 QR attendance hardening implemented. Production hardening and legal review
 are still pending.
 
@@ -89,7 +89,7 @@ are still pending.
   password-reset token table; it is applied to the demo database and the
   columns, table, foreign key, index, and Prisma migration record are
   verified.
-- Workforce workflows:
+- Staff workflows:
   - Server-enforced self, branch, organization, and global scopes.
   - Correction approval preserves the original event and creates a new
     manual event.

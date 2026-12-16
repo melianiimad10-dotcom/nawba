@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: Foundation, attendance engine, workforce workflows, reporting, and
+Status: Foundation, attendance engine, staff workflows, reporting, and
 QR attendance backend implemented.
 
 1. Foundation — complete

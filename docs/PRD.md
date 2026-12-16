@@ -3,7 +3,7 @@
 
 **Version:** 1.0  
 **Status:** Initial Product Specification  
-**Product Type:** Workforce Management & Business Operations Platform  
+**Product Type:** Staff Management & Business Operations Platform  
 **Initial Client:** Solution Maxi  
 **Target Users:** 30–100 employees  
 **Target Branches:** 2–5  
@@ -15,7 +15,7 @@
 
 ## 1.1 Product Vision
 
-Nawba is a comprehensive, modular Workforce Management and Business Operations platform designed to manage employees, attendance, working hours, overtime, schedules, leave requests, operational tasks, and workforce analytics.
+Nawba is a comprehensive, modular Staff Management and Business Operations platform designed to manage employees, attendance, working hours, overtime, schedules, leave requests, operational tasks, and staff analytics.
 
 The platform will initially be deployed for Solution Maxi, with an architecture designed to support multiple companies and future SaaS commercialization.
 
@@ -30,7 +30,7 @@ The system must provide centralized management across multiple branches through 
 5. Centralize employee information.
 6. Manage shifts, absences, and leave requests.
 7. Improve operational visibility and accountability.
-8. Generate detailed workforce reports.
+8. Generate detailed staff reports.
 9. Integrate with attendance devices.
 10. Support future CCTV security integration.
 11. Introduce AI-powered reporting and assistance.
@@ -676,10 +676,10 @@ Example queries:
 - Who had the most late arrivals this month?
 - How many overtime hours were approved?
 - Compare attendance between branches.
-- Generate a weekly workforce report.
+- Generate a weekly staff report.
 - Show pending approvals.
 - Identify missing attendance records.
-- Summarize monthly workforce activity.
+- Summarize monthly staff activity.
 
 AI capabilities:
 
@@ -1089,10 +1089,10 @@ Recommended initial defaults:
 
 # FINAL PRODUCT DEFINITION
 
-Nawba is a scalable, multi-branch workforce management platform that centralizes employee management, attendance, working hours, overtime, leave, scheduling, reporting, and future business operations.
+Nawba is a scalable, multi-branch staff management platform that centralizes employee management, attendance, working hours, overtime, leave, scheduling, reporting, and future business operations.
 
 The first objective is to deliver a reliable MVP for Solution Maxi.
 
-The long-term objective is to evolve Nawba into a complete, commercially viable workforce management SaaS product.
+The long-term objective is to evolve Nawba into a complete, commercially viable staff management SaaS product.
 
 **End of PRD v1.0.**

@@ -1,1 +1,1 @@
-export const SESSION_COOKIE = 'workforce_token';
+export const SESSION_COOKIE = 'nawba_token';

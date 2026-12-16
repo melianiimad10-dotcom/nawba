@@ -1,11 +1,11 @@
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
-$dbContainer = 'workforce-demo-db'
-$dbUser = 'workforce'
-$dbName = 'workforce'
+$dbContainer = 'nawba-demo-db'
+$dbUser = 'nawba'
+$dbName = 'nawba'
 $dbPort = '55432'
-$stateDir = Join-Path $env:TEMP 'workforce-demo'
+$stateDir = Join-Path $env:TEMP 'nawba-demo'
 $dbUrlFile = Join-Path $stateDir 'db-url.txt'
 
 New-Item -ItemType Directory -Path $stateDir -Force | Out-Null
@@ -43,7 +43,7 @@ if (-not $dbUrl) {
     throw 'Set DEMO_DATABASE_URL or remove the demo container so this script can recreate it.'
 }
 
-$logDir = Join-Path $env:TEMP 'workforce-demo'
+$logDir = Join-Path $env:TEMP 'nawba-demo'
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 
 Push-Location $root
@@ -83,7 +83,7 @@ $web = Start-Process -FilePath 'npx.cmd' `
 @{
     api = $api.Id
     web = $web.Id
-} | ConvertTo-Json | Set-Content (Join-Path $env:TEMP 'workforce-demo-pids.json')
+} | ConvertTo-Json | Set-Content (Join-Path $env:TEMP 'nawba-demo-pids.json')
 
 Start-Sleep -Seconds 6
 Write-Output "API PID: $($api.Id)"

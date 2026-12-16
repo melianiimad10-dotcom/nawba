@@ -95,3 +95,14 @@ it('retains the event after a network failure or an incomplete receipt', async (
   await flushQueue(owner, async () => receipt());
   expect(readQueue(owner)).toHaveLength(0);
 });
+
+it('recovers punches saved under the namespace used before the Nawba name', async () => {
+  const id = 'saved-before-rename';
+  const old = ['workforce.offline.attendance.v2', 'org', 'alice', 'emp-a', ''].join('.');
+  window.localStorage.setItem(old + id, JSON.stringify({ ...punch, id }));
+  expect(readQueue(owner)).toEqual([{ ...punch, id }]);
+  expect(window.localStorage.getItem(old + id)).toBeNull();
+  expect(readQueue(other)).toEqual([]);
+  const send = jest.fn(async () => receipt());
+  await expect(flushQueue(owner, send)).resolves.toEqual({ synced: 1, remaining: 0 });
+});

@@ -21,7 +21,7 @@ const fallback = (messages: ReturnType<typeof getMessages>) => messages.qr.scanE
 
 function scan(body: string, site = 'same-origin') {
   const path = '/api/attendance/qr/scan';
-  const request = new Request('https://workforce.example' + path, {
+  const request = new Request('https://nawba.example' + path, {
     method: 'POST',
     headers: { 'sec-fetch-site': site },
     body,
@@ -33,7 +33,7 @@ beforeEach(() => {
   global.fetch = upstream;
   upstream.mockReset();
   (cookies as jest.Mock).mockResolvedValue({
-    get: (name: string) => (name === 'workforce_token' ? { value: token } : undefined),
+    get: (name: string) => (name === 'nawba_token' ? { value: token } : undefined),
   });
 });
 
@@ -83,7 +83,7 @@ describe('validated mutations', () => {
   it('preserves explicit null for a PATCH and defaults to HTTP 200', async () => {
     upstream.mockResolvedValue(Response.json({ ok: true }));
     const path = '/api/branches/test';
-    const request = new Request('https://workforce.example' + path, {
+    const request = new Request('https://nawba.example' + path, {
       method: 'PATCH',
       headers: { 'sec-fetch-site': 'same-origin' },
       body: JSON.stringify({ address: null }),
@@ -134,14 +134,14 @@ describe('route contracts', () => {
     (cookies as jest.Mock).mockResolvedValue({ get: () => undefined });
     upstream.mockResolvedValue(Response.json({ accessToken: token, user: { id: 'demo' } }));
     const result = await login(post({ email: 'demo@example.test', password: randomUUID() }));
-    expect(result.cookies.get('workforce_token')?.httpOnly).toBe(true);
+    expect(result.cookies.get('nawba_token')?.httpOnly).toBe(true);
     expect(await result.json()).toEqual({ user: { id: 'demo' } });
   });
 
   it('expires a missing session without contacting the backend', async () => {
     (cookies as jest.Mock).mockResolvedValue({ get: () => undefined });
     const result = await logout(post({}));
-    expect(result.cookies.get('workforce_token')?.maxAge).toBe(0);
+    expect(result.cookies.get('nawba_token')?.maxAge).toBe(0);
     expect(upstream).not.toHaveBeenCalled();
   });
 

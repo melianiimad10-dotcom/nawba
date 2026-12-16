@@ -106,10 +106,10 @@ The API runs at `http://localhost:3001/api` and the web app at
 
 ```bash
 export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
-docker run --name workforce-postgres \
-  -e POSTGRES_USER=workforce \
+docker run --name nawba-postgres \
+  -e POSTGRES_USER=nawba \
   -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
-  -e POSTGRES_DB=workforce \
+  -e POSTGRES_DB=nawba \
   -p 5432:5432 -d postgres:16
 ```
 
@@ -184,7 +184,7 @@ Verified in this slice:
 - API tests — **26 suites, 216 tests passed** in the default suite, plus
   **10 demo integration tests**, for **27 suites, 226 tests** combined,
   covering attendance calculations, authorization, account lifecycle,
-  workforce workflows, employee management, shift management,
+  staff workflows, employee management, shift management,
   branch/department editing, login rate limiting, reports, audit, and QR
   attendance.
 - `npx tsc --noEmit -p apps/api/tsconfig.json` — passed.

@@ -11,7 +11,7 @@ No application source code was changed during Phase 0.
 - API `http://localhost:3001` — `/api/health` and
   `/api/health/ready` returned `200`.
 - Web preview `http://localhost:3102` — previous production build.
-- PostgreSQL 16 in Docker, container `workforce-demo-db`, port
+- PostgreSQL 16 in Docker, container `nawba-demo-db`, port
   `55432`.
 
 ## Baseline commands

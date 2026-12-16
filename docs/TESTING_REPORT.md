@@ -14,7 +14,7 @@ Date: 2026-11-09
 | Migration 0007 off_shift enum | Applied and verified |
 | Attendance/audit immutability triggers | Verified in PostgreSQL |
 | Database counts | 137 attendance events, 7 employees, 2 users, 2 QR scans, 6 audit logs |
-| Backup/restore drill | Dump restored to `workforce_restore`; row counts matched live; restore DB dropped |
+| Backup/restore drill | Dump restored to a temporary restore database; row counts matched live; restore DB dropped |
 | Shared package build | Passed |
 | API production compile | Passed |
 | API test suite (default) | **26 suites, 216 tests passed** |

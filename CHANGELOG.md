@@ -30,8 +30,8 @@ All notable, verified project changes should be recorded here.
 - Replaced the light glass UI with a dark technical console: graphite
   surfaces, electric-cyan accents, Space Grotesk display type, IBM Plex
   Mono technical labels, dense operational tables, a new
-  `WORKFORCE / OS` wordmark, dark PWA colors/icons, and service-worker
-  cache `workforce-os-v3`. Verification: full monorepo build passed
+  first wordmark (before Nawba), dark PWA colors/icons, and service-worker
+  cache `v3`. Verification: full monorepo build passed
   (44 web route entries), root typecheck passed, web tests 29/29, API
   tests 26 suites/229, and route/API matrix 61/61. No backend, API,
   auth, role, workflow, attendance-rule, or i18n-string changes. See
@@ -156,7 +156,7 @@ All notable, verified project changes should be recorded here.
   support, and tests. Default suite: 26 suites / 216 tests; combined:
   27 suites / 226 tests.
 - Completed a local backup/restore drill: a 92 KB custom-format dump was
-  restored into `workforce_restore`, row counts matched the live database
+  restored into a temporary restore database, row counts matched the live database
   (1 organization, 2 branches, 7 employees, 2 users, 137 attendance
   events, 6 audit rows), and the restore database was dropped.
 - Added branch and department editing: audited PATCH APIs, branch-scoped
@@ -202,7 +202,7 @@ All notable, verified project changes should be recorded here.
   build, API production compile, API typecheck, web typecheck, all six
   migrations applied, both immutability triggers present, and the demo
   seed completed with 7 employees and 136 attendance events.
-- Added workforce workflows: employee self-service profile and
+- Added staff workflows: employee self-service profile and
   attendance, attendance corrections, leave, overtime, in-app
   notifications, attendance reports with CSV/Excel-compatible exports,
   audit writes, and database immutability triggers. Added migration

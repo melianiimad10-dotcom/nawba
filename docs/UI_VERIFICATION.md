@@ -49,7 +49,7 @@ Checked in the running production build at `http://localhost:3100`.
   no horizontal overflow (`scrollWidth 1430` for a 1440 viewport).
 - Page title uses Space Grotesk at 45.6 px and light ink
   `rgb(232, 243, 250)`.
-- Wordmark renders `WORKFORCE / OS` with a cyan slash and muted mono OS
+- Wordmark renders the first app name with a cyan slash and a muted mono suffix
   suffix; it derives from `messages.common.appName`, so no new strings
   were added.
 - Six KPI tiles, three panels, the donut, the worked-hours trend, and a
@@ -149,8 +149,8 @@ Checked in the running production build at `http://localhost:3100`.
 
 - Manifest background/theme `#05080d`; icons recolor to near-black with
   a cyan border and light W glyph.
-- Service-worker cache bumped to `workforce-os-v3`; older
-  `workforce-os-*` caches are deleted on activation.
+- Service-worker cache bumped to `v3`; older
+  caches are deleted on activation.
 - Inter and Noto Sans Arabic remain vendored; Space Grotesk variable and
   IBM Plex Mono 400/500/600 are added under `apps/web/app/fonts/` with
   OFL texts. Builds do not fetch Google Fonts.

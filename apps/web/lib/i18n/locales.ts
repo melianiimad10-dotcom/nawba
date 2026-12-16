@@ -1,4 +1,4 @@
-export const LOCALE_COOKIE = 'workforce_locale';
+export const LOCALE_COOKIE = 'nawba_locale';
 
 export const locales = ['ar', 'fr', 'en'] as const;
 
