@@ -1,18 +1,7 @@
-import { getMessages } from '@/lib/i18n/messages';
-import { getLocale } from '@/lib/i18n/server';
-import { proxyJson } from '@/lib/proxy';
+import { actionPost } from '@/lib/proxy';
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ branchId: string }> },
-) {
-  const messages = getMessages(await getLocale());
-  const { branchId } = await context.params;
-
-  return proxyJson(
-    request,
-    `/api/qr-codes/${encodeURIComponent(branchId)}/disable`,
-    { method: 'POST' },
-    messages.qr.actionError,
-  );
-}
+export const POST = actionPost(
+  'branchId',
+  (branchId) => `/api/qr-codes/${branchId}/disable`,
+  (messages) => messages.qr.actionError,
+);

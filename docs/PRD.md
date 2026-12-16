@@ -1,4 +1,4 @@
-# WORKFORCE OS
+# NAWBA
 ## Product Requirements Document (PRD)
 
 **Version:** 1.0  
@@ -15,7 +15,7 @@
 
 ## 1.1 Product Vision
 
-Workforce OS is a comprehensive, modular Workforce Management and Business Operations platform designed to manage employees, attendance, working hours, overtime, schedules, leave requests, operational tasks, and workforce analytics.
+Nawba is a comprehensive, modular Workforce Management and Business Operations platform designed to manage employees, attendance, working hours, overtime, schedules, leave requests, operational tasks, and workforce analytics.
 
 The platform will initially be deployed for Solution Maxi, with an architecture designed to support multiple companies and future SaaS commercialization.
 
@@ -1089,10 +1089,10 @@ Recommended initial defaults:
 
 # FINAL PRODUCT DEFINITION
 
-Workforce OS is a scalable, multi-branch workforce management platform that centralizes employee management, attendance, working hours, overtime, leave, scheduling, reporting, and future business operations.
+Nawba is a scalable, multi-branch workforce management platform that centralizes employee management, attendance, working hours, overtime, leave, scheduling, reporting, and future business operations.
 
 The first objective is to deliver a reliable MVP for Solution Maxi.
 
-The long-term objective is to evolve Workforce OS into a complete, commercially viable workforce management SaaS product.
+The long-term objective is to evolve Nawba into a complete, commercially viable workforce management SaaS product.
 
 **End of PRD v1.0.**

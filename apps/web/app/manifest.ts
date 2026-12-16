@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Nawba',
     short_name: 'Nawba',
     description:
-      'Workforce management platform for Solution Maxi',
+      'Nawba — workforce management platform for Solution Maxi',
     start_url: '/',
     display: 'standalone',
     background_color: '#005850',

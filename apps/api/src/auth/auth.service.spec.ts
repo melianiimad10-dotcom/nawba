@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   UnauthorizedException,
@@ -8,6 +9,10 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 
 const ORG_ID = '00000000-0000-0000-0000-000000000001';
+
+const CORRECT_PASSWORD = randomUUID();
+const WRONG_PASSWORD = randomUUID();
+const NEW_PASSWORD = randomUUID();
 
 const findUnique = jest.fn();
 const update = jest.fn();
@@ -66,12 +71,12 @@ describe('AuthService', () => {
   });
 
   it('returns a token and roles for valid credentials', async () => {
-    const passwordHash = await hash('correct-password', 4);
+    const passwordHash = await hash(CORRECT_PASSWORD, 4);
     findUnique.mockResolvedValue(userRecord({ passwordHash }));
 
     const result = await service.login({
       email: 'Admin@Example.com',
-      password: 'correct-password',
+      password: CORRECT_PASSWORD,
     });
 
     expect(result.accessToken).toBe('signed-token');
@@ -91,7 +96,7 @@ describe('AuthService', () => {
   });
 
   it('ignores role assignments from another organization', async () => {
-    const passwordHash = await hash('correct-password', 4);
+    const passwordHash = await hash(CORRECT_PASSWORD, 4);
     findUnique.mockResolvedValue(
       userRecord({
         passwordHash,
@@ -107,7 +112,7 @@ describe('AuthService', () => {
     await expect(
       service.login({
         email: 'admin@example.com',
-        password: 'correct-password',
+        password: CORRECT_PASSWORD,
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
@@ -133,13 +138,13 @@ describe('AuthService', () => {
   });
 
   it('rejects an invalid password and records the attempt', async () => {
-    const passwordHash = await hash('correct-password', 4);
+    const passwordHash = await hash(CORRECT_PASSWORD, 4);
     findUnique.mockResolvedValue(userRecord({ passwordHash }));
 
     await expect(
       service.login({
         email: 'admin@example.com',
-        password: 'wrong-password',
+        password: WRONG_PASSWORD,
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
@@ -151,7 +156,7 @@ describe('AuthService', () => {
   });
 
   it('locks an account after five failed attempts', async () => {
-    const passwordHash = await hash('correct-password', 4);
+    const passwordHash = await hash(CORRECT_PASSWORD, 4);
     findUnique.mockResolvedValue(
       userRecord({ passwordHash, failedLoginAttempts: 4 }),
     );
@@ -159,7 +164,7 @@ describe('AuthService', () => {
     await expect(
       service.login({
         email: 'admin@example.com',
-        password: 'wrong-password',
+        password: WRONG_PASSWORD,
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
@@ -183,7 +188,7 @@ describe('AuthService', () => {
     await expect(
       service.login({
         email: 'admin@example.com',
-        password: 'correct-password',
+        password: CORRECT_PASSWORD,
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
@@ -206,7 +211,7 @@ describe('AuthService', () => {
   });
 
   it('changes the password and revokes existing sessions', async () => {
-    const passwordHash = await hash('current-password', 4);
+    const passwordHash = await hash(CORRECT_PASSWORD, 4);
     findUnique.mockResolvedValue({
       id: 'user-1',
       status: 'active',
@@ -221,8 +226,8 @@ describe('AuthService', () => {
           roles: ['super_admin'],
         },
         {
-          currentPassword: 'current-password',
-          newPassword: 'new-password-123',
+          currentPassword: CORRECT_PASSWORD,
+          newPassword: NEW_PASSWORD,
         },
       ),
     ).resolves.toEqual({ ok: true });
@@ -250,7 +255,7 @@ describe('AuthService', () => {
     await expect(
       service.confirmPasswordReset({
         token: 'a'.repeat(32),
-        newPassword: 'new-password-123',
+        newPassword: NEW_PASSWORD,
       }),
     ).resolves.toEqual({ ok: true });
 
@@ -276,7 +281,7 @@ describe('AuthService', () => {
     });
     txTokenClaim.mockResolvedValue({ count: 0 });
     await expect(service.confirmPasswordReset({
-      token: 'a'.repeat(32), newPassword: 'new-password-123',
+      token: 'a'.repeat(32), newPassword: NEW_PASSWORD,
     })).rejects.toBeInstanceOf(BadRequestException);
     expect(txUserUpdate).not.toHaveBeenCalled();
   });
@@ -293,7 +298,7 @@ describe('AuthService', () => {
     await expect(
       service.confirmPasswordReset({
         token: 'a'.repeat(32),
-        newPassword: 'new-password-123',
+        newPassword: NEW_PASSWORD,
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
   });

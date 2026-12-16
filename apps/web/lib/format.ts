@@ -1,4 +1,4 @@
-import type { AttendanceStatus } from '@workforce/shared';
+import type { AttendanceStatus } from '@nawba/shared';
 import type { Locale } from './i18n/locales';
 import type { Messages } from './i18n/messages';
 
@@ -69,6 +69,7 @@ export const statusTones: Record<
 > = {
   present: 'success',
   late: 'warning',
+  on_leave: 'neutral',
   absent: 'danger',
   missing_checkout: 'danger',
   incomplete: 'neutral',

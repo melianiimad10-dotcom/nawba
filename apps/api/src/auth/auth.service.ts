@@ -1,25 +1,23 @@
-import {
-  BadRequestException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { assertActiveAccount } from '../common/auth/active-account';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash, hashSync } from 'bcryptjs';
 import { createHash } from 'node:crypto';
 import { lockAccount } from '../common/auth/account-target';
 import type {
+  AccountIdentity,
   AuthenticatedUser,
   ChangePasswordInput,
   ConfirmPasswordResetInput,
   LoginInput,
-} from '@workforce/shared';
+} from '@nawba/shared';
 import type { AuthUser, JwtPayload } from '../common/auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
 
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_MINUTES = 15;
 const DUMMY_PASSWORD_HASH = hashSync(
-  'workforce-os-invalid-password',
+  'nawba-invalid-password',
   12,
 );
 
@@ -30,60 +28,12 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
+  /** Authenticates credentials, enforces account lockout, and issues a JWT session. */
   async login(input: LoginInput): Promise<{
     accessToken: string;
-    user: {
-      id: string;
-      email: string;
-      fullName: string;
-      organizationId: string;
-      branchId?: string;
-      employeeId?: string;
-      roles: string[];
-    };
+    user: AccountIdentity;
   }> {
-    const user = await this.prisma.user.findUnique({
-      where: { email: input.email.trim().toLowerCase() },
-      include: { userRoles: { include: { role: true } } },
-    });
-
-    if (!user) {
-      // Keep unknown-account timing close to a real bcrypt comparison.
-      await compare(input.password, DUMMY_PASSWORD_HASH);
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    if (user.status !== 'active') {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    const passwordValid = await compare(input.password, user.passwordHash);
-
-    if (!passwordValid) {
-      const failedLoginAttempts =
-        (user.failedLoginAttempts ?? 0) + 1;
-
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: {
-          failedLoginAttempts,
-          ...(failedLoginAttempts >= MAX_FAILED_LOGIN_ATTEMPTS
-            ? {
-                lockedUntil: new Date(
-                  Date.now() + LOCKOUT_MINUTES * 60 * 1000,
-                ),
-              }
-            : {}),
-        },
-      });
-
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
+    const user = await this.verifyCredentials(input);
     const roles = this.rolesForUser(user);
     if (roles.length === 0) {
       throw new UnauthorizedException('Invalid credentials');
@@ -122,6 +72,44 @@ export class AuthService {
     };
   }
 
+  private async verifyCredentials(input: LoginInput) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: input.email.trim().toLowerCase() },
+      include: { userRoles: { include: { role: true } } },
+    });
+    if (!user) {
+      // Keep unknown-account timing close to a real bcrypt comparison.
+      await compare(input.password, DUMMY_PASSWORD_HASH);
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    if (
+      user.status !== 'active' ||
+      (user.lockedUntil && user.lockedUntil.getTime() > Date.now())
+    ) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const passwordValid = await compare(input.password, user.passwordHash);
+    if (!passwordValid) {
+      const failedLoginAttempts = (user.failedLoginAttempts ?? 0) + 1;
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts,
+          ...(failedLoginAttempts >= MAX_FAILED_LOGIN_ATTEMPTS
+            ? {
+                lockedUntil: new Date(
+                  Date.now() + LOCKOUT_MINUTES * 60 * 1000,
+                ),
+              }
+            : {}),
+        },
+      });
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    return user;
+  }
+
   async me(user: AuthUser): Promise<AuthenticatedUser> {
     const dbUser = await this.prisma.user.findUnique({
       where: { id: user.userId },
@@ -131,9 +119,7 @@ export class AuthService {
       },
     });
 
-    if (!dbUser || dbUser.status !== 'active') {
-      throw new UnauthorizedException('Invalid session');
-    }
+    assertActiveAccount(dbUser);
 
     const roles = this.rolesForUser(dbUser);
     if (roles.length === 0) {
@@ -170,9 +156,7 @@ export class AuthService {
       select: { id: true, status: true, passwordHash: true },
     });
 
-    if (!dbUser || dbUser.status !== 'active') {
-      throw new UnauthorizedException('Invalid session');
-    }
+    assertActiveAccount(dbUser);
 
     const currentPasswordValid = await compare(
       input.currentPassword,

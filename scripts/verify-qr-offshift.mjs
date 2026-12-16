@@ -1,15 +1,14 @@
-import 'dotenv/config';
+import { API_URL } from './verification-url.mjs';
 import { randomUUID } from 'node:crypto';
 
-const API_URL = (
-  process.env.API_URL ?? 'http://localhost:3001'
-)
-  .replace(/\/+$/, '')
-  .replace(/\/api$/i, '');
 
 const EMPLOYEE_EMAIL = 'employee.demo@example.test';
-const EMPLOYEE_PASSWORD = 'EmployeeDemo2026!';
+const EMPLOYEE_PASSWORD = process.env.SEED_EMPLOYEE_PASSWORD;
 const BRANCH_ID = '00000000-0000-0000-0000-000000000101';
+
+if (!EMPLOYEE_PASSWORD) {
+  throw new Error('SEED_EMPLOYEE_PASSWORD is required in .env');
+}
 
 async function call(
   path,
@@ -99,7 +98,9 @@ const summary = {
     scan.eventId === null,
 };
 
-console.log(JSON.stringify(summary, null, 2));
+process.stdout.write(
+  `${JSON.stringify(summary, null, 2)}\n`,
+);
 
 if (!summary.offShiftRejected) {
   process.exitCode = 2;

@@ -14,12 +14,6 @@
   .dashboard-page > .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
-.kpi-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--wos-space-3);
-}
 
 .kpi-top .kpi-label {
   margin-bottom: 6px;

@@ -1,8 +1,5 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { scopedQuery, requestActors, hrActor } from '../common/request.test-helpers';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../common/auth/auth-user';
 import type { NotificationsService } from '../notifications/notifications.service';
@@ -11,14 +8,6 @@ import { OvertimeService } from './overtime.service';
 
 const ORG_ID = 'org-1';
 const BRANCH_ID = 'branch-1';
-
-const employeeRecord = {
-  id: 'emp-1',
-  fullName: 'Employee One',
-  organizationId: ORG_ID,
-  branchId: BRANCH_ID,
-  status: 'active',
-};
 
 const today = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Africa/Algiers',
@@ -61,20 +50,7 @@ const approvedRecord = {
   decidedBy: { fullName: 'Manager One' },
 };
 
-const employeeUser: AuthUser = {
-  userId: 'user-employee',
-  organizationId: ORG_ID,
-  branchId: BRANCH_ID,
-  employeeId: 'emp-1',
-  roles: ['employee'],
-};
-
-const branchManager: AuthUser = {
-  userId: 'user-manager',
-  organizationId: ORG_ID,
-  branchId: BRANCH_ID,
-  roles: ['branch_manager'],
-};
+const { employeeUser, branchManager, employeeRecord } = requestActors(ORG_ID, BRANCH_ID);
 
 const otherManager: AuthUser = {
   userId: 'user-manager-2',
@@ -83,11 +59,7 @@ const otherManager: AuthUser = {
   roles: ['branch_manager'],
 };
 
-const hrUser: AuthUser = {
-  userId: 'user-hr',
-  organizationId: ORG_ID,
-  roles: ['hr_manager'],
-};
+const hrUser = hrActor(ORG_ID);
 
 describe('OvertimeService', () => {
   const employeeFindUnique = jest.fn();
@@ -144,9 +116,8 @@ describe('OvertimeService', () => {
     notifyRoles.mockResolvedValue(undefined);
     notifyUser.mockResolvedValue(undefined);
     userFindUnique.mockResolvedValue({ id: 'user-employee' });
-    transaction.mockImplementation(
-      async (callback: (client: unknown) => Promise<unknown>) =>
-        callback(tx),
+    transaction.mockImplementation(async (callback: (client: unknown) => Promise<unknown>) =>
+      callback(tx),
     );
     txUpdate.mockResolvedValue({});
     txAuditCreate.mockResolvedValue({});
@@ -264,18 +235,13 @@ describe('OvertimeService', () => {
     await service.listRequests({ page: 1, pageSize: 20 }, employeeUser);
 
     expect(overtimeFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({ employeeId: 'emp-1' }),
-      }),
+      scopedQuery({ employeeId: 'emp-1' }),
     );
   });
 
   it('blocks an employee from listing a coworker overtime', async () => {
     await expect(
-      service.listRequests(
-        { page: 1, pageSize: 20, employeeId: 'emp-2' },
-        employeeUser,
-      ),
+      service.listRequests({ page: 1, pageSize: 20, employeeId: 'emp-2' }, employeeUser),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
@@ -286,9 +252,7 @@ describe('OvertimeService', () => {
     await service.listRequests({ page: 1, pageSize: 20 }, branchManager);
 
     expect(overtimeFindMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({ branchId: BRANCH_ID }),
-      }),
+      scopedQuery({ branchId: BRANCH_ID }),
     );
   });
 

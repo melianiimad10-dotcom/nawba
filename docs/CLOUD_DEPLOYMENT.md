@@ -3,7 +3,7 @@
 Status: **configuration prepared, no cloud resources created.**
 Date: 2026-11-10.
 
-This document is the reviewable deployment proposal for Workforce OS.
+This document is the reviewable deployment proposal for Nawba.
 The provider default is Render because it supports a Node monorepo,
 managed PostgreSQL, private database networking, health checks, and
 pre-deploy commands without adding Dockerfiles or a CI pipeline. Nothing
@@ -226,7 +226,7 @@ employees, shifts, and user accounts through the application.
    ```bash
    git init
    git add .
-   git commit -m "Prepare Workforce OS cloud deployment"
+   git commit -m "Prepare Nawba cloud deployment"
    git remote add origin <repository-url>
    git push -u origin main
    ```

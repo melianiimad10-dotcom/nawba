@@ -1,15 +1,19 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-} from '@nestjs/common';
-import type {
-  AttendanceReport,
-  AttendanceReportRow,
-} from '@workforce/shared';
+import { hrActor } from '../common/request.test-helpers';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import type { AttendanceReport, AttendanceReportRow } from '@nawba/shared';
 import type { AttendanceService } from '../attendance/attendance.service';
 import type { AuthUser } from '../common/auth/auth-user';
 import type { PrismaService } from '../prisma/prisma.service';
 import { ReportsService } from './reports.service';
+
+const presentTotals = {
+  days: 1,
+  present: 1,
+  late: 0,
+  absent: 0,
+  missingCheckout: 0,
+  totalWorkedMinutes: 480,
+};
 
 const ORG_ID = 'org-1';
 const BRANCH_ID = 'branch-1';
@@ -50,11 +54,7 @@ const branchManager: AuthUser = {
   roles: ['branch_manager'],
 };
 
-const hrUser: AuthUser = {
-  userId: 'user-hr',
-  organizationId: ORG_ID,
-  roles: ['hr_manager'],
-};
+const hrUser = hrActor(ORG_ID);
 
 describe('ReportsService', () => {
   const employeeFindMany = jest.fn();
@@ -141,11 +141,7 @@ describe('ReportsService', () => {
     await expect(
       service.attendanceReport(
         { from: '2026-11-08', to: '2026-11-08', format: 'json' },
-        {
-          userId: 'user-manager',
-          organizationId: ORG_ID,
-          roles: ['branch_manager'],
-        },
+        { ...branchManager, branchId: undefined },
       ),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
@@ -268,14 +264,7 @@ describe('ReportsService', () => {
           branchName: 'Main',
         },
       ],
-      totals: {
-        days: 1,
-        present: 1,
-        late: 0,
-        absent: 0,
-        missingCheckout: 0,
-        totalWorkedMinutes: 480,
-      },
+      totals: { ...presentTotals },
     };
 
     const csv = service.toCsv(report);
@@ -283,19 +272,33 @@ describe('ReportsService', () => {
     expect(csv).toContain('"Doe, ""Jane"""');
   });
 
+  it('prevents spreadsheet formulas in untrusted CSV cells', () => {
+    const report: AttendanceReport = {
+      from: '2026-11-08',
+      to: '2026-11-08',
+      rows: [
+        {
+          ...presentRow,
+          employeeNumber: '=1+1',
+          employeeName: '  @SUM(1,2)',
+          branchName: '-HYPERLINK("https://example.com")',
+        },
+      ],
+      totals: { ...presentTotals },
+    };
+
+    const csv = service.toCsv(report);
+    expect(csv).toContain("'=1+1");
+    expect(csv).toContain('"\'  @SUM(1,2)"');
+    expect(csv).toContain('"\'-HYPERLINK(""https://example.com"")"');
+  });
+
   it('escapes XML special characters in the spreadsheet export', () => {
     const report: AttendanceReport = {
       from: '2026-11-08',
       to: '2026-11-08',
       rows: [{ ...presentRow, employeeName: 'A & B <C>' }],
-      totals: {
-        days: 1,
-        present: 1,
-        late: 0,
-        absent: 0,
-        missingCheckout: 0,
-        totalWorkedMinutes: 480,
-      },
+      totals: { ...presentTotals },
     };
 
     const xml = service.toSpreadsheetXml(report);

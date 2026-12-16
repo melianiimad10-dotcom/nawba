@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import type { NextFunction, Request, Response } from 'express';
@@ -6,6 +7,7 @@ import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+  app.getHttpAdapter().getInstance().disable('x-powered-by');
   const config = app.get(ConfigService);
 
   if (config.get<string>('TRUST_PROXY') === 'true') {
@@ -32,6 +34,7 @@ async function bootstrap(): Promise<void> {
   app.use(
     (_request: Request, response: Response, next: NextFunction) => {
       response.setHeader('X-Content-Type-Options', 'nosniff');
+      response.setHeader('Cache-Control', 'no-store');
       response.setHeader('X-Frame-Options', 'DENY');
       response.setHeader(
         'Referrer-Policy',
@@ -57,7 +60,10 @@ async function bootstrap(): Promise<void> {
 
   const port = Number(config.get<string>('PORT') ?? 3001);
   await app.listen(port);
-  console.log(`Workforce API listening on http://localhost:${port}/api`);
+  Logger.log(
+    `Nawba API listening on http://localhost:${port}/api`,
+    'Bootstrap',
+  );
 }
 
 void bootstrap();

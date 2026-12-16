@@ -1,19 +1,16 @@
 'use client';
 
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
-import { useI18n } from '@/lib/i18n/client';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { FormFeedback } from '@/components/ui/form-feedback';
+import type { Messages } from '@/lib/i18n/types';
 
-export function LoginForm() {
-  const [visible, setVisible] = useState(false);
+/** Credentials and submit state for the login form. */
+function useLoginForm(t: Messages['login']) {
   const router = useRouter();
-  const { messages } = useI18n();
-  const t = messages.login;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -45,8 +42,28 @@ export function LoginForm() {
     }
   }
 
+  return { email, setEmail, password, setPassword, error, pending, onSubmit };
+}
+
+/** Email and password inputs for the login form. */
+function LoginFields({
+  email,
+  setEmail,
+  password,
+  setPassword,
+  pending,
+  t,
+}: {
+  email: string;
+  setEmail: (value: string) => void;
+  password: string;
+  setPassword: (value: string) => void;
+  pending: boolean;
+  t: Messages['login'];
+}) {
+  const [visible, setVisible] = useState(false);
   return (
-    <form className="signin-form" onSubmit={onSubmit} noValidate>
+    <>
       <Field id="login-email" label={t.email}>
         {(props) => (
           <div className="credential">
@@ -94,18 +111,35 @@ export function LoginForm() {
           </div>
         )}
       </Field>
+    </>
+  );
+}
 
-      <FormFeedback error={error} />
+export function LoginForm({ t }: { t: Messages['login'] }) {
+  const form = useLoginForm(t);
+
+  return (
+    <form className="signin-form" onSubmit={form.onSubmit} noValidate>
+      <LoginFields
+        email={form.email}
+        setEmail={form.setEmail}
+        password={form.password}
+        setPassword={form.setPassword}
+        pending={form.pending}
+        t={t}
+      />
+
+      <FormFeedback error={form.error} />
 
       <Button
         type="submit"
         variant="primary"
         fullWidth
-        loading={pending}
-        disabled={pending}
+        loading={form.pending}
+        disabled={form.pending}
       >
-        {pending ? t.submitting : t.submit}
-        {!pending && <ArrowRight size={20} aria-hidden="true" />}
+        {form.pending ? t.submitting : t.submit}
+        {!form.pending && <ArrowRight size={20} aria-hidden="true" />}
       </Button>
     </form>
   );

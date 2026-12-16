@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { BranchListItem } from '@workforce/shared';
+import type { BranchListItem } from '@nawba/shared';
 import { Plus } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';

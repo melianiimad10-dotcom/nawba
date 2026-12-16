@@ -1,48 +1,39 @@
-import {
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Post } from '@nestjs/common';
 import {
   notificationQuerySchema,
   type NotificationQuery,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { ALL_ROLES, CurrentUser, ProtectedController, Roles, type AuthUser } from '../common/auth';
+import { UuidParam, ValidQuery } from '../common/pipes/request-params';
 import { NotificationsService } from './notifications.service';
 
-@Controller('notifications')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(
-  'employee',
-  'branch_manager',
-  'hr_manager',
-  'company_admin',
-  'super_admin',
-  'accountant',
-)
+@ProtectedController('notifications')
+@Roles(...ALL_ROLES)
 export class NotificationsController {
   constructor(
     private readonly notificationsService: NotificationsService,
   ) {}
 
+  /**
+   * Page through the signed-in recipient’s notifications.
+   * GET /api/notifications
+   * Route policy accepts ALL_ROLES.
+   * @see notificationQuerySchema for query parameter validation.
+   */
   @Get()
   list(
-    @Query(new ZodValidationPipe(notificationQuerySchema))
+    @ValidQuery(notificationQuerySchema)
     query: NotificationQuery,
     @CurrentUser() user: AuthUser,
   ) {
     return this.notificationsService.list(user, query);
   }
 
+  /**
+   * Wrap the unread total in the object expected by the navigation badge.
+   * GET /api/notifications/unread-count
+   * Route policy accepts ALL_ROLES.
+   */
   @Get('unread-count')
   unreadCount(@CurrentUser() user: AuthUser) {
     return this.notificationsService
@@ -50,14 +41,24 @@ export class NotificationsController {
       .then((count) => ({ count }));
   }
 
+  /**
+   * Acknowledge the caller’s inbox without accepting a recipient ID.
+   * POST /api/notifications/read-all
+   * Route policy accepts ALL_ROLES.
+   */
   @Post('read-all')
   markAllRead(@CurrentUser() user: AuthUser) {
     return this.notificationsService.markAllRead(user);
   }
 
+  /**
+   * Mark a single notification for the current recipient.
+   * POST /api/notifications/:id/read
+   * Route policy accepts ALL_ROLES.
+   */
   @Post(':id/read')
   markRead(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @UuidParam() id: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.notificationsService.markRead(user, id);

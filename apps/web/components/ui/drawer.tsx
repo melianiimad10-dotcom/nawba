@@ -20,19 +20,10 @@ export interface DrawerProps {
   className?: string;
 }
 
-export function Drawer({
-  open,
-  onClose,
-  title,
-  description,
-  closeLabel,
-  children,
-  footer,
-  className,
-}: DrawerProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+type DrawerRef = { current: HTMLDialogElement | null };
 
+/** Keeps the native dialog open state in sync with the prop. */
+function useDialogOpen(dialogRef: DrawerRef, open: boolean) {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -43,7 +34,10 @@ export function Drawer({
       dialog.close();
     }
   }, [open]);
+}
 
+/** Locks page scrolling while the drawer is open. */
+function useScrollLock(open: boolean) {
   useEffect(() => {
     if (!open) return;
 
@@ -54,7 +48,10 @@ export function Drawer({
       document.documentElement.style.overflow = previous;
     };
   }, [open]);
+}
 
+/** Closes the drawer on cancel and native close events. */
+function useDialogCloseEvents(dialogRef: DrawerRef, onClose: () => void) {
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -73,6 +70,60 @@ export function Drawer({
       dialog.removeEventListener('close', handleClose);
     };
   }, [onClose]);
+}
+
+/** Drawer title, description, and close button row. */
+function DrawerHeader({
+  title,
+  description,
+  titleId,
+  onClose,
+  closeLabel,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  titleId: string;
+  onClose: () => void;
+  closeLabel: string;
+}) {
+  return (
+    <div className="ui-drawer-header">
+      <div>
+        <h2 className="ui-drawer-title" id={titleId}>
+          {title}
+        </h2>
+        {description ? (
+          <p className="ui-drawer-description">{description}</p>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        className="ui-icon-button"
+        onClick={onClose}
+        aria-label={closeLabel}
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+export function Drawer({
+  open,
+  onClose,
+  title,
+  description,
+  closeLabel,
+  children,
+  footer,
+  className,
+}: DrawerProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useDialogOpen(dialogRef, open);
+  useScrollLock(open);
+  useDialogCloseEvents(dialogRef, onClose);
 
   return (
     <dialog
@@ -86,24 +137,13 @@ export function Drawer({
       }}
     >
       <div className="ui-drawer-panel">
-        <div className="ui-drawer-header">
-          <div>
-            <h2 className="ui-drawer-title" id={titleId}>
-              {title}
-            </h2>
-            {description ? (
-              <p className="ui-drawer-description">{description}</p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            className="ui-icon-button"
-            onClick={onClose}
-            aria-label={closeLabel}
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
+        <DrawerHeader
+          title={title}
+          description={description}
+          titleId={titleId}
+          onClose={onClose}
+          closeLabel={closeLabel}
+        />
         <div className="ui-drawer-body">{children}</div>
         {footer ? (
           <div className="ui-drawer-footer">{footer}</div>

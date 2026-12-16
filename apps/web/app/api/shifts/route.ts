@@ -1,41 +1,15 @@
-import { NextResponse } from 'next/server';
-import { createShiftSchema } from '@workforce/shared';
-import { getMessages } from '@/lib/i18n/messages';
-import { getLocale } from '@/lib/i18n/server';
-import { proxyJson } from '@/lib/proxy';
+import { createShiftSchema } from '@nawba/shared';
+import { collectionGet, proxyMutation } from '@/lib/proxy';
 
-export async function GET(request: Request) {
-  const messages = getMessages(await getLocale());
-  const query = new URL(request.url).search;
-
-  return proxyJson(
-    request,
-    `/api/shifts${query}`,
-    { method: 'GET' },
-    messages.shifts.loadError,
-  );
-}
+export const GET = collectionGet('/api/shifts', (messages) => messages.shifts.loadError);
 
 export async function POST(request: Request) {
-  const messages = getMessages(await getLocale());
-  const body = await request.json().catch(() => null);
-  const parsed = createShiftSchema.safeParse(body);
-
-  if (!parsed.success) {
-    return NextResponse.json(
-      { message: messages.errors.validation },
-      { status: 400 },
-    );
-  }
-
-  return proxyJson(
+  return proxyMutation(
     request,
     '/api/shifts',
-    {
-      method: 'POST',
-      body: JSON.stringify(parsed.data),
-    },
-    messages.shifts.createError,
+    'POST',
+    createShiftSchema,
+    (messages) => messages.shifts.createError,
     201,
   );
 }

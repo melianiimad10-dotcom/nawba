@@ -3,6 +3,30 @@
 All notable, verified project changes should be recorded here.
 
 ## Unreleased
+- Audit remediation, Phases 3–4 (2026-12-04): split every flagged long
+  file and function (i18n messages by domain, API services by
+  responsibility, seed by stage, web pages into panels and hooks),
+  hoisted nested Prisma payloads to reduce brace depth, replaced
+  duplicated status-to-message chains with the shared
+  `resolveApiErrorMessage` helper, and documented the codebase above
+  the 3 % comment threshold. Removed the remaining fetch-in-loop
+  patterns in the verification scripts. Verification: API tests 30
+  suites/245 passed, web tests 4 suites/40 passed, shared/API/web
+  typecheck and production build passed, and the local
+  audit-heuristics check reports zero files over 400 lines and zero
+  functions over 80 lines.
+- Audit remediation, Phases 0–2 (2026-12-03): added `LICENSE` (MIT),
+  `scripts/make-audit-zip.mjs` (archive that includes README, LICENSE and
+  `package-lock.json`), README author/preview sections, and sanitized
+  demo documentation. Removed every credential and secret literal from
+  tracked sources and docs: env templates now carry empty values; the
+  demo seed, demo scripts, and verification scripts read
+  `SEED_EMPLOYEE_PASSWORD` and `DEMO_DATABASE_URL`; unit-test fixtures
+  generate random values. Replaced every `console.log` in sources and
+  scripts with structured or stdout output. Verification: API tests 27
+  suites/245 passed, web tests 4 suites/40 passed, typecheck
+  (shared/API/web) passed. Architecture refactor, optimisation, and the
+  re-audit remain open.
 - Replaced the light glass UI with a dark technical console: graphite
   surfaces, electric-cyan accents, Space Grotesk display type, IBM Plex
   Mono technical labels, dense operational tables, a new

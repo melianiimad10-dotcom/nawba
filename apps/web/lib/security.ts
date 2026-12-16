@@ -1,3 +1,8 @@
+/**
+ * Prefer browser fetch metadata to reject cross-site requests early.
+ * When Origin is absent, require an explicit same-origin signal.
+ * A configured public origin avoids relying on a rewritten proxy host.
+ */
 export function isSameOrigin(request: Request): boolean {
   const site = request.headers.get('sec-fetch-site');
 

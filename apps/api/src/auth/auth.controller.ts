@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, UseGuards } from '@nestjs/common';
 import {
   changePasswordSchema,
   confirmPasswordResetSchema,
@@ -6,11 +6,11 @@ import {
   type ChangePasswordInput,
   type ConfirmPasswordResetInput,
   type LoginInput,
-} from '@workforce/shared';
+} from '@nawba/shared';
 import type { AuthUser } from '../common/auth/auth-user';
 import { CurrentUser } from '../common/auth/current-user.decorator';
 import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { ValidBody } from '../common/pipes/request-params';
 import { AuthService } from './auth.service';
 import { LoginRateLimitGuard } from './login-rate-limit.guard';
 
@@ -18,39 +18,62 @@ import { LoginRateLimitGuard } from './login-rate-limit.guard';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  /**
+   * Exchange validated credentials for a session after the rate check.
+   * POST /api/auth/login
+   * @see loginSchema for request body validation.
+   */
   @Post('login')
   @UseGuards(LoginRateLimitGuard)
   login(
-    @Body(new ZodValidationPipe(loginSchema)) input: LoginInput,
+    @ValidBody(loginSchema) input: LoginInput,
   ) {
     return this.authService.login(input);
   }
 
+  /**
+   * Resolve the current account from the authenticated request.
+   * GET /api/auth/me
+   */
   @Get('me')
   @UseGuards(JwtAuthGuard)
   me(@CurrentUser() user: AuthUser) {
     return this.authService.me(user);
   }
 
+  /**
+   * Advance the token version to invalidate existing sessions.
+   * POST /api/auth/logout
+   */
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   logout(@CurrentUser() user: AuthUser) {
     return this.authService.logout(user);
   }
 
+  /**
+   * Change credentials for the authenticated account and invalidate old tokens.
+   * POST /api/auth/change-password
+   * @see changePasswordSchema for request body validation.
+   */
   @Post('change-password')
   @UseGuards(JwtAuthGuard)
   changePassword(
-    @Body(new ZodValidationPipe(changePasswordSchema))
+    @ValidBody(changePasswordSchema)
     input: ChangePasswordInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.authService.changePassword(user, input);
   }
 
+  /**
+   * Complete a reset using the supplied reset credential.
+   * POST /api/auth/password-reset/confirm
+   * @see confirmPasswordResetSchema for request body validation.
+   */
   @Post('password-reset/confirm')
   confirmPasswordReset(
-    @Body(new ZodValidationPipe(confirmPasswordResetSchema))
+    @ValidBody(confirmPasswordResetSchema)
     input: ConfirmPasswordResetInput,
   ) {
     return this.authService.confirmPasswordReset(input);

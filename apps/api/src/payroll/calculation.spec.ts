@@ -1,5 +1,5 @@
 import { calculatePay, monthlyIrg } from './calculation';
-import type { PayrollDraft } from '@workforce/shared';
+import type { PayrollDraft } from '@nawba/shared';
 
 const sample: PayrollDraft = {
   employeeId: 'example',

@@ -1,3 +1,4 @@
+import { I18nProvider } from '@/lib/i18n/client';
 import type { ReactNode } from 'react';
 import { getI18n } from '@/lib/i18n/server';
 import { requireUser } from '@/lib/session';
@@ -9,7 +10,7 @@ export default async function AppLayout({
   children: ReactNode;
 }) {
   const user = await requireUser();
-  const { messages } = await getI18n();
+  const { messages, locale } = await getI18n();
   const primaryRole = user.roles[0] ?? 'employee';
   const roleName =
     primaryRole in messages.roles
@@ -17,8 +18,10 @@ export default async function AppLayout({
       : messages.roles.employee;
 
   return (
-    <AppShell user={user} roleName={roleName}>
-      {children}
-    </AppShell>
+    <I18nProvider locale={locale} messages={messages}>
+      <AppShell user={user} roleName={roleName}>
+        {children}
+      </AppShell>
+    </I18nProvider>
   );
 }

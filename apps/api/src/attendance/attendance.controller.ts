@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Post } from '@nestjs/common';
 import {
   attendanceDashboardQuerySchema,
   attendanceEventsQuerySchema,
@@ -15,54 +8,73 @@ import {
   type AttendanceEventsQuery,
   type CreateAttendanceEventInput,
   type RecalculateAttendanceInput,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { ALL_ROLES, CurrentUser, MANAGER_ROLES, ProtectedController, Roles, type AuthUser } from '../common/auth';
+import { ValidBody, ValidQuery } from '../common/pipes/request-params';
 import { AttendanceService } from './attendance.service';
 
-@Controller('attendance')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController('attendance')
 export class AttendanceController {
   constructor(private readonly attendanceService: AttendanceService) {}
 
+  /**
+   * Submit a managed attendance event for an employee.
+   * POST /api/attendance/events
+   * Route policy accepts MANAGER_ROLES.
+   * @see createAttendanceEventSchema for request body validation.
+   */
   @Post('events')
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager')
+  @Roles(...MANAGER_ROLES)
   createEvent(
-    @Body(new ZodValidationPipe(createAttendanceEventSchema))
+    @ValidBody(createAttendanceEventSchema)
     input: CreateAttendanceEventInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.attendanceService.createEvent(input, user);
   }
 
+  /**
+   * Filter the event stream within the effective access scope.
+   * GET /api/attendance/events
+   * Route policy accepts ALL_ROLES.
+   * @see attendanceEventsQuerySchema for query parameter validation.
+   */
   @Get('events')
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager', 'accountant', 'employee')
+  @Roles(...ALL_ROLES)
   listEvents(
-    @Query(new ZodValidationPipe(attendanceEventsQuerySchema))
+    @ValidQuery(attendanceEventsQuerySchema)
     query: AttendanceEventsQuery,
     @CurrentUser() user: AuthUser,
   ) {
     return this.attendanceService.listEvents(query, user);
   }
 
+  /**
+   * Build the dashboard from the requested attendance period.
+   * GET /api/attendance/dashboard
+   * Route policy accepts ALL_ROLES.
+   * @see attendanceDashboardQuerySchema for query parameter validation.
+   */
   @Get('dashboard')
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager', 'accountant', 'employee')
+  @Roles(...ALL_ROLES)
   dashboard(
-    @Query(new ZodValidationPipe(attendanceDashboardQuerySchema))
+    @ValidQuery(attendanceDashboardQuerySchema)
     query: AttendanceDashboardQuery,
     @CurrentUser() user: AuthUser,
   ) {
     return this.attendanceService.getDashboard(query, user);
   }
 
+  /**
+   * Rebuild derived attendance records from recorded events.
+   * POST /api/attendance/recalculate
+   * Route policy accepts MANAGER_ROLES.
+   * @see recalculateAttendanceSchema for request body validation.
+   */
   @Post('recalculate')
-  @Roles('super_admin', 'company_admin', 'branch_manager', 'hr_manager')
+  @Roles(...MANAGER_ROLES)
   recalculate(
-    @Body(new ZodValidationPipe(recalculateAttendanceSchema))
+    @ValidBody(recalculateAttendanceSchema)
     input: RecalculateAttendanceInput,
     @CurrentUser() user: AuthUser,
   ) {

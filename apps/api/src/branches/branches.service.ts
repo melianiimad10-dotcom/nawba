@@ -1,13 +1,9 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CreateBranchInput,
   UpdateBranchInput,
-} from '@workforce/shared';
-import { AuditService } from '../audit/audit.service';
+} from '@nawba/shared';
+import { AuditService, auditScope } from '../audit/audit.service';
 import {
   assertBranchAccess,
   assertOrganizationAccess,
@@ -29,10 +25,7 @@ export class BranchesService {
     const branch = await this.prisma.branch.create({ data: input });
 
     await this.audit.record({
-      organizationId: branch.organizationId,
-      branchId: branch.id,
-      actorUserId: user.userId,
-      actorRole: user.roles.join(','),
+      ...auditScope(user, branch.organizationId, branch.id),
       action: 'branch.created',
       entityType: 'branch',
       entityId: branch.id,
@@ -61,12 +54,14 @@ export class BranchesService {
     });
   }
 
-  async findOne(id: string, user: AuthUser) {
+  private async requireBranch(id: string) {
     const branch = await this.prisma.branch.findUnique({ where: { id } });
+    if (!branch) throw new NotFoundException('Branch not found');
+    return branch;
+  }
 
-    if (!branch) {
-      throw new NotFoundException('Branch not found');
-    }
+  async findOne(id: string, user: AuthUser) {
+    const branch = await this.requireBranch(id);
 
     assertBranchAccess(user, branch.organizationId, branch.id);
     return branch;
@@ -77,13 +72,7 @@ export class BranchesService {
     input: UpdateBranchInput,
     user: AuthUser,
   ) {
-    const branch = await this.prisma.branch.findUnique({
-      where: { id },
-    });
-
-    if (!branch) {
-      throw new NotFoundException('Branch not found');
-    }
+    const branch = await this.requireBranch(id);
 
     assertOrganizationAccess(user, branch.organizationId);
 
@@ -98,10 +87,7 @@ export class BranchesService {
     });
 
     await this.audit.record({
-      organizationId: branch.organizationId,
-      branchId: branch.id,
-      actorUserId: user.userId,
-      actorRole: user.roles.join(','),
+      ...auditScope(user, branch.organizationId, branch.id),
       action: 'branch.updated',
       entityType: 'branch',
       entityId: branch.id,

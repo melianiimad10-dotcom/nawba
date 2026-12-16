@@ -1,74 +1,127 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
+import { useState } from 'react';
+import type { MyProfileDto } from '@nawba/shared';
 import { Pencil } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
 import { Field } from '@/components/ui/field';
+import { DrawerForm } from '@/components/ui/submit-actions';
+import { useJsonForm } from '@/lib/use-json-form';
 import { useI18n } from '@/lib/i18n/client';
-import type { MyProfileDto } from '@workforce/shared';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import type { Messages } from '@/lib/i18n/types';
 
-export function SelfProfileForm({
-  employee,
+type ProfileDraft = {
+  phone: string;
+  address: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+};
+
+function SelfProfileFields({
+  form,
+  pending,
+  onUpdate,
+  t,
 }: {
-  employee: NonNullable<MyProfileDto['employee']>;
+  form: ProfileDraft;
+  pending: boolean;
+  onUpdate: (field: keyof ProfileDraft, value: string) => void;
+  t: Messages['me'];
 }) {
-  const router = useRouter();
-  const { messages } = useI18n();
-  const t = messages.me;
-  const [open, setOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [form, setForm] = useState({
+  return (
+    <>
+      <Field id="me-phone" label={t.phone}>
+        {(props) => (
+          <input
+            {...props}
+            dir="ltr"
+            value={form.phone}
+            onChange={(e) => onUpdate('phone', e.target.value)}
+            disabled={pending}
+          />
+        )}
+      </Field>
+      <Field id="me-address" label={t.address}>
+        {(props) => (
+          <input
+            {...props}
+            value={form.address}
+            onChange={(e) => onUpdate('address', e.target.value)}
+            disabled={pending}
+          />
+        )}
+      </Field>
+      <Field id="me-emergency-name" label={t.emergencyContactName}>
+        {(props) => (
+          <input
+            {...props}
+            value={form.emergencyContactName}
+            onChange={(e) => onUpdate('emergencyContactName', e.target.value)}
+            disabled={pending}
+          />
+        )}
+      </Field>
+      <Field id="me-emergency-phone" label={t.emergencyContactPhone}>
+        {(props) => (
+          <input
+            {...props}
+            dir="ltr"
+            value={form.emergencyContactPhone}
+            onChange={(e) => onUpdate('emergencyContactPhone', e.target.value)}
+            disabled={pending}
+          />
+        )}
+      </Field>
+    </>
+  );
+}
+
+/** Draft state for the employee's editable contact details. */
+function useSelfProfileDraft(employee: NonNullable<MyProfileDto['employee']>) {
+  const [form, setForm] = useState<ProfileDraft>({
     phone: employee.phone ?? '',
     address: employee.address ?? '',
     emergencyContactName: employee.emergencyContactName ?? '',
     emergencyContactPhone: employee.emergencyContactPhone ?? '',
   });
 
-  function update(field: keyof typeof form, value: string) {
+  function update(field: keyof ProfileDraft, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    setSuccess(null);
+  return { form, update };
+}
 
-    try {
-      const response = await fetch('/api/me/profile', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone: form.phone.trim(),
-          address: form.address.trim(),
-          emergencyContactName: form.emergencyContactName.trim(),
-          emergencyContactPhone: form.emergencyContactPhone.trim(),
-        }),
-      });
+/** Submit state and API handler for a self profile update. */
+function useSubmitProfile(draft: ReturnType<typeof useSelfProfileDraft>, messages: Messages) {
+  const t = messages.me;
+  return useJsonForm({
+    path: '/api/me/profile',
+    method: 'PATCH',
+    payload: () => ({
+      phone: draft.form.phone.trim(),
+      address: draft.form.address.trim(),
+      emergencyContactName: draft.form.emergencyContactName.trim(),
+      emergencyContactPhone: draft.form.emergencyContactPhone.trim(),
+    }),
+    failure: t.profileError,
+    network: messages.errors.network,
+    confirmation: t.profileSaved,
+  });
+}
 
-      if (!response.ok) {
-        setError(
-          apiErrorMessage(response.status, messages.errors, t.profileError),
-        );
-        return;
-      }
-
-      setSuccess(t.profileSaved);
-      router.refresh();
-    } catch {
-      setError(messages.errors.network);
-    } finally {
-      setPending(false);
-    }
-  }
+/** Drawer button and form allowing employees to update their own contact details. */
+export function SelfProfileForm({
+  employee,
+}: {
+  employee: NonNullable<MyProfileDto['employee']>;
+}) {
+  const { messages } = useI18n();
+  const t = messages.me;
+  const [open, setOpen] = useState(false);
+  const draft = useSelfProfileDraft(employee);
+  const submit = useSubmitProfile(draft, messages);
 
   return (
     <>
@@ -81,7 +134,6 @@ export function SelfProfileForm({
       >
         {t.editProfile}
       </Button>
-
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
@@ -89,72 +141,14 @@ export function SelfProfileForm({
         description={t.profileHint}
         closeLabel={messages.common.close}
       >
-        <form className="form" onSubmit={onSubmit}>
-          <Field id="me-phone" label={t.phone}>
-            {(props) => (
-              <input
-                {...props}
-                dir="ltr"
-                value={form.phone}
-                onChange={(event) => update('phone', event.target.value)}
-                disabled={pending}
-              />
-            )}
-          </Field>
-
-          <Field id="me-address" label={t.address}>
-            {(props) => (
-              <input
-                {...props}
-                value={form.address}
-                onChange={(event) => update('address', event.target.value)}
-                disabled={pending}
-              />
-            )}
-          </Field>
-
-          <Field id="me-emergency-name" label={t.emergencyContactName}>
-            {(props) => (
-              <input
-                {...props}
-                value={form.emergencyContactName}
-                onChange={(event) =>
-                  update('emergencyContactName', event.target.value)
-                }
-                disabled={pending}
-              />
-            )}
-          </Field>
-
-          <Field id="me-emergency-phone" label={t.emergencyContactPhone}>
-            {(props) => (
-              <input
-                {...props}
-                dir="ltr"
-                value={form.emergencyContactPhone}
-                onChange={(event) =>
-                  update('emergencyContactPhone', event.target.value)
-                }
-                disabled={pending}
-              />
-            )}
-          </Field>
-
-          <div className="form-actions">
-            <Button
-              type="submit"
-              variant="primary"
-              size="sm"
-              loading={pending}
-              disabled={pending}
-            >
-              {pending ? t.saving : t.saveProfile}
-            </Button>
-          </div>
-
-          <FormFeedback error={error} />
-          <FormFeedback success={success} />
-        </form>
+        <DrawerForm submit={submit} saving={t.saving} label={t.saveProfile}>
+          <SelfProfileFields
+            form={draft.form}
+            pending={submit.pending}
+            onUpdate={draft.update}
+            t={t}
+          />
+        </DrawerForm>
       </Drawer>
     </>
   );

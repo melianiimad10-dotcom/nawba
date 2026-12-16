@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { AuthenticatedUser } from '@workforce/shared';
+import type { AuthenticatedUser } from '@nawba/shared';
 import { OfflineSync } from '@/components/offline-sync';
 import { Topbar } from '@/components/topbar';
 import { useI18n } from '@/lib/i18n/client';
@@ -62,7 +62,7 @@ export function AppShell({
       />
 
       <div className="app-main" inert={navOpen}>
-        <OfflineSync />
+        {user.employeeId && <OfflineSync key={[user.id, user.organizationId, user.employeeId].join('.')} owner={{ userId: user.id, employeeId: user.employeeId, organizationId: user.organizationId }} />}
         <Topbar
           user={user}
           roleName={roleName}

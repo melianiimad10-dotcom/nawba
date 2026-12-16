@@ -11,14 +11,14 @@ const email = process.env.SEED_ADMIN_EMAIL;
 const password = process.env.SEED_ADMIN_PASSWORD;
 
 if (!email || !password) {
-  console.error(
-    'SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required for the smoke test.',
+  process.stderr.write(
+    'SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are required for the smoke test.\n',
   );
   process.exit(1);
 }
 
 const healthResponse = await fetch(`${baseUrl}/health`);
-console.log(`health=${healthResponse.status}`);
+process.stdout.write(`health=${healthResponse.status}\n`);
 if (!healthResponse.ok) {
   process.exit(1);
 }
@@ -28,7 +28,7 @@ const loginResponse = await fetch(`${baseUrl}/auth/login`, {
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ email, password }),
 });
-console.log(`login=${loginResponse.status}`);
+process.stdout.write(`login=${loginResponse.status}\n`);
 if (!loginResponse.ok) {
   process.exit(1);
 }
@@ -41,12 +41,12 @@ const dashboardResponse = await fetch(
     headers: { Authorization: `Bearer ${accessToken}` },
   },
 );
-console.log(`dashboard=${dashboardResponse.status}`);
+process.stdout.write(`dashboard=${dashboardResponse.status}\n`);
 if (!dashboardResponse.ok) {
   process.exit(1);
 }
 
 const dashboard = await dashboardResponse.json();
-console.log(
-  `employees=${dashboard.totalEmployees} rows=${dashboard.rows.length} present=${dashboard.present} late=${dashboard.late}`,
+process.stdout.write(
+  `employees=${dashboard.totalEmployees} rows=${dashboard.rows.length} present=${dashboard.present} late=${dashboard.late}\n`,
 );

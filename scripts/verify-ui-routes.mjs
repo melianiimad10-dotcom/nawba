@@ -57,8 +57,7 @@ const accounts = [
     email:
       process.env.SEED_EMPLOYEE_EMAIL ??
       'employee.demo@example.test',
-    password:
-      process.env.SEED_EMPLOYEE_PASSWORD ?? 'EmployeeDemo2026!',
+    password: process.env.SEED_EMPLOYEE_PASSWORD,
     ui: {
       page: ['/me', '/scan', '/offline'],
       redirect: [
@@ -95,7 +94,9 @@ const accounts = [
 
 async function login(account) {
   if (!account.email || !account.password) {
-    console.log(`${account.label}: skipped (credentials missing)`);
+    process.stdout.write(
+      `${account.label}: skipped (credentials missing)\n`,
+    );
     return null;
   }
 
@@ -109,7 +110,9 @@ async function login(account) {
   });
 
   if (!response.ok) {
-    console.log(`${account.label}: login=${response.status}`);
+    process.stdout.write(
+      `${account.label}: login=${response.status}\n`,
+    );
     return null;
   }
 
@@ -325,9 +328,11 @@ for (const route of ['/', '/dashboard', '/me']) {
   if (!pass) failures.push(result);
 }
 
-console.log(JSON.stringify({ results, failures }, null, 2));
+process.stdout.write(
+  `${JSON.stringify({ results, failures }, null, 2)}\n`,
+);
 
 if (failures.length > 0) {
-  console.error(`Unexpected results: ${failures.length}`);
+  process.stderr.write(`Unexpected results: ${failures.length}\n`);
   process.exitCode = 1;
 }

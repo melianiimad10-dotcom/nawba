@@ -4,7 +4,6 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 
 const EMPLOYEE_EMAIL = 'employee.demo@example.test';
-const EMPLOYEE_PASSWORD = 'EmployeeDemo2026!';
 
 /**
  * Runs against the local demo PostgreSQL database. It is intentionally
@@ -14,14 +13,21 @@ const EMPLOYEE_PASSWORD = 'EmployeeDemo2026!';
 describe('Demo runtime integration', () => {
   let app: INestApplication;
   let token = '';
+  let employeePassword = '';
 
   beforeAll(async () => {
     // ConfigModule.forRoot loads the root .env at import time, which points
-    // at port 5432. The demo stack uses port 55432, so override it before
-    // Nest instantiates PrismaClient.
-    process.env.DATABASE_URL =
-      process.env.DEMO_DATABASE_URL ??
-      'postgresql://workforce:workforce@localhost:55432/workforce?schema=public';
+    // at the development database. The demo stack is configured through
+    // DEMO_DATABASE_URL, so override it before Nest instantiates PrismaClient.
+    const demoDatabaseUrl = process.env.DEMO_DATABASE_URL;
+    const demoEmployeePassword = process.env.SEED_EMPLOYEE_PASSWORD;
+    if (!demoDatabaseUrl || !demoEmployeePassword) {
+      throw new Error(
+        'DEMO_DATABASE_URL and SEED_EMPLOYEE_PASSWORD are required to run the demo integration tests.',
+      );
+    }
+    employeePassword = demoEmployeePassword;
+    process.env.DATABASE_URL = demoDatabaseUrl;
 
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
@@ -56,7 +62,7 @@ describe('Demo runtime integration', () => {
       .post('/api/auth/login')
       .send({
         email: EMPLOYEE_EMAIL,
-        password: EMPLOYEE_PASSWORD,
+        password: employeePassword,
       })
       .expect(201);
 

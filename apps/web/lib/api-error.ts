@@ -1,7 +1,7 @@
 import type { Messages } from './i18n/messages';
 
-/** Translate HTTP failures consistently without displaying raw server errors. */
-export function apiErrorMessage(
+/** Maps HTTP error status codes from web BFF endpoints to localized messages. */
+export function resolveApiErrorMessage(
   status: number,
   errors: Messages['errors'],
   fallback: string,

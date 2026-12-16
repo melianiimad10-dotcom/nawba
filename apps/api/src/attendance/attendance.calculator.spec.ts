@@ -1,4 +1,4 @@
-import type { AttendanceEventType } from '@workforce/shared';
+import type { AttendanceEventType } from '@nawba/shared';
 import {
   attendanceEventWindow,
   calculateAttendance,

@@ -5,6 +5,7 @@ export * from './button-link';
 export * from './drawer';
 export * from './empty-state';
 export * from './field';
+export * from './form-feedback';
 export * from './icon-chip';
 export * from './page-header';
 export * from './panel';

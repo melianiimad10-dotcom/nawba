@@ -70,7 +70,8 @@ on account and QR administration endpoints. It is excluded from the
 default Jest suite and runs with:
 
 ```bash
-DATABASE_URL="postgresql://workforce:workforce@localhost:55432/workforce?schema=public" npm run test:integration
+# DEMO_DATABASE_URL is provided by .env or scripts/start-demo.ps1
+npm run test:integration
 ```
 
 The suite passed inside the combined run (8 tests); the standalone command

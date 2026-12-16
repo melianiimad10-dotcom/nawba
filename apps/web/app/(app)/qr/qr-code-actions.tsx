@@ -1,24 +1,17 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
-import { AlertCircle, RefreshCw } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { useI18n } from '@/lib/i18n/client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { AlertCircle, RefreshCw } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { FormFeedback } from '@/components/ui/form-feedback';
+import { resolveApiErrorMessage } from '@/lib/api-error';
+import { useI18n } from '@/lib/i18n/client';
+import type { Messages } from '@/lib/i18n/types';
 
-export function QrCodeActions({
-  branchId,
-  status,
-}: {
-  branchId: string;
-  status: string;
-}) {
+/** Action state and API handler for a branch QR code. */
+function useQrCodeActions(branchId: string, messages: Messages) {
   const router = useRouter();
-  const { messages } = useI18n();
   const t = messages.qr;
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,12 +29,18 @@ export function QrCodeActions({
 
       if (!response.ok) {
         setError(
-          apiErrorMessage(response.status, messages.errors, t.actionError),
+          resolveApiErrorMessage(
+            response.status,
+            messages.errors,
+            t.actionError,
+          ),
         );
         return;
       }
 
-      setNotice(action === 'refresh' ? t.refreshSuccess : t.disableSuccess);
+      setNotice(
+        action === 'refresh' ? t.refreshSuccess : t.disableSuccess,
+      );
       router.refresh();
     } catch {
       setError(messages.errors.network);
@@ -50,6 +49,20 @@ export function QrCodeActions({
     }
   }
 
+  return { pending, error, notice, act };
+}
+
+export function QrCodeActions({
+  branchId,
+  status,
+}: {
+  branchId: string;
+  status: string;
+}) {
+  const { messages } = useI18n();
+  const t = messages.qr;
+  const state = useQrCodeActions(branchId, messages);
+
   return (
     <div className="qr-code-actions stack">
       <div className="form-actions">
@@ -57,12 +70,12 @@ export function QrCodeActions({
           type="button"
           variant="primary"
           size="sm"
-          loading={pending === 'refresh'}
-          disabled={pending !== null}
+          loading={state.pending === 'refresh'}
+          disabled={state.pending !== null}
           leadingIcon={<RefreshCw size={16} aria-hidden="true" />}
-          onClick={() => act('refresh')}
+          onClick={() => state.act('refresh')}
         >
-          {pending === 'refresh' ? t.refreshing : t.refresh}
+          {state.pending === 'refresh' ? t.refreshing : t.refresh}
         </Button>
 
         {status === 'active' ? (
@@ -70,22 +83,17 @@ export function QrCodeActions({
             type="button"
             variant="danger"
             size="sm"
-            loading={pending === 'disable'}
-            disabled={pending !== null}
+            loading={state.pending === 'disable'}
+            disabled={state.pending !== null}
             leadingIcon={<AlertCircle size={16} aria-hidden="true" />}
-            onClick={() => act('disable')}
+            onClick={() => state.act('disable')}
           >
-            {pending === 'disable' ? t.disabling : t.disable}
+            {state.pending === 'disable' ? t.disabling : t.disable}
           </Button>
         ) : null}
       </div>
 
-      {notice ? (
-        <p className="alert alert-success" role="status">
-          {notice}
-        </p>
-      ) : null}
-      <FormFeedback error={error} />
+      <FormFeedback error={state.error} success={state.notice} />
     </div>
   );
 }

@@ -23,7 +23,8 @@ Required production variables:
 
 ```env
 NODE_ENV=production
-DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<database>?schema=public
+# Add the database user and password to this connection URL.
+DATABASE_URL=postgresql://<host>:5432/<database>?schema=public
 JWT_SECRET=<strong-random-secret>
 JWT_EXPIRES_IN=3600
 QR_TOKEN_SECRET=<strong-random-secret>   # optional; defaults to JWT_SECRET
@@ -69,7 +70,7 @@ demo seed in production; it refuses when `NODE_ENV=production`.
 
 ```bash
 node apps/api/dist/main.js
-npm run start -w @workforce/web
+npm run start -w @nawba/web
 ```
 
 Put both behind the reverse proxy. Terminate TLS at the proxy. Set

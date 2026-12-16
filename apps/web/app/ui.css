@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Workforce OS UI primitives
+   Nawba UI primitives
    Additive layer: legacy page classes remain until each page migrates.
    ========================================================================== */
 
@@ -89,7 +89,8 @@
   letter-spacing: -0.02em;
 }
 
-.ui-panel-description {
+.ui-panel-description,
+.ui-drawer-description {
   margin: 0;
   color: var(--wos-muted);
   font-size: var(--wos-text-sm);
@@ -426,6 +427,11 @@ html[lang^="ar"] .ui-badge {
 .ui-stat-top {
   position: relative;
   z-index: 1;
+}
+
+.ui-stat-top,
+.qr-branch-head,
+.kpi-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -794,12 +800,7 @@ html[lang^="ar"] .ui-badge {
   letter-spacing: -0.02em;
 }
 
-.ui-drawer-description {
-  margin: 0;
-  color: var(--wos-muted);
-  font-size: var(--wos-text-sm);
-  line-height: 1.55;
-}
+
 
 .ui-drawer-body {
   flex: 1;

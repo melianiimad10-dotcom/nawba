@@ -1,3 +1,4 @@
+import { assertActiveAccount } from './active-account';
 import {
   CanActivate,
   ExecutionContext,
@@ -44,9 +45,7 @@ export class JwtAuthGuard implements CanActivate {
       include: { userRoles: { include: { role: true } } },
     });
 
-    if (!dbUser || dbUser.status !== 'active') {
-      throw new UnauthorizedException('Invalid session');
-    }
+    assertActiveAccount(dbUser);
 
     if (
       (payload.tokenVersion ?? 0) !== (dbUser.tokenVersion ?? 0)

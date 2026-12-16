@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const path = require('node:path');
 const isDevelopment = process.env.NODE_ENV !== 'production';
+const isPackageBuild = process.env.WOS_PACKAGE_BUILD === '1';
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -16,13 +17,16 @@ const contentSecurityPolicy = [
 ].join('; ');
 
 const nextConfig = {
+  // Standalone workspace locks must not change the monorepo tracing boundary.
+  outputFileTracingRoot: path.resolve(__dirname, '../..'),
+  ...(process.env.WOS_WASMER_BUILD === '1' && { output: 'standalone' }),
   reactStrictMode: true,
   poweredByHeader: false,
-  ...(process.env.WOS_WASMER_BUILD === '1' && {
+  ...(isPackageBuild && {
     output: 'standalone',
-    outputFileTracingRoot: path.resolve(__dirname, '../..'),
+    distDir: '.next-package',
   }),
-  transpilePackages: ['@workforce/shared'],
+  transpilePackages: ['@nawba/shared'],
   eslint: {
     ignoreDuringBuilds: true,
   },

@@ -1,6 +1,6 @@
 'use client';
 
-import type { AttendanceStatus } from '@workforce/shared';
+import type { AttendanceStatus } from '@nawba/shared';
 import { Badge } from '@/components/ui/badge';
 import { useI18n } from '@/lib/i18n/client';
 import { statusTones } from '@/lib/format';

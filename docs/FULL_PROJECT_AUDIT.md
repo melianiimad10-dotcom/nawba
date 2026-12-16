@@ -1,4 +1,4 @@
-# Workforce OS — Full Project Audit
+# Nawba — Full Project Audit
 
 Date: 2026-11-08
 Scope: `apps/api`, `apps/web`, `packages/shared`, `prisma`, `docs`, tests.
@@ -98,8 +98,8 @@ build/test execution, and database verification.
   boundaries enforced.
 
 ### Phase C — Demo account
-- Seed `employee.demo@example.test` / `EmployeeDemo2026!` with the
-  employee role only, linked to a valid demo employee and branch.
+- Seed `employee.demo@example.test` (password from `SEED_EMPLOYEE_PASSWORD`)
+  with the employee role only, linked to a valid demo employee and branch.
 - Idempotently reset the account if it exists; never create it in
   production.
 - Add realistic attendance history and leave/overtime/correction sample

@@ -1,4 +1,4 @@
-import type { PayslipRecord } from '@workforce/shared';
+import type { PayslipRecord } from '@nawba/shared';
 import type { Locale } from '@/lib/i18n/locales';
 import { Panel, PanelHeader, PanelBody } from '@/components/ui/panel';
 import { EmptyState } from '@/components/ui/empty-state';

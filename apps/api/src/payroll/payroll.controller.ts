@@ -1,7 +1,6 @@
 import {
   Body,
   ConflictException,
-  Controller,
   Get,
   Module,
   NotFoundException,
@@ -9,22 +8,26 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
   payrollDraft,
   payrollMonth,
   type PayrollDraft,
-} from '@workforce/shared';
+} from '@nawba/shared';
 import { z } from 'zod';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import type { AuthUser } from '../common/auth/auth-user';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
+import {
+  ADMIN_ROLES,
+  CurrentUser,
+  ProtectedController,
+  Roles,
+  type AuthUser,
+} from '../common/auth';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { PrismaService } from '../prisma/prisma.service';
+import { AttendanceModule } from '../attendance/attendance.module';
+import { AttendanceService } from '../attendance/attendance.service';
+import { addDays } from '../attendance/attendance.time';
 import { calculatePay } from './calculation';
 
 const managers = ['accountant', 'company_admin', 'super_admin'] as const;
@@ -44,11 +47,10 @@ function dates(month: string) {
   return { gte: start, lt: end };
 }
 
-@Controller('payroll')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController('payroll')
 @Roles(...managers)
 export class PayrollController {
-  constructor(private readonly db: PrismaService) {}
+  constructor(private readonly db: PrismaService, private readonly attendance: AttendanceService) {}
 
   @Get('mine')
   @Roles(...managers, 'employee', 'branch_manager', 'hr_manager')
@@ -75,6 +77,7 @@ export class PayrollController {
     });
   }
 
+  /** Lists payroll slips for the month and, for managers, eligible full-time employees. */
   @Get()
   @Roles(...managers, 'employee', 'branch_manager', 'hr_manager')
   async list(
@@ -83,8 +86,9 @@ export class PayrollController {
   ) {
     const { organizationId } = user;
     const manager = managers.some((role) => user.roles.includes(role));
-    if (!manager && !user.employeeId)
+    if (!manager && !user.employeeId) {
       return { employees: [], slips: [], previous: [] };
+    }
     const slips = await this.db.payrollSlip.findMany({
       where: {
         organizationId,
@@ -108,10 +112,23 @@ export class PayrollController {
       },
     });
     if (!manager) return { employees: [], slips, previous: [] };
+    return this.loadManagerPayroll(organizationId, month, slips);
+  }
+
+  private async loadManagerPayroll(
+    organizationId: string,
+    month: string,
+    slips: Array<Record<string, unknown>>,
+  ) {
     const date = dates(month);
     const previousMonth = new Date(date.gte.getTime() - 1)
       .toISOString()
       .slice(0, 7);
+    const approvedLeaveWindow = {
+      status: 'approved' as const,
+      startDate: { lt: date.lt },
+      endDate: { gte: date.gte },
+    };
     const [previous, employees] = await Promise.all([
       this.db.payrollSlip.findMany({
         where: {
@@ -137,31 +154,34 @@ export class PayrollController {
             select: { minutes: true },
           },
           leaveRequests: {
-            where: {
-              status: 'approved',
-              startDate: { lt: date.lt },
-              endDate: { gte: date.gte },
-            },
+            where: approvedLeaveWindow,
             select: {
               startDate: true,
               endDate: true,
               leaveType: { select: { name: true } },
             },
           },
-          _count: {
-            select: {
-              attendanceSessions: {
-                where: {
-                  date,
-                  status: { in: ['absent', 'incomplete', 'missing_checkout'] },
-                },
-              },
-            },
-          },
         },
       }),
     ]);
-    return { employees, slips, previous };
+    const issues = await this.attendance.countPayrollIssues(
+      organizationId,
+      employees.map((e) => e.id),
+      `${month}-01`,
+      addDays(date.lt.toISOString().slice(0, 10), -1),
+    );
+    return {
+      employees: employees.map((e) => {
+        const attendanceIssues = issues.get(e.id) ?? 0;
+        return {
+          ...e,
+          attendanceIssues,
+          _count: { attendanceSessions: attendanceIssues },
+        };
+      }),
+      slips,
+      previous,
+    };
   }
 
   @Post('draft')
@@ -227,7 +247,7 @@ export class PayrollController {
   }
 
   @Post(':id/approve')
-  @Roles('company_admin', 'super_admin')
+  @Roles(...ADMIN_ROLES)
   async approve(
     @Param('id', ParseUUIDPipe) id: string,
     @Body(new ZodValidationPipe(approval)) body: z.infer<typeof approval>,
@@ -302,5 +322,5 @@ export class PayrollController {
   }
 }
 
-@Module({ controllers: [PayrollController] })
+@Module({ imports: [AttendanceModule], controllers: [PayrollController] })
 export class PayrollModule {}

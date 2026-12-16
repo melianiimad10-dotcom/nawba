@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Post } from '@nestjs/common';
 import {
   createOvertimeRequestSchema,
   decideRequestSchema,
@@ -15,66 +6,61 @@ import {
   type CreateOvertimeRequestInput,
   type DecideRequestInput,
   type ListOvertimeQuery,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { ALL_ROLES, CurrentUser, MANAGER_ROLES, ProtectedController, REQUESTER_ROLES, Roles, type AuthUser } from '../common/auth';
+import { UuidParam, ValidBody, ValidQuery } from '../common/pipes/request-params';
 import { OvertimeService } from './overtime.service';
 
-@Controller('overtime')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController('overtime')
 export class OvertimeController {
   constructor(private readonly overtimeService: OvertimeService) {}
 
+  /**
+   * List overtime requests visible to the caller.
+   * GET /api/overtime/requests
+   * Route policy accepts ALL_ROLES.
+   * @see listOvertimeQuerySchema for query parameter validation.
+   */
   @Get('requests')
-  @Roles(
-    'employee',
-    'branch_manager',
-    'hr_manager',
-    'company_admin',
-    'super_admin',
-    'accountant',
-  )
+  @Roles(...ALL_ROLES)
   listRequests(
-    @Query(new ZodValidationPipe(listOvertimeQuerySchema))
+    @ValidQuery(listOvertimeQuerySchema)
     query: ListOvertimeQuery,
     @CurrentUser() user: AuthUser,
   ) {
     return this.overtimeService.listRequests(query, user);
   }
 
+  /**
+   * Submit overtime for review without granting decision privileges.
+   * POST /api/overtime/requests
+   * Route policy accepts REQUESTER_ROLES.
+   * @see createOvertimeRequestSchema for request body validation.
+   */
   @Post('requests')
-  @Roles(
-    'employee',
-    'branch_manager',
-    'hr_manager',
-    'company_admin',
-    'super_admin',
-  )
+  @Roles(...REQUESTER_ROLES)
   createRequest(
-    @Body(new ZodValidationPipe(createOvertimeRequestSchema))
+    @ValidBody(createOvertimeRequestSchema)
     input: CreateOvertimeRequestInput,
     @CurrentUser() user: AuthUser,
   ) {
     return this.overtimeService.createRequest(input, user);
   }
 
+  /**
+   * Record the manager’s decision against a specific overtime request.
+   * POST /api/overtime/requests/:id/decision
+   * Route policy accepts MANAGER_ROLES.
+   * @see decideRequestSchema for request body validation.
+   */
   @Post('requests/:id/decision')
-  @Roles(
-    'branch_manager',
-    'hr_manager',
-    'company_admin',
-    'super_admin',
-  )
+  @Roles(...MANAGER_ROLES)
   decide(
-    @Param('id', new ParseUUIDPipe()) id: string,
-    @Body(new ZodValidationPipe(decideRequestSchema))
+    @UuidParam() overtimeRequestId: string,
+    @ValidBody(decideRequestSchema)
     input: DecideRequestInput,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.overtimeService.decide(id, input, user);
+    return this.overtimeService.decide(overtimeRequestId, input, user);
   }
 }

@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
-import { LanguageSwitcher } from '@/components/language-switcher';
+import { LanguageSelect } from '@/components/language-switcher';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
-import { I18nProvider } from '@/lib/i18n/client';
 import { getI18n } from '@/lib/i18n/server';
 import './globals.css';
 import './glass.css';
@@ -44,6 +43,7 @@ const spaceGrotesk = localFont({
 });
 
 const ibmPlexMono = localFont({
+  preload: false,
   src: [
     {
       path: './fonts/ibm-plex-mono-400-latin.woff2',
@@ -68,7 +68,7 @@ const ibmPlexMono = localFont({
 export const metadata: Metadata = {
   title: 'Nawba',
   icons: { icon: '/icons/icon-192.svg' },
-  description: 'Workforce management platform for Solution Maxi',
+  description: 'Nawba — workforce management platform for Solution Maxi',
 };
 
 export const viewport: Viewport = {
@@ -90,11 +90,9 @@ export default async function RootLayout({
       className={`${inter.variable} ${notoSansArabic.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable}`}
     >
       <body>
-        <I18nProvider locale={locale} messages={messages}>
-          <ServiceWorkerRegister />
-          {children}
-          <LanguageSwitcher />
-        </I18nProvider>
+        <ServiceWorkerRegister />
+        {children}
+        <LanguageSelect locale={locale} label={messages.language.label} />
       </body>
     </html>
   );

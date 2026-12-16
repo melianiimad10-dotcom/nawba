@@ -1,6 +1,8 @@
-# Workforce OS
+# Nawba
 
-Workforce management platform for Solution Maxi, with an architecture intended to remain modular and SaaS-ready.
+[Open Nawba](https://nawba.wasmer.app/login) · [GitHub](https://github.com/melianiimad10-dotcom/nawba)
+
+Nawba — workforce management platform for Solution Maxi, with an architecture intended to remain modular and SaaS-ready.
 
 ## Current implementation
 
@@ -84,7 +86,9 @@ Keep application code inside its workspace, shared contracts in
 
 1. Open this folder in Visual Studio Code.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env` and set local development values.
+3. Copy `.env.example` to `.env` and set local development values,
+   including `DATABASE_URL`, `JWT_SECRET` (32+ characters),
+   `SEED_ADMIN_PASSWORD`, and `SEED_EMPLOYEE_PASSWORD` (12+ characters each).
 4. Start PostgreSQL (Docker example below).
 5. Run `npm run prisma:generate`.
 6. Run `npm run prisma:migrate`.
@@ -101,14 +105,16 @@ The API runs at `http://localhost:3001/api` and the web app at
 ### Local PostgreSQL with Docker
 
 ```bash
+export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
 docker run --name workforce-postgres \
   -e POSTGRES_USER=workforce \
-  -e POSTGRES_PASSWORD=workforce \
+  -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
   -e POSTGRES_DB=workforce \
   -p 5432:5432 -d postgres:16
 ```
 
-These are local development credentials only. Do not use them in production.
+Then set `DATABASE_URL` in `.env` to match these values. These are local
+development credentials only; never reuse them in production.
 
 ### Demo login
 
@@ -119,7 +125,7 @@ password.
 The seed creates the employee demo account:
 
 - Email: `employee.demo@example.test`
-- Password: `EmployeeDemo2026!`
+- Password: the `SEED_EMPLOYEE_PASSWORD` value from your `.env`
 - Role: `employee` only
 - Employee: `SM-007`, Algiers branch
 
@@ -142,7 +148,8 @@ npm run typecheck
 npm run test:integration
 ```
 
-Requires the local demo PostgreSQL database on port 55432.
+Requires the local demo stack (`scripts/start-demo.ps1`), with
+`SEED_EMPLOYEE_PASSWORD` set in `.env`.
 
 ### Runtime verification scripts
 
@@ -181,7 +188,7 @@ Verified in this slice:
   branch/department editing, login rate limiting, reports, audit, and QR
   attendance.
 - `npx tsc --noEmit -p apps/api/tsconfig.json` — passed.
-- `npm run build -w @workforce/web` — passed; **44 route entries (35
+- `npm run build -w @nawba/web` — passed; **44 route entries (35
   static pages)**, including `/shifts`, `/offline`,
   `/manifest.webmanifest`, `/qr`, and `/scan`.
 - `npx tsc --noEmit -p apps/web/tsconfig.json` — passed.
@@ -196,8 +203,34 @@ Verified in this slice:
 - Browser UI runtime verification — verified: authenticated page smoke
   returned 200 for 12 pages.
 
+## Aperçu
+
+Tableau de bord opérationnel (KPI et présence), gestion des employés,
+pointage QR avec scan caméra, workflow de congés et exports CSV/Excel. Les
+détails visuels sont documentés dans `docs/UI_DESIGN_SYSTEM.md`.
+
+## Auteurs
+
+- Développement : équipe Nawba.
+- Client initial : Solution Maxi.
+- Licence : MIT (voir `LICENSE`).
+
 ## Important
 
 The open decisions in the PRD are not finalized. Do not assume production
 choices such as attendance hardware, hosting, payroll rules, or retention
 policies.
+
+### Audit checks
+
+Use Node 24 and run `npm ci` at the repository root, then `npm run prisma:generate`.
+The root lock resolves all workspaces for CI and production. The locks under
+`apps/api`, `apps/web` and `packages/shared` record independent resolutions
+for tooling that inspects each manifest separately. After changing dependencies,
+refresh the root lock first and run `npm install --prefix <workspace> --workspaces=false --package-lock-only --ignore-scripts`
+for each affected workspace. Keep the local shared package in its relative location.
+
+After `npm run build`, start the web server with `npm run start -w @nawba/web`.
+Run `node scripts/verify-login.mjs` from the root in another terminal.
+Set `WEB_APP_URL` to the deployed origin to repeat the HTML check after release.
+A local result does not measure hosting startup or public network latency.

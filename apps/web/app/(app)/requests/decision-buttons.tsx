@@ -1,19 +1,18 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
-import { Button } from '@/components/ui/button';
-import { useI18n } from '@/lib/i18n/client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { FormFeedback } from '@/components/ui/form-feedback';
+import { resolveApiErrorMessage } from '@/lib/api-error';
+import { useI18n } from '@/lib/i18n/client';
+import type { Messages } from '@/lib/i18n/types';
 
 type Kind = 'correction' | 'leave' | 'overtime';
 
-export function DecisionButtons({ kind, id }: { kind: Kind; id: string }) {
+/** Decision state and API handler for one pending request. */
+function useDecisionRequest(kind: Kind, id: string, messages: Messages) {
   const router = useRouter();
-  const { messages } = useI18n();
   const t = messages.requests;
   const [note, setNote] = useState('');
   const [pending, setPending] = useState<string | null>(null);
@@ -37,7 +36,9 @@ export function DecisionButtons({ kind, id }: { kind: Kind; id: string }) {
       });
 
       if (!response.ok) {
-        setError(apiErrorMessage(response.status, messages.errors, t.error));
+        setError(
+          resolveApiErrorMessage(response.status, messages.errors, t.error),
+        );
         return;
       }
 
@@ -50,41 +51,54 @@ export function DecisionButtons({ kind, id }: { kind: Kind; id: string }) {
     }
   }
 
+  return { note, setNote, pending, error, success, decide };
+}
+
+export function DecisionButtons({
+  kind,
+  id,
+}: {
+  kind: Kind;
+  id: string;
+}) {
+  const { messages } = useI18n();
+  const t = messages.requests;
+  const state = useDecisionRequest(kind, id, messages);
+
   return (
     <div className="decision-actions">
       <input
         className="decision-note"
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
+        value={state.note}
+        onChange={(event) => state.setNote(event.target.value)}
         placeholder={t.note}
         aria-label={t.note}
         maxLength={500}
-        disabled={pending !== null}
+        disabled={state.pending !== null}
       />
       <div className="form-actions">
         <Button
           type="button"
           variant="primary"
           size="sm"
-          loading={pending === 'approve'}
-          disabled={pending !== null}
-          onClick={() => decide('approve')}
+          loading={state.pending === 'approve'}
+          disabled={state.pending !== null}
+          onClick={() => state.decide('approve')}
         >
-          {pending === 'approve' ? messages.common.saving : t.approve}
+          {state.pending === 'approve' ? messages.common.saving : t.approve}
         </Button>
         <Button
           type="button"
           variant="danger"
           size="sm"
-          loading={pending === 'reject'}
-          disabled={pending !== null}
-          onClick={() => decide('reject')}
+          loading={state.pending === 'reject'}
+          disabled={state.pending !== null}
+          onClick={() => state.decide('reject')}
         >
-          {pending === 'reject' ? messages.common.saving : t.reject}
+          {state.pending === 'reject' ? messages.common.saving : t.reject}
         </Button>
       </div>
-      <FormFeedback success={success} />
-      <FormFeedback error={error} />
+      <FormFeedback error={state.error} success={state.success} />
     </div>
   );
 }

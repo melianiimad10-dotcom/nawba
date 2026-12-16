@@ -14,6 +14,6 @@ if (next === source) {
 }
 
 writeFileSync(envPath, next, 'utf8');
-console.log(
-  'JWT_SECRET rotated. Restart the API and sign in again.',
+process.stdout.write(
+  'JWT_SECRET rotated. Restart the API and sign in again.\n',
 );

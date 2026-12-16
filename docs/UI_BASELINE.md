@@ -18,11 +18,11 @@ No application source code was changed during Phase 0.
 
 | Command | Result |
 | --- | --- |
-| `npm run build -w @workforce/shared` | exit `0` |
+| `npm run build -w @nawba/shared` | exit `0` |
 | `npx tsc --noEmit -p apps/web/tsconfig.json` | exit `0` |
 | `npm run test:web` | 3 suites, 29 tests passed |
 | `npm test` | 26 suites, 216 tests passed |
-| `npm run build -w @workforce/web` | exit `0`, 44 route entries (35 static pages) |
+| `npm run build -w @nawba/web` | exit `0`, 44 route entries (35 static pages) |
 | `node scripts/verify-web-pages.mjs` | admin: 12 pages, all `200` |
 | `node scripts/verify-ui-routes.mjs` | 58 checks, 57 passed, 1 known failure |
 

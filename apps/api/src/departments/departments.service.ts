@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CreateDepartmentInput,
   UpdateDepartmentInput,
-} from '@workforce/shared';
-import { AuditService } from '../audit/audit.service';
+} from '@nawba/shared';
+import { AuditService, auditActor } from '../audit/audit.service';
 import { assertBranchAccess } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
@@ -34,8 +34,7 @@ export class DepartmentsService {
     await this.audit.record({
       organizationId: department.organizationId,
       branchId: department.branchId,
-      actorUserId: user.userId,
-      actorRole: user.roles.join(','),
+      ...auditActor(user),
       action: 'department.created',
       entityType: 'department',
       entityId: department.id,
@@ -108,8 +107,7 @@ export class DepartmentsService {
     await this.audit.record({
       organizationId: department.organizationId,
       branchId: department.branchId,
-      actorUserId: user.userId,
-      actorRole: user.roles.join(','),
+      ...auditActor(user),
       action: 'department.updated',
       entityType: 'department',
       entityId: department.id,

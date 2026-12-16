@@ -1,4 +1,4 @@
-import type { AuthenticatedUser } from '@workforce/shared';
+import type { AuthenticatedUser } from '@nawba/shared';
 import type { Messages } from './i18n/messages';
 import {
   canApproveRequests,
@@ -53,7 +53,8 @@ export function navGroupLabel(
   return labels[group];
 }
 
-export function buildNavItems(
+/** Dashboard, self-service, and approval entries. */
+function overviewItems(
   user: AuthenticatedUser,
   nav: Messages['nav'],
 ): NavItem[] {
@@ -90,8 +91,29 @@ export function buildNavItems(
     });
   }
 
-  if (user.employeeId || user.roles.some(role => ['accountant','company_admin','super_admin'].includes(role))) {
-    items.push({ href: '/payroll', label: nav.payroll, hint: nav.payroll, icon: 'reports', group: 'operations' });
+  return items;
+}
+
+/** Payroll, reports, attendance, shift, QR, and scan entries. */
+function operationsItems(
+  user: AuthenticatedUser,
+  nav: Messages['nav'],
+): NavItem[] {
+  const items: NavItem[] = [];
+
+  if (
+    user.employeeId ||
+    user.roles.some((role) =>
+      ['accountant', 'company_admin', 'super_admin'].includes(role),
+    )
+  ) {
+    items.push({
+      href: '/payroll',
+      label: nav.payroll,
+      hint: nav.payroll,
+      icon: 'reports',
+      group: 'operations',
+    });
   }
 
   if (canViewReports(user)) {
@@ -144,6 +166,16 @@ export function buildNavItems(
     });
   }
 
+  return items;
+}
+
+/** Directory, branch, and account-management entries. */
+function organizationItems(
+  user: AuthenticatedUser,
+  nav: Messages['nav'],
+): NavItem[] {
+  const items: NavItem[] = [];
+
   if (canViewEmployeeDirectory(user)) {
     items.push(
       {
@@ -174,6 +206,17 @@ export function buildNavItems(
   }
 
   return items;
+}
+
+export function buildNavItems(
+  user: AuthenticatedUser,
+  nav: Messages['nav'],
+): NavItem[] {
+  return [
+    ...overviewItems(user, nav),
+    ...operationsItems(user, nav),
+    ...organizationItems(user, nav),
+  ];
 }
 
 export function findCurrentNavItem(

@@ -1,7 +1,7 @@
-# Workforce OS — Claude Code Instructions
+# Nawba — Claude Code Instructions
 
 ## Project context
-Build Workforce OS for the initial client, Solution Maxi, following `docs/PRD.md`.
+Build Nawba for the initial client, Solution Maxi, following `docs/PRD.md`.
 
 ## Mandatory workflow
 1. Read `docs/PRD.md` completely before making changes.

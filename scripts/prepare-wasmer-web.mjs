@@ -13,8 +13,8 @@ function run(args, env = process.env) {
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
-run(['run', 'build', '-w', '@workforce/shared']);
-run(['run', 'build', '-w', '@workforce/web'], { ...process.env, WOS_WASMER_BUILD: '1' });
+run(['run', 'build', '-w', '@nawba/shared']);
+run(['run', 'build', '-w', '@nawba/web'], { ...process.env, WOS_WASMER_BUILD: '1' });
 
 const web = join(root, 'apps', 'web');
 const build = join(web, '.next');
@@ -37,6 +37,6 @@ renameSync(standalone, runtime);
 for (const entry of ['apps', 'packages', 'prisma', 'docs', 'scripts', 'node_modules', 'package-lock.json']) {
   rmSync(join(root, entry), { recursive: true, force: true });
 }
-writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'workforce-wasmer-web', version: '0.1.0', private: true }) + '\n');
+writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'nawba-wasmer-web', version: '0.1.0', private: true }) + '\n');
 mkdirSync(join(root, 'node_modules'));
 console.log('Standalone web runtime ready:', join(runtime, 'apps', 'web', 'server.js'));

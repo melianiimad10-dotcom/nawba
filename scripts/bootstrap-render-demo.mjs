@@ -14,7 +14,7 @@ try {
     await db.$transaction(async tx => {
       await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(712615)`;
       if (await tx.organization.count()) return;
-      const org = await tx.organization.create({data: {name:'Workforce OS Demo', language:'fr'}});
+      const org = await tx.organization.create({data: {name:'Nawba Demo', language:'fr'}});
       const organizationId = org.id;
       const branch = await tx.branch.create({data: {organizationId, name:'Alger'}});
       const employee = await tx.employee.create({data: {

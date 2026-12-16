@@ -1,29 +1,23 @@
+import { getWriteMessages, validationError } from '@/lib/proxy';
 import { NextResponse } from 'next/server';
-import { loginSchema } from '@workforce/shared';
+import { loginSchema } from '@nawba/shared';
 import { apiFetch, ApiError } from '@/lib/api';
 import { SESSION_COOKIE } from '@/lib/constants';
-import { getMessages } from '@/lib/i18n/messages';
-import { getLocale } from '@/lib/i18n/server';
-import { isSameOrigin } from '@/lib/security';
 
+/**
+ * Create an HTTP-only session from the API response. Only the public
+ * user data belongs in the JSON body. Check origin before issuing the
+ * cookie to avoid signing a visitor into a different account.
+ */
 export async function POST(request: Request) {
-  const messages = getMessages(await getLocale());
-
-  if (!isSameOrigin(request)) {
-    return NextResponse.json(
-      { message: messages.errors.forbidden },
-      { status: 403 },
-    );
-  }
+  const messages = await getWriteMessages(request);
+  if (messages instanceof NextResponse) return messages;
 
   const body = await request.json().catch(() => null);
   const parsed = loginSchema.safeParse(body);
 
   if (!parsed.success) {
-    return NextResponse.json(
-      { message: messages.errors.validation },
-      { status: 400 },
-    );
+    return validationError(messages);
   }
 
   try {

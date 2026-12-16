@@ -1,12 +1,11 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
+import { useState } from 'react';
 import { Copy, Download } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ButtonLink } from '@/components/ui/button-link';
+import { FormFeedback } from '@/components/ui/form-feedback';
 import { useI18n } from '@/lib/i18n/client';
-import { useState } from 'react';
 
 export function QrLinkActions({
   scanUrl,
@@ -60,19 +59,16 @@ export function QrLinkActions({
             download={fileName}
             variant="secondary"
             size="sm"
-            leadingIcon={<Download size={16} aria-hidden="true" />}
+            leadingIcon={
+              <Download size={16} aria-hidden="true" />
+            }
           >
             {t.download}
           </ButtonLink>
         ) : null}
       </div>
 
-      {notice ? (
-        <p className="alert alert-success" role="status">
-          {notice}
-        </p>
-      ) : null}
-      <FormFeedback error={error} />
+      <FormFeedback error={error} success={notice} />
     </div>
   );
 }

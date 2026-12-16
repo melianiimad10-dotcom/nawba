@@ -1,14 +1,8 @@
+import { ROLE_NAMES } from '../role-names';
 import { z } from 'zod';
 import { uuidSchema } from './common';
 
-export const roleNameSchema = z.enum([
-  'super_admin',
-  'company_admin',
-  'branch_manager',
-  'hr_manager',
-  'accountant',
-  'employee',
-]);
+export const roleNameSchema = z.enum(ROLE_NAMES);
 
 export type RoleName = z.infer<typeof roleNameSchema>;
 

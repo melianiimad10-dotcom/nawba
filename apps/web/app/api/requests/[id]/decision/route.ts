@@ -1,8 +1,7 @@
-import { NextResponse } from 'next/server';
-import { decideRequestSchema } from '@workforce/shared';
+import { decideRequestSchema } from '@nawba/shared';
 import { getMessages } from '@/lib/i18n/messages';
 import { getLocale } from '@/lib/i18n/server';
-import { proxyJson } from '@/lib/proxy';
+import { proxyJson, validationError } from '@/lib/proxy';
 
 const PATHS: Record<string, string> = {
   correction: '/api/attendance/corrections',
@@ -34,10 +33,7 @@ export async function POST(
     !PATHS[kind] ||
     (action !== 'approve' && action !== 'reject')
   ) {
-    return NextResponse.json(
-      { message: messages.errors.validation },
-      { status: 400 },
-    );
+    return validationError(messages);
   }
 
   const parsed = decideRequestSchema.safeParse({
@@ -46,10 +42,7 @@ export async function POST(
   });
 
   if (!parsed.success) {
-    return NextResponse.json(
-      { message: messages.errors.validation },
-      { status: 400 },
-    );
+    return validationError(messages);
   }
 
   const { id } = await context.params;

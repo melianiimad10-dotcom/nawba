@@ -1,88 +1,92 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Get, Post } from '@nestjs/common';
 import {
   qrScanQuerySchema,
   qrScanSchema,
   type QrScanInput,
   type QrScanQuery,
-} from '@workforce/shared';
-import type { AuthUser } from '../common/auth/auth-user';
-import { CurrentUser } from '../common/auth/current-user.decorator';
-import { JwtAuthGuard } from '../common/auth/jwt-auth.guard';
-import { Roles } from '../common/auth/roles.decorator';
-import { RolesGuard } from '../common/auth/roles.guard';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+} from '@nawba/shared';
+import { CurrentUser, MANAGER_ROLES, ProtectedController, REQUESTER_ROLES, Roles, type AuthUser } from '../common/auth';
+import { UuidParam, ValidBody, ValidQuery } from '../common/pipes/request-params';
+import { QrScanListService } from './qr-scan-list.service';
+import { QrScanService } from './qr-scan.service';
 import { QrService } from './qr.service';
 
-export const QR_ADMIN_ROLES = [
-  'branch_manager',
-  'hr_manager',
-  'company_admin',
-  'super_admin',
-] as const;
-
-export const QR_SCAN_ROLES = [
-  'employee',
-  'branch_manager',
-  'hr_manager',
-  'company_admin',
-  'super_admin',
-] as const;
-
-@Controller()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@ProtectedController()
 export class QrController {
-  constructor(private readonly qrService: QrService) {}
+  constructor(
+    private readonly qrService: QrService,
+    private readonly scanService: QrScanService,
+    private readonly listService: QrScanListService,
+  ) {}
 
+  /**
+   * List branch codes available to the current manager.
+   * GET /api/qr-codes
+   * Route policy accepts MANAGER_ROLES.
+   */
   @Get('qr-codes')
-  @Roles(...QR_ADMIN_ROLES)
+  @Roles(...MANAGER_ROLES)
   listCodes(@CurrentUser() user: AuthUser) {
     return this.qrService.listCodes(user);
   }
 
+  /**
+   * Issue a replacement code for the branch identified in the URL.
+   * POST /api/qr-codes/:branchId/refresh
+   * Route policy accepts MANAGER_ROLES.
+   */
   @Post('qr-codes/:branchId/refresh')
-  @Roles(...QR_ADMIN_ROLES)
+  @Roles(...MANAGER_ROLES)
   refresh(
-    @Param('branchId', new ParseUUIDPipe()) branchId: string,
+    @UuidParam('branchId') branchId: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.qrService.refresh(branchId, user);
   }
 
+  /**
+   * Stop accepting a branch code without removing scan history.
+   * POST /api/qr-codes/:branchId/disable
+   * Route policy accepts MANAGER_ROLES.
+   */
   @Post('qr-codes/:branchId/disable')
-  @Roles(...QR_ADMIN_ROLES)
+  @Roles(...MANAGER_ROLES)
   disable(
-    @Param('branchId', new ParseUUIDPipe()) branchId: string,
+    @UuidParam('branchId') branchId: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.qrService.disable(branchId, user);
   }
 
+  /**
+   * Inspect scan history using the validated filters.
+   * GET /api/qr-scans
+   * Route policy accepts MANAGER_ROLES.
+   * @see qrScanQuerySchema for query parameter validation.
+   */
   @Get('qr-scans')
-  @Roles(...QR_ADMIN_ROLES)
+  @Roles(...MANAGER_ROLES)
   listScans(
-    @Query(new ZodValidationPipe(qrScanQuerySchema))
+    @ValidQuery(qrScanQuerySchema)
     query: QrScanQuery,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.qrService.listScans(query, user);
+    return this.listService.listScans(query, user);
   }
 
+  /**
+   * Resolve the attendance action server-side from the submitted scan.
+   * POST /api/attendance/qr/scan
+   * Route policy accepts REQUESTER_ROLES.
+   * @see qrScanSchema for request body validation.
+   */
   @Post('attendance/qr/scan')
-  @Roles(...QR_SCAN_ROLES)
+  @Roles(...REQUESTER_ROLES)
   scan(
-    @Body(new ZodValidationPipe(qrScanSchema))
+    @ValidBody(qrScanSchema)
     input: QrScanInput,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.qrService.scan(input, user);
+    return this.scanService.scan(input, user);
   }
 }

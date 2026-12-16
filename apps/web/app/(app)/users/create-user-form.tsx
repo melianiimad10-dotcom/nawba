@@ -1,44 +1,31 @@
 'use client';
 
-import { FormFeedback } from '@/components/ui/form-feedback';
-
-import { apiErrorMessage } from '@/lib/api-error';
-
-import { Button } from '@/components/ui/button';
-import { useI18n } from '@/lib/i18n/client';
-import { interpolate } from '@/lib/i18n/interpolate';
-import { MANAGEABLE_ROLES } from '@/lib/user-roles';
-import type {
-  BranchListItem,
-  CreateUserResponse,
-  EmployeeListItem,
-} from '@workforce/shared';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import type { BranchListItem, CreateUserResponse, EmployeeListItem } from '@nawba/shared';
+import { SubmitActions } from '@/components/ui/submit-actions';
+import { resolveApiErrorMessage } from '@/lib/api-error';
+import { interpolate } from '@/lib/i18n/interpolate';
+import { useI18n } from '@/lib/i18n/client';
+import type { Messages } from '@/lib/i18n/types';
+import { CreateUserFields, type CreateUserDraft } from './create-user-fields';
 
-export function CreateUserForm({
-  branches,
-  employees,
-}: {
-  branches: BranchListItem[];
-  employees: EmployeeListItem[];
-}) {
-  const router = useRouter();
-  const { messages } = useI18n();
-  const t = messages.users;
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [form, setForm] = useState({
+function emptyDraft(branches: BranchListItem[]): CreateUserDraft {
+  return {
     email: '',
     fullName: '',
     password: '',
     branchId: branches[0]?.id ?? '',
     employeeId: '',
-    roleNames: ['employee'] as string[],
-  });
+    roleNames: ['employee'],
+  };
+}
 
-  function update(field: keyof typeof form, value: string) {
+/** Draft state and field handlers for the account creation form. */
+function useCreateUserDraft(branches: BranchListItem[], employees: EmployeeListItem[]) {
+  const [form, setForm] = useState<CreateUserDraft>(() => emptyDraft(branches));
+
+  function update(field: keyof CreateUserDraft, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
@@ -60,14 +47,29 @@ export function CreateUserForm({
     }));
   }
 
+  const reset = () => setForm(emptyDraft(branches));
+  return { form, update, toggleRole, selectEmployee, reset };
+}
+
+/** Submit state and API handler for account creation. */
+function useCreateUserSubmit(
+  getForm: () => CreateUserDraft,
+  reset: () => void,
+  messages: Messages,
+) {
+  const router = useRouter();
+  const t = messages.users;
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
+    const form = getForm();
     if (form.roleNames.length === 0) {
       setError(messages.errors.validation);
       return;
     }
-
     setPending(true);
     setError(null);
     setSuccess(null);
@@ -85,16 +87,14 @@ export function CreateUserForm({
           roleNames: form.roleNames,
         }),
       });
-
       if (!response.ok) {
         setError(
           response.status === 409
             ? t.emailTaken
-            : apiErrorMessage(response.status, messages.errors, t.errorCreate),
+            : resolveApiErrorMessage(response.status, messages.errors, t.errorCreate),
         );
         return;
       }
-
       const result = (await response.json()) as CreateUserResponse;
       setSuccess(
         result.temporaryPassword
@@ -103,14 +103,7 @@ export function CreateUserForm({
             })
           : t.created,
       );
-      setForm({
-        email: '',
-        fullName: '',
-        password: '',
-        branchId: branches[0]?.id ?? '',
-        employeeId: '',
-        roleNames: ['employee'],
-      });
+      reset();
       router.refresh();
     } catch {
       setError(t.connection);
@@ -119,101 +112,35 @@ export function CreateUserForm({
     }
   }
 
+  return { pending, error, success, onSubmit };
+}
+
+/** Form for provisioning a new user account with roles and optional employee link. */
+export function CreateUserForm({
+  branches,
+  employees,
+}: {
+  branches: BranchListItem[];
+  employees: EmployeeListItem[];
+}) {
+  const { messages } = useI18n();
+  const t = messages.users;
+  const draft = useCreateUserDraft(branches, employees);
+  const submit = useCreateUserSubmit(() => draft.form, draft.reset, messages);
+
   return (
-    <form className="form form-grid" onSubmit={onSubmit}>
-      <label className="field">
-        <span>{t.fullName}</span>
-        <input
-          value={form.fullName}
-          onChange={(event) => update('fullName', event.target.value)}
-          required
-          minLength={2}
-          disabled={pending}
-        />
-      </label>
-      <label className="field">
-        <span>{t.email}</span>
-        <input
-          dir="ltr"
-          type="email"
-          value={form.email}
-          onChange={(event) => update('email', event.target.value)}
-          required
-          disabled={pending}
-        />
-      </label>
-      <label className="field">
-        <span>{t.password}</span>
-        <input
-          dir="ltr"
-          type="password"
-          value={form.password}
-          onChange={(event) => update('password', event.target.value)}
-          minLength={12}
-          placeholder={t.passwordHint}
-          disabled={pending}
-        />
-      </label>
-      <label className="field">
-        <span>{t.branch}</span>
-        <select
-          value={form.branchId}
-          onChange={(event) => update('branchId', event.target.value)}
-          disabled={pending}
-        >
-          <option value="">{messages.common.notAvailable}</option>
-          {branches.map((branch) => (
-            <option key={branch.id} value={branch.id}>
-              {branch.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>{t.employee}</span>
-        <select
-          value={form.employeeId}
-          onChange={(event) => selectEmployee(event.target.value)}
-          disabled={pending}
-        >
-          <option value="">{t.unlinked}</option>
-          {employees.map((employee) => (
-            <option key={employee.id} value={employee.id}>
-              {employee.fullName} ({employee.employeeNumber})
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="field">
-        <span>{t.roles}</span>
-        <div className="role-grid">
-          {MANAGEABLE_ROLES.map((role) => (
-            <label key={role}>
-              <input
-                type="checkbox"
-                checked={form.roleNames.includes(role)}
-                onChange={() => toggleRole(role)}
-                disabled={pending}
-              />
-              {messages.roles[role]}
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div className="form-actions">
-        <Button
-          type="submit"
-          variant="primary"
-          loading={pending}
-          disabled={pending}
-        >
-          {pending ? t.creating : t.createButton}
-        </Button>
-      </div>
-
-      <FormFeedback error={error} />
-      <FormFeedback success={success} />
+    <form className="form form-grid" onSubmit={submit.onSubmit}>
+      <CreateUserFields
+        form={draft.form}
+        branches={branches}
+        employees={employees}
+        pending={submit.pending}
+        onUpdate={draft.update}
+        onSelectEmployee={draft.selectEmployee}
+        onToggleRole={draft.toggleRole}
+        messages={messages}
+      />
+      <SubmitActions size="md" submit={submit} saving={t.creating} label={t.createButton} />
     </form>
   );
 }

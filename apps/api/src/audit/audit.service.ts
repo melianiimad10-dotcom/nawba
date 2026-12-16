@@ -4,7 +4,7 @@ import type {
   AuditLogDto,
   AuditLogQuery,
   PagedResult,
-} from '@workforce/shared';
+} from '@nawba/shared';
 import { resolveAccessScope } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
@@ -21,6 +21,16 @@ export interface AuditInput {
   before?: Prisma.InputJsonValue;
   after?: Prisma.InputJsonValue;
   metadata?: Prisma.InputJsonValue;
+}
+
+/** Capture the acting account and all current roles at the time of a change. */
+export function auditActor(user: AuthUser) {
+  return { actorUserId: user.userId, actorRole: user.roles.join(',') };
+}
+
+/** Use the target branch for audit scope even when the actor manages several. */
+export function auditScope(user: AuthUser, organizationId: string, branchId: string) {
+  return { organizationId, branchId, ...auditActor(user) };
 }
 
 @Injectable()

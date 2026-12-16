@@ -57,6 +57,7 @@ export interface PayrollEmployee {
     endDate: string;
     leaveType: { name: string };
   }[];
+  attendanceIssues: number;
   _count: { attendanceSessions: number };
 }
 export interface PayrollMonthView {

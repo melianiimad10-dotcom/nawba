@@ -1,27 +1,3 @@
-import {
-  AlertCircle,
-  BarChart3,
-  Check,
-  Clock3,
-  MapPin,
-  ScanLine,
-} from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
-import { ButtonLink } from '@/components/ui/button-link';
-import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader } from '@/components/ui/page-header';
-import { Panel, PanelHeader } from '@/components/ui/panel';
-import { StatCard } from '@/components/ui/stat-card';
-import { WorkdayHeader } from '@/components/workday-header';
-import { apiFetch } from '@/lib/api';
-import {
-  formatDateTime,
-  formatMinutes,
-  formatTime,
-  statusTones,
-} from '@/lib/format';
-import { getI18n } from '@/lib/i18n/server';
-import { getSessionToken, requireUser } from '@/lib/session';
 import type {
   LeaveBalanceDto,
   LeaveRequestDto,
@@ -32,49 +8,47 @@ import type {
   NotificationDto,
   OvertimeRequestDto,
   PagedResult,
-} from '@workforce/shared';
+} from '@nawba/shared';
+import { MapPin, ScanLine } from '@/components/icons';
+import { WorkdayHeader } from '@/components/workday-header';
+import { ButtonLink } from '@/components/ui/button-link';
+import { PageHeader } from '@/components/ui/page-header';
+import { apiFetch } from '@/lib/api';
+import { getI18n } from '@/lib/i18n/server';
+import type { Locale, Messages } from '@/lib/i18n/types';
+import { getSessionToken, requireUser } from '@/lib/session';
 import { PaymentHistory, type HistorySlip } from '../payroll/payment-history';
-import { MarkAllReadButton } from './mark-all-read-button';
-import { MeTabs, type MeTab } from './me-tabs';
 import {
-  AttendanceHistoryPanel,
-  duration,
-  emptyPage,
-  LeaveRequestsPanel,
-  OvertimeRequestsPanel,
-} from './page-sections';
-import { SelfAttendanceActions } from './self-attendance-actions';
+  MeHistoryPanel,
+  MeLeavePanel,
+  MeNotificationsPanel,
+  MeOvertimePanel,
+  MeStatsGrid,
+  MeTodayPanel,
+} from './me-panels';
+import { MeTabs, type MeTab } from './me-tabs';
 import { SelfProfileForm } from './self-profile-form';
 
-export default async function MePage() {
-  const user = await requireUser();
-  const token = await getSessionToken();
-  const { messages, locale } = await getI18n();
-  const t = messages.me;
+function emptyPage<T>(): PagedResult<T> {
+  return { items: [], total: 0, page: 1, pageSize: 20 };
+}
 
-  if (!user.employeeId) {
-    return (
-      <div className="stack">
-        <PageHeader
-          eyebrow={t.eyebrow}
-          title={t.notLinkedTitle}
-          description={t.notLinkedHint}
-        />
-        <div className="alert alert-danger" role="alert">
-          {t.notLinkedHint}
-        </div>
-      </div>
-    );
+async function safeLoad<T>(
+  path: string,
+  token: string,
+  fallback: T,
+): Promise<T> {
+  try {
+    return await apiFetch<T>(path, {}, token);
+  } catch {
+    return fallback;
   }
+}
 
-  async function load<T>(path: string, fallback: T): Promise<T> {
-    try {
-      return await apiFetch<T>(path, {}, token);
-    } catch {
-      return fallback;
-    }
-  }
-
+async function loadWorkspaceData(
+  user: Awaited<ReturnType<typeof requireUser>>,
+  token: string,
+) {
   const fallbackProfile: MyProfileDto = {
     user: {
       id: user.id,
@@ -87,7 +61,6 @@ export default async function MePage() {
     },
     employee: null,
   };
-
   const fallbackStats: MyAttendanceStatsDto = {
     from: '',
     to: '',
@@ -100,7 +73,6 @@ export default async function MePage() {
     totalLateMinutes: 0,
     totalEarlyLeaveMinutes: 0,
   };
-
   const [
     profile,
     today,
@@ -113,144 +85,126 @@ export default async function MePage() {
     notifications,
     payslips,
   ] = await Promise.all([
-    load<MyProfileDto>('/api/me/profile', fallbackProfile),
-    load<MyAttendanceDayDto | null>('/api/me/attendance/today', null),
-    load<MyAttendanceDayDto[]>('/api/me/attendance', []),
-    load<MyAttendanceStatsDto>('/api/me/attendance/stats', fallbackStats),
-    load<LeaveBalanceDto[]>('/api/leave/balances', []),
-    load<LeaveTypeDto[]>('/api/leave/types', []),
-    load<PagedResult<LeaveRequestDto>>(
-      '/api/leave/requests?pageSize=20',
-      emptyPage<LeaveRequestDto>(),
-    ),
-    load<PagedResult<OvertimeRequestDto>>(
-      '/api/overtime/requests?pageSize=20',
-      emptyPage<OvertimeRequestDto>(),
-    ),
-    load<PagedResult<NotificationDto>>(
-      '/api/notifications?unreadOnly=true&pageSize=5',
-      emptyPage<NotificationDto>(),
-    ),
-    load<HistorySlip[] | null>('/api/payroll/mine', null),
+    safeLoad('/api/me/profile', token, fallbackProfile),
+    safeLoad<MyAttendanceDayDto | null>('/api/me/attendance/today', token, null),
+    safeLoad<MyAttendanceDayDto[]>('/api/me/attendance', token, []),
+    safeLoad('/api/me/attendance/stats', token, fallbackStats),
+    safeLoad<LeaveBalanceDto[]>('/api/leave/balances', token, []),
+    safeLoad<LeaveTypeDto[]>('/api/leave/types', token, []),
+    safeLoad('/api/leave/requests?pageSize=20', token, emptyPage<LeaveRequestDto>()),
+    safeLoad('/api/overtime/requests?pageSize=20', token, emptyPage<OvertimeRequestDto>()),
+    safeLoad('/api/notifications?unreadOnly=true&pageSize=5', token, emptyPage<NotificationDto>()),
+    safeLoad<HistorySlip[] | null>('/api/payroll/mine', token, null),
   ]);
-
-  const employee = profile.employee;
-
-  if (!employee) {
-    return (
-      <div className="stack">
-        <PageHeader
-          eyebrow={t.eyebrow}
-          title={t.notLinkedTitle}
-          description={t.notLinkedHint}
-        />
-        <div className="alert alert-danger" role="alert">
-          {t.notLinkedHint}
-        </div>
-      </div>
-    );
-  }
-
-  const requestLabels = {
-    pending: t.pending,
-    approved: t.approved,
-    rejected: t.rejected,
-    cancelled: t.cancelled,
+  return {
+    profile,
+    today,
+    history,
+    stats,
+    balances,
+    leaveTypes,
+    leaveRequests,
+    overtimeRequests,
+    notifications,
+    payslips,
   };
+}
 
-  const historyPanel = (
-    <AttendanceHistoryPanel
-      t={t}
-      history={history}
-      user={user}
-      locale={locale}
-      messages={messages}
-    />
-  );
-
-  const leavePanel = (
-    <LeaveRequestsPanel
-      t={t}
-      leaveRequests={leaveRequests}
-      leaveTypes={leaveTypes}
-      balances={balances}
-      requestLabels={requestLabels}
-    />
-  );
-
-  const overtimePanel = (
-    <OvertimeRequestsPanel
-      t={t}
-      overtimeRequests={overtimeRequests}
-      messages={messages}
-      requestLabels={requestLabels}
-    />
-  );
-
-  const notificationsPanel = (
-    <Panel>
-      <PanelHeader
-        title={t.notificationsTitle}
-        description={t.notificationsHint}
-        actions={<MarkAllReadButton />}
+/** Compact notice shown when the account is not linked to an employee record. */
+function MeNotLinked({ t }: { t: Messages['me'] }) {
+  return (
+    <div className="stack">
+      <PageHeader
+        eyebrow={t.eyebrow}
+        title={t.notLinkedTitle}
+        description={t.notLinkedHint}
       />
-      {notifications.items.length === 0 ? (
-        <EmptyState title={t.noNotifications} />
-      ) : (
-        <ul className="me-notifications">
-          {notifications.items.map((notification) => {
-            const kind =
-              t.notificationKinds[
-                notification.kind as keyof typeof t.notificationKinds
-              ] ?? notification.kind;
-
-            return (
-              <li className="me-notification" key={notification.id}>
-                <span className="me-notification-dot" aria-hidden="true" />
-                <div>
-                  <p className="me-notification-kind">{kind}</p>
-                  <p className="muted">
-                    {formatDateTime(
-                      notification.createdAt,
-                      user.timezone,
-                      locale,
-                    )}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
+      <div className="alert alert-danger" role="alert">
+        {t.notLinkedHint}
+      </div>
+    </div>
   );
+}
 
-  const tabs: MeTab[] = [
+/** Builds the self-service tabs with their panel content. */
+function buildMeTabs(
+  data: Awaited<ReturnType<typeof loadWorkspaceData>>,
+  user: Awaited<ReturnType<typeof requireUser>>,
+  locale: Locale,
+  messages: Messages,
+): MeTab[] {
+  const t = messages.me;
+  return [
     {
       id: 'history',
       label: t.historyTitle,
-      count: history.length,
-      content: historyPanel,
+      count: data.history.length,
+      content: (
+        <MeHistoryPanel
+          history={data.history}
+          timezone={user.timezone}
+          locale={locale}
+          messages={messages}
+        />
+      ),
     },
     {
       id: 'leave',
       label: t.leaveTitle,
-      count: leaveRequests.total,
-      content: leavePanel,
+      count: data.leaveRequests.total,
+      content: (
+        <MeLeavePanel
+          balances={data.balances}
+          leaveTypes={data.leaveTypes}
+          leaveRequests={data.leaveRequests}
+          messages={messages}
+        />
+      ),
     },
     {
       id: 'overtime',
       label: t.overtimeTitle,
-      count: overtimeRequests.total,
-      content: overtimePanel,
+      count: data.overtimeRequests.total,
+      content: (
+        <MeOvertimePanel
+          overtimeRequests={data.overtimeRequests}
+          messages={messages}
+        />
+      ),
     },
     {
       id: 'notifications',
       label: t.notificationsTitle,
-      count: notifications.total,
-      content: notificationsPanel,
+      count: data.notifications.total,
+      content: (
+        <MeNotificationsPanel
+          notifications={data.notifications}
+          timezone={user.timezone}
+          locale={locale}
+          messages={messages}
+        />
+      ),
     },
   ];
+}
+
+/** Renders the employee workspace header, panels, and payroll history. */
+function MeWorkspace({
+  data,
+  user,
+  locale,
+  messages,
+}: {
+  data: Awaited<ReturnType<typeof loadWorkspaceData>>;
+  user: Awaited<ReturnType<typeof requireUser>>;
+  locale: Locale;
+  messages: Messages;
+}) {
+  const t = messages.me;
+  const employee = data.profile.employee;
+  const employeeId = user.employeeId;
+  if (!employee || !employeeId) return null;
+  const tabs = buildMeTabs(data, user, locale, messages);
 
   return (
     <div className="stack me-workspace">
@@ -260,7 +214,7 @@ export default async function MePage() {
         description={[employee.jobTitle, employee.department?.name]
           .filter(Boolean)
           .join(' · ')}
-        date={today?.date}
+        date={data.today?.date}
         locale={locale}
         meta={
           <>
@@ -288,81 +242,50 @@ export default async function MePage() {
           </>
         }
       />
-
-      <Panel className="me-today">
-        <PanelHeader
-          title={t.todayTitle}
-          description={today ? t.todayHint : undefined}
-          actions={
-            today && (
-              <Badge tone={statusTones[today.status]} dot>
-                {messages.status[today.status]}
-              </Badge>
-            )
-          }
-        />
-        {today ? (
-          <>
-            <dl className="me-today-grid">
-              <div className="me-metric">
-                <dt>{t.checkIn}</dt>
-                <dd>{formatTime(today.checkInAt, user.timezone, locale)}</dd>
-              </div>
-              <div className="me-metric">
-                <dt>{t.checkOut}</dt>
-                <dd>{formatTime(today.checkOutAt, user.timezone, locale)}</dd>
-              </div>
-              <div className="me-metric">
-                <dt>{t.worked}</dt>
-                <dd>{formatMinutes(today.workedMinutes, messages.common)}</dd>
-              </div>
-              <div className="me-metric">
-                <dt>{t.late}</dt>
-                <dd>{formatMinutes(today.lateMinutes, messages.common)}</dd>
-              </div>
-            </dl>
-            <SelfAttendanceActions today={today} />
-          </>
-        ) : (
-          <p className="alert alert-danger" role="alert">
-            {messages.errors.generic}
-          </p>
-        )}
-      </Panel>
-
-      <section className="me-stats" aria-label={t.statsTitle}>
-        <StatCard
-          label={t.presentDays}
-          value={stats.presentDays}
-          tone="success"
-          icon={<Check size={20} aria-hidden="true" />}
-        />
-        <StatCard
-          label={t.lateDays}
-          value={stats.lateDays}
-          tone="warning"
-          icon={<Clock3 size={20} aria-hidden="true" />}
-        />
-        <StatCard
-          label={t.absentDays}
-          value={stats.absentDays}
-          tone="danger"
-          icon={<AlertCircle size={20} aria-hidden="true" />}
-        />
-        <StatCard
-          label={t.totalWorked}
-          value={duration(stats.totalWorkedMinutes, messages.common)}
-          tone="neutral"
-          icon={<BarChart3 size={20} aria-hidden="true" />}
-        />
-      </section>
-
+      <MeTodayPanel
+        today={data.today}
+        timezone={user.timezone}
+        locale={locale}
+        messages={messages}
+        owner={{
+          userId: user.id,
+          employeeId,
+          organizationId: user.organizationId,
+        }}
+      />
+      <MeStatsGrid stats={data.stats} messages={messages} />
       <MeTabs tabs={tabs} ariaLabel={t.title} />
-      {payslips ? (
-        <PaymentHistory slips={payslips} locale={locale} />
+      {data.payslips ? (
+        <PaymentHistory slips={data.payslips} locale={locale} />
       ) : (
         <p role="alert">{messages.errors.generic}</p>
       )}
     </div>
+  );
+}
+
+/** Employee self-service home page displaying attendance, requests, notifications, and payslips. */
+export default async function MePage() {
+  const user = await requireUser();
+  const token = await getSessionToken();
+  const { messages, locale } = await getI18n();
+  const t = messages.me;
+
+  if (!user.employeeId) {
+    return <MeNotLinked t={t} />;
+  }
+
+  const data = await loadWorkspaceData(user, token ?? '');
+  if (!data.profile.employee) {
+    return <MeNotLinked t={t} />;
+  }
+
+  return (
+    <MeWorkspace
+      data={data}
+      user={user}
+      locale={locale}
+      messages={messages}
+    />
   );
 }
