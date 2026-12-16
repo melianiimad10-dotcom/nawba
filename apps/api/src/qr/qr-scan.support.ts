@@ -40,7 +40,7 @@ export async function requireQrEmployee(
 }
 
 export async function resolveQrNextAction(
-  prisma: PrismaService,
+  prisma: Pick<Prisma.TransactionClient, 'attendanceEvent'>,
   employeeId: string,
   window: { date: string; start: Date; end: Date },
 ): Promise<{

@@ -53,3 +53,9 @@ export type QrScanActionInput = z.infer<typeof qrScanActionSchema>;
 export type QrScanResultInput = z.infer<typeof qrScanResultSchema>;
 export type QrScanInput = z.infer<typeof qrScanSchema>;
 export type QrScanQuery = z.infer<typeof qrScanQuerySchema>;
+
+const nfcDigest = z.string().regex(/^[a-f0-9]{64}$/);
+export const nfcBranchSchema = z.object({ branchId: uuidSchema, digest: nfcDigest.nullable() }).strict();
+export const nfcScanSchema = z.object({ digest: nfcDigest, requestId: uuidSchema }).strict();
+export type NfcScan = z.infer<typeof nfcScanSchema>;
+export type NfcBranch = z.infer<typeof nfcBranchSchema>;

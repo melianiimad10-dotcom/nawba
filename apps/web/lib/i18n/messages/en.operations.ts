@@ -69,7 +69,7 @@ export const enOperations = {
   },
   qr: {
     eyebrow: 'Attendance',
-    title: 'Branch QR codes',
+    title: 'Branch QR / NFC codes',
     subtitle: 'Issue and manage the branch check-in QR code.',
     activeCodes: 'Active codes',
     disabledCodes: 'Disabled codes',
@@ -115,9 +115,8 @@ export const enOperations = {
     reason: 'Reason',
     occurredAt: 'Time',
     emptyScans: 'No scans recorded yet.',
-    scanTitle: 'Scan the branch QR code',
-    scanHint:
-      'Open the code shown at your branch entrance and scan it, or paste the token.',
+    scanTitle: 'Scan the branch QR / NFC code',
+    scanHint: 'Start NFC and tap the branch tag to clock in or out automatically, or scan the QR code.',
     cameraStart: 'Scan with the camera',
     cameraRetry: 'Try the camera again',
     cameraClose: 'Close scanner',

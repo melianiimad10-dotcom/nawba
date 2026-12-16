@@ -90,7 +90,15 @@ model Organization {
   @@map("organizations")
 }
 
+model BranchNfc {
+  branchId String @id @map("branch_id") @db.Uuid
+  digest String @unique @db.Char(64)
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  @@map("branch_nfc")
+}
+
 model Branch {
+  nfc BranchNfc?
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @db.Uuid
   name           String   @db.VarChar(120)

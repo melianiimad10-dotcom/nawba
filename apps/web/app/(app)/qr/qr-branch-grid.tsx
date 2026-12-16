@@ -1,3 +1,4 @@
+import { NfcPanel } from '@/components/nfc-panel';
 import type { QrCodeDto } from '@nawba/shared';
 import { QrCode } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
@@ -104,6 +105,7 @@ function QrBranchCard({
             svg={code.svg}
             fileName={`qr-${code.branchId}.svg`}
           />
+          <NfcPanel branchId={code.branchId} />
           <div className="qr-branch-actions">
             <QrCodeActions branchId={code.branchId} status={code.status} />
           </div>

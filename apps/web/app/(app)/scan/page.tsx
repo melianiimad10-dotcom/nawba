@@ -1,3 +1,4 @@
+import { NfcPanel } from '@/components/nfc-panel';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader } from '@/components/ui/page-header';
 import { Panel } from '@/components/ui/panel';
@@ -26,6 +27,7 @@ export default async function ScanPage() {
         />
       ) : (
         <Panel>
+          <NfcPanel />
           <ScanPanel />
         </Panel>
       )}
