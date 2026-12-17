@@ -21,3 +21,4 @@ export * from './types/user';
 export * from './types/workforce';
 export * from './types/qr';
 export * from './schemas/payroll';
+export * from './hr';

@@ -1,3 +1,4 @@
+import {HRController} from './hr/hr.controller';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AttendanceModule } from './attendance/attendance.module';
@@ -21,6 +22,7 @@ import { ShiftsModule } from './shifts/shifts.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
+  controllers: [HRController],
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
