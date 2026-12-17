@@ -28,7 +28,7 @@
   padding: var(--wos-space-5) var(--wos-space-4) var(--wos-space-4);
   overflow: hidden;
   border-inline-end: 1px solid var(--wos-glass-border-strong);
-  background: linear-gradient(168deg, #0b141d, #080d14 66%);
+  background: var(--sidebar);
   color: var(--wos-ink);
   box-shadow: inset -1px 0 0 var(--wos-border);
   backdrop-filter: none;
@@ -248,7 +248,7 @@
   min-height: var(--wos-topbar-height);
   padding: 12px clamp(16px, 3vw, 36px);
   border-bottom: 1px solid var(--wos-glass-border);
-  background: rgba(8, 13, 20, .88);
+  background: rgba(255, 253, 247, .96);
   box-shadow: inset 0 -1px 0 var(--wos-glass-highlight);
   backdrop-filter: blur(14px);
 }
@@ -514,7 +514,7 @@
 }
 
 .command-palette::backdrop {
-  background: rgba(3, 8, 13, .72);
+  background: rgba(10, 43, 39, .42);
   backdrop-filter: blur(3px);
 }
 
@@ -660,7 +660,7 @@
     inset: 0;
     z-index: 45;
     display: block;
-    background: rgba(3, 8, 13, .72);
+    background: rgba(10, 43, 39, .42);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--wos-motion-fast) ease;

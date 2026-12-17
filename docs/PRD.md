@@ -4,7 +4,6 @@
 **Version:** 1.0  
 **Status:** Initial Product Specification  
 **Product Type:** Workforce Management & Business Operations Platform  
-**Initial Client:** Solution Maxi  
 **Target Users:** 30–100 employees  
 **Target Branches:** 2–5  
 **Development Tool:** Claude Code
@@ -17,7 +16,7 @@
 
 Nawba is a comprehensive, modular Workforce Management and Business Operations platform designed to manage employees, attendance, working hours, overtime, schedules, leave requests, operational tasks, and workforce analytics.
 
-The platform will initially be deployed for Solution Maxi, with an architecture designed to support multiple companies and future SaaS commercialization.
+The platform is designed to support multiple companies and future SaaS commercialization.
 
 The system must provide centralized management across multiple branches through Web, Mobile, and Desktop-compatible interfaces.
 
@@ -696,9 +695,9 @@ It must not independently approve leave, modify attendance, change salaries, or 
 
 ---
 
-# 18. SOLUTION MAXI BUSINESS OPERATIONS (FUTURE PHASE)
+# 18. BUSINESS OPERATIONS (FUTURE PHASE)
 
-The architecture should support future integration with Solution Maxi operations.
+The architecture should support future integration with business operations.
 
 Potential modules:
 
@@ -1081,7 +1080,6 @@ Recommended initial defaults:
 - Languages: Arabic, French, English.
 - Currency: DZD.
 - Timezone: Africa/Algiers.
-- Initial deployment: Solution Maxi.
 - Architecture: Modular and SaaS-ready.
 - CCTV: Separate future security subsystem.
 
@@ -1091,7 +1089,7 @@ Recommended initial defaults:
 
 Nawba is a scalable, multi-branch workforce management platform that centralizes employee management, attendance, working hours, overtime, leave, scheduling, reporting, and future business operations.
 
-The first objective is to deliver a reliable MVP for Solution Maxi.
+The first objective is to deliver a reliable MVP.
 
 The long-term objective is to evolve Nawba into a complete, commercially viable workforce management SaaS product.
 

@@ -3,7 +3,6 @@
 export const frCore = {
   common: {
     appName: 'Nawba',
-    companyName: 'Solution Maxi',
     loading: 'Chargement…',
     refresh: 'Actualiser',
     refreshing: 'Actualisation…',

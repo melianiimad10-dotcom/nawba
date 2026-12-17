@@ -10,29 +10,9 @@
   padding: clamp(20px, 2.6vw, 36px);
   border: 1px solid var(--wos-glass-border-strong);
   border-radius: var(--wos-radius-2xl);
-  background: radial-gradient(ellipse at var(--calendar-light, 84%) 40%, #10303d, transparent 55%), var(--wos-surface-1);
+  background: linear-gradient(105deg, #fffef9, #fff5df);
   box-shadow: inset 0 1px 0 var(--wos-glass-highlight);
   overflow: hidden;
-}
-
-[dir="rtl"] .workday-hero {
-  --calendar-light: 16%;
-}
-
-.workday-hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background-image: linear-gradient(var(--wos-glass-border) 1px, transparent 1px), linear-gradient(90deg, var(--wos-glass-border) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: linear-gradient(to left, #0009, transparent 62%);
-  pointer-events: none;
-  content: "";
-}
-
-[dir="rtl"] .workday-hero::before {
-  mask-image: linear-gradient(to right, #0009, transparent 62%);
 }
 
 .workday-hero .ui-page-header {
@@ -151,7 +131,7 @@ html[lang="ar"] .workday-hero h1 {
   align-items: center;
   justify-items: center;
   overflow: hidden;
-  background: linear-gradient(135deg, #22333f, var(--wos-surface-1) 82%);
+  background: linear-gradient(135deg, #fffdf5, white);
   box-shadow: inset 0 0 0 1px var(--wos-control-border);
   transform: translateZ(2px);
 }
@@ -234,22 +214,4 @@ html[lang="ar"] .workday-hero h1 {
   .workday-hero h1 { font-size: clamp(1.4rem, 5.7vw, 2rem); }
   .desk-calendar { grid-area: 1 / 2; --calendar-width: clamp(78px, 21vw, 120px); }
   .desk-calendar-month, .desk-calendar-weekday { font-size: max(9px, calc(var(--calendar-width) * .074)); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .workday-hero::after {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(0deg, transparent 45%, var(--wos-glass-tint) 50%, transparent 55%);
-    pointer-events: none;
-    content: "";
-    animation: console-sweep 4.5s var(--wos-ease-out) 1 both;
-  }
-}
-
-@keyframes console-sweep {
-  from { transform: translateY(-75%); opacity: 0; }
-  25%, 65% { opacity: 1; }
-  to { transform: translateY(75%); opacity: 0; }
 }

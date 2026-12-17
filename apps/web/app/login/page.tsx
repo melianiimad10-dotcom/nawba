@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { ShieldCheck } from 'lucide-react';
 import { BrandMark, BrandWordmark } from '@/components/brand';
 import { LanguageSelect } from '@/components/language-switcher';
 import { getI18n } from '@/lib/i18n/server';
@@ -46,10 +45,6 @@ export default async function LoginPage() {
           <p>{t.subtitle}</p>
           <LoginForm t={t} />
         </div>
-        <footer>
-          <ShieldCheck size={17} aria-hidden="true" />
-          {t.workspace} <bdi>{messages.common.companyName}</bdi>
-        </footer>
       </section>
       <aside className="welcome-view">
         <Image src="/clock-in.webp" alt="" priority unoptimized fill />
