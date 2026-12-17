@@ -40,6 +40,7 @@ export const frCore = {
   nav: {
     dashboard: 'Tableau de bord',
     attendance: 'Présence',
+    hr: 'Gestion RH',
     employees: 'Employés',
     branches: 'Agences',
     users: 'Comptes',

@@ -40,6 +40,7 @@ export const arCore = {
   nav: {
     dashboard: 'لوحة التحكم',
     attendance: 'الحضور',
+    hr: 'الموارد البشرية',
     employees: 'الموظفون',
     branches: 'الفروع',
     users: 'الحسابات',

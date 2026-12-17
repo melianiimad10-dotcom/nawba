@@ -1,3 +1,4 @@
+import { canManageHR } from '@nawba/shared';
 import type { AuthenticatedUser } from '@nawba/shared';
 import type { Messages } from './i18n/messages';
 import {
@@ -40,10 +41,7 @@ export const navGroupOrder: NavGroupId[] = [
   'organization',
 ];
 
-export function navGroupLabel(
-  group: NavGroupId,
-  nav: Messages['nav'],
-): string {
+export function navGroupLabel(group: NavGroupId, nav: Messages['nav']): string {
   const labels: Record<NavGroupId, string> = {
     overview: nav.groupOverview,
     operations: nav.groupOperations,
@@ -80,6 +78,15 @@ function overviewItems(
       group: 'overview',
     });
   }
+
+  if (canManageHR(user))
+    items.push({
+      href: '/hr',
+      label: nav.hr,
+      hint: nav.hr,
+      icon: 'users',
+      group: 'overview',
+    });
 
   if (canApproveRequests(user)) {
     items.push({
@@ -226,8 +233,6 @@ export function findCurrentNavItem(
   return [...items]
     .sort((a, b) => b.href.length - a.href.length)
     .find(
-      (item) =>
-        pathname === item.href ||
-        pathname.startsWith(`${item.href}/`),
+      (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
     );
 }

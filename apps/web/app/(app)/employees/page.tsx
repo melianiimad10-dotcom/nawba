@@ -1,3 +1,4 @@
+import { canManageHR } from '@nawba/shared';
 import type {
   BranchListItem,
   EmployeeListItem,
@@ -34,12 +35,14 @@ function employeeStatusTone(
 function EmployeeRow({
   employee,
   branches,
+  showHR,
   showPayments,
   locale,
   messages,
 }: {
   employee: EmployeeListItem;
   branches: BranchListItem[];
+  showHR: boolean;
   showPayments: boolean;
   locale: Locale;
   messages: Messages;
@@ -60,7 +63,15 @@ function EmployeeRow({
         <div className="person">
           <Avatar name={employee.fullName} size="sm" />
           <div>
-            <p className="person-name">{employee.fullName}</p>
+            <p className="person-name">
+              {showHR ? (
+                <Link href={`/hr?employee=${employee.id}`}>
+                  {employee.fullName}
+                </Link>
+              ) : (
+                employee.fullName
+              )}
+            </p>
             <p className="person-meta">
               <bdi>{employee.employeeNumber}</bdi>
             </p>
@@ -70,9 +81,7 @@ function EmployeeRow({
       <td>{employee.branch.name}</td>
       <td>{employee.department?.name ?? messages.common.notAvailable}</td>
       <td>{employee.jobTitle ?? messages.common.notAvailable}</td>
-      <td>
-        {typeLabels[employee.employmentType] ?? employee.employmentType}
-      </td>
+      <td>{typeLabels[employee.employmentType] ?? employee.employmentType}</td>
       <td>
         <Badge tone={employeeStatusTone(employee.status)} dot>
           {statusLabel}
@@ -93,12 +102,14 @@ function EmployeeRow({
 function EmployeesTable({
   employees,
   branches,
+  showHR,
   showPayments,
   locale,
   messages,
 }: {
   employees: EmployeeListItem[];
   branches: BranchListItem[];
+  showHR: boolean;
   showPayments: boolean;
   locale: Locale;
   messages: Messages;
@@ -125,6 +136,7 @@ function EmployeesTable({
               key={employee.id}
               employee={employee}
               branches={branches}
+              showHR={showHR}
               showPayments={showPayments}
               locale={locale}
               messages={messages}
@@ -144,6 +156,7 @@ export default async function EmployeesPage() {
   }
   const token = await getSessionToken();
   const { messages, locale } = await getI18n();
+  const showHR = canManageHR(user);
   const showPayments = user.roles.some((role) =>
     ['company_admin', 'super_admin', 'accountant'].includes(role),
   );
@@ -200,6 +213,7 @@ export default async function EmployeesPage() {
           <EmployeesTable
             employees={employees}
             branches={branches}
+            showHR={showHR}
             showPayments={showPayments}
             locale={locale}
             messages={messages}
