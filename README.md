@@ -2,7 +2,7 @@
 
 [Open Nawba](https://nawba.wasmer.app/login) · [GitHub](https://github.com/melianiimad10-dotcom/nawba)
 
-Nawba — workforce management platform for Solution Maxi, with an architecture intended to remain modular and SaaS-ready.
+Nawba — workforce management platform, with an architecture intended to remain modular and SaaS-ready.
 
 ## Current implementation
 
@@ -212,7 +212,6 @@ détails visuels sont documentés dans `docs/UI_DESIGN_SYSTEM.md`.
 ## Auteurs
 
 - Développement : équipe Nawba.
-- Client initial : Solution Maxi.
 - Licence : MIT (voir `LICENSE`).
 
 ## Important

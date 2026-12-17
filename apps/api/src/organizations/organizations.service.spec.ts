@@ -30,15 +30,15 @@ describe('OrganizationsService', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('creates an organization', async () => {
-    create.mockResolvedValue({ id: 'org-1', name: 'Solution Maxi' });
+    create.mockResolvedValue({ id: 'org-1', name: 'Nawba' });
 
     await expect(
       service.create({
-        name: 'Solution Maxi',
+        name: 'Nawba',
         timezone: 'Africa/Algiers',
         language: 'ar',
       }),
-    ).resolves.toEqual({ id: 'org-1', name: 'Solution Maxi' });
+    ).resolves.toEqual({ id: 'org-1', name: 'Nawba' });
   });
 
   it('throws when the organization is missing', async () => {

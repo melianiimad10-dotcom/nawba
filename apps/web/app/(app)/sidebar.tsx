@@ -125,7 +125,6 @@ function SidebarBrand({
         <p className="brand-name">
           <BrandWordmark name={messages.common.appName} />
         </p>
-        <p className="brand-sub">{messages.common.companyName}</p>
       </div>
       <button
         ref={closeRef}

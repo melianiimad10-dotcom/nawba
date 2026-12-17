@@ -3,7 +3,6 @@
 export const enCore = {
   common: {
     appName: 'Nawba',
-    companyName: 'Solution Maxi',
     loading: 'Loading…',
     refresh: 'Refresh',
     refreshing: 'Refreshing…',

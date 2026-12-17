@@ -3,7 +3,6 @@
 export const arCore = {
   common: {
     appName: 'Nawba',
-    companyName: 'Solution Maxi',
     loading: 'جارٍ التحميل…',
     refresh: 'تحديث',
     refreshing: 'جارٍ التحديث…',

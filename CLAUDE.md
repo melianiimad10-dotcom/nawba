@@ -1,7 +1,7 @@
 # Nawba — Claude Code Instructions
 
 ## Project context
-Build Nawba for the initial client, Solution Maxi, following `docs/PRD.md`.
+Build Nawba following `docs/PRD.md`.
 
 ## Mandatory workflow
 1. Read `docs/PRD.md` completely before making changes.

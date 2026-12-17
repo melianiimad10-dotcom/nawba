@@ -10,7 +10,7 @@ to run in production and requires `ALLOW_DEMO_SEED=true`.
 | Email | `employee.demo@example.test` |
 | Password | `SEED_EMPLOYEE_PASSWORD` (from `.env`) |
 | Role | `employee` only |
-| Organization | Solution Maxi |
+| Organization | Nawba |
 | Branch | Algiers (فرع الجزائر العاصمة) |
 | Employee number | `SM-007` |
 | Job title | Demo Employee |

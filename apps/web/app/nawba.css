@@ -11,13 +11,6 @@
   letter-spacing: -0.065em;
   text-transform: none;
 }
-.sidebar {
-  background: linear-gradient(160deg, #0a2829, #080f15 65%);
-}
-.sidebar .nav-link.is-active {
-  background: #103835;
-  color: #abf7de;
-}
 .sidebar .brand-mark {
   width: 44px;
   height: 44px;
@@ -38,13 +31,12 @@
 }
 .welcome-desk {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   padding: clamp(18px, 2.7vw, 56px) clamp(25px, 4vw, 80px);
   gap: clamp(16px, 4vh, 40px);
 }
 .welcome header,
 .welcome-logo,
-.welcome footer,
 .welcome .ui-button-label {
   display: flex;
   align-items: center;
@@ -81,15 +73,6 @@
   text-transform: none;
   background: transparent;
   cursor: pointer;
-}
-.welcome footer {
-  justify-content: center;
-  font-size: 0.82rem;
-  color: #5b706c;
-  gap: 6px;
-}
-.welcome footer bdi {
-  font-weight: 650;
 }
 .signin {
   width: min(100%, clamp(408px, 30vw, 490px));
@@ -342,7 +325,208 @@ html[lang='ar'] .welcome :is(h1, h2) {
   .welcome h1 {
     font-size: 2rem;
   }
-  .welcome footer {
-    padding: 6px;
+}
+
+/* Shared workspace styling. The public sign-in illustration sets the palette. */
+:root {
+  --pine: #005850;
+  --apricot: #ed883d;
+  --paper: #fffdf7;
+  --pine-fill: linear-gradient(105deg, #00685d, var(--pine));
+}
+.sidebar {
+  background: var(--paper);
+  box-shadow: none;
+}
+.sidebar .brand-wordmark {
+  display: inline-block;
+  color: var(--pine);
+  font-size: 1.85rem;
+}
+.sidebar-brand { gap: 10px; }
+.sidebar .nav-link {
+  border-radius: var(--wos-radius-md);
+  padding-inline: 13px;
+}
+.sidebar .nav-link.is-active {
+  background: var(--pine-fill);
+  border-color: transparent;
+  color: #fffdf7;
+  box-shadow: var(--wos-shadow-brand);
+}
+.sidebar .nav-link.is-active small { color: #d8f3e9; }
+.sidebar .nav-link.is-active::after {
+  inset-inline-start: auto;
+  inset-inline-end: 11px;
+  inset-block: 0;
+  margin-block: auto;
+  background: #ffaf61;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.nav-group-label, .sidebar-foot-label, .topbar-kicker, .ui-eyebrow,
+.ui-stat-label, .kpi-label, .qr-branch-kicker, .eyebrow {
+  font-weight: 650;
+  font-size: .73rem;
+  letter-spacing: .065em;
+}
+.nav-group-label { color: #5b736d; }
+.topbar .language-switcher-inline,
+.topbar .command-trigger,
+.topbar .user-menu-trigger {
+  border-radius: 999px;
+  background: white;
+  border-color: var(--wos-border);
+}
+.topbar .language-switcher-inline select {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: .85rem;
+}
+.topbar .avatar { background: #e1f2eb; color: var(--pine); }
+.ui-page-header h1 {
+  font-weight: 700;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ui-page-header h1::after {
+  content: '';
+  display: inline-block;
+  vertical-align: top;
+  margin-inline-start: .14em;
+  margin-block-start: .04em;
+  width: .65em;
+  height: .65em;
+  background: center / contain no-repeat url('/icons/rays.svg');
+}
+[dir='rtl'] .ui-page-header h1::after { transform: scaleX(-1); }
+.ui-page-header-description { font-size: .94rem; }
+.app-shell :is(.ui-panel,.panel,.card,.ui-stat-card,.kpi,.qr-branch-card),
+.offline-card {
+  background: white;
+  border: 1px solid var(--wos-border);
+  border-radius: var(--wos-radius-lg);
+  box-shadow: var(--wos-shadow-sm);
+}
+.app-shell :is(.panel,.card,.ui-panel,.ui-stat-card,.kpi)::before { content: none; }
+.app-shell :is(.ui-button-primary,.button-primary):not(:disabled) {
+  background: var(--pine-fill);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--wos-shadow-brand);
+}
+.app-shell :is(.ui-button-primary,.button-primary):hover:not(:disabled) {
+  background: #004a43;
+}
+.app-shell :is(.ui-button-secondary,.button-ghost) { background: white; }
+.app-shell :is(.ui-button-secondary,.button-ghost):hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--pine);
+}
+.app-shell :is(.ui-button,.button) {
+  border-radius: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app-shell :is(.field,.ui-field,.date-picker) :is(input:not([type='checkbox'],[type='radio']),select,textarea) {
+  background-color: white;
+  border-color: var(--wos-control-border);
+  box-shadow: var(--wos-shadow-xs);
+  border-radius: 12px;
+  color: var(--wos-ink);
+}
+.app-shell :is(.field,.ui-field,.date-picker) :is(input,textarea,select):focus {
+  outline: 3px solid #00645920;
+  border-color: var(--pine);
+}
+.app-shell :is(.table,.ui-table) th {
+  color: #395c55;
+  background: #f1f7f3;
+  font-weight: 650;
+  letter-spacing: .015em;
+  text-transform: none;
+  font-size: .81rem;
+  padding-block: 12px;
+}
+.app-shell :is(.table,.ui-table) td { padding-block: 12px; }
+.app-shell :is(.table,.ui-table) tbody tr:hover { background: #f6faf8; }
+.dashboard-approval-card { background: #f6f9f5; }
+.dashboard-approval-card strong { color: var(--pine); }
+.dashboard-approval-card:nth-child(2) { background: #fff7e9; border-color: #f7dfbf; }
+.dashboard-approval-card:nth-child(2) strong { color: #954b12; }
+.dashboard-approval-card:hover { border-color: var(--pine); }
+.workday-hero { box-shadow: var(--wos-shadow-sm); }
+.workday-hero .ui-eyebrow::before { background: var(--apricot); height: 3px; border-radius: 3px; }
+@media (min-width: 801px) {
+  .workday-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(205px, 36%);
+    background: #fffdf6;
+    min-height: 228px;
   }
+  .workday-hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 41%;
+    background: linear-gradient(0deg, #00312d66, transparent 47%), url('/clock-in.webp') 54% 43% / cover no-repeat;
+    border-start-start-radius: 70px;
+  }
+  .workday-hero .desk-calendar {
+    justify-self: end;
+    align-self: end;
+    width: fit-content;
+    height: auto;
+    padding: 7px 15px;
+    background: #fffdf7;
+    color: var(--pine);
+    border-radius: 999px;
+    box-shadow: 0 4px 14px #002c2830;
+    direction: inherit;
+    perspective: none;
+  }
+  .workday-hero :is(.desk-calendar-model,.desk-calendar-face) {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    animation: none;
+    transform: none;
+    border: 0;
+    box-shadow: none;
+    background: none;
+    padding: 0;
+  }
+  .desk-calendar::before,.desk-calendar-ring,.desk-calendar-pages,.desk-calendar-cover { display: none; }
+  .workday-hero .desk-calendar-face span {
+    display: inline;
+    font: 650 .82rem/1.5 var(--wos-font-sans);
+    text-transform: capitalize;
+    letter-spacing: 0;
+    background: none;
+    padding: 0;
+    color: var(--pine);
+  }
+  .desk-calendar-weekday { order: -2; }
+  .desk-calendar-day { order: -1; }
+  html[lang='en'] .desk-calendar-day { order: 1; }
+}
+@media (max-width: 640px) {
+  .app-shell :is(.ui-panel,.card,.kpi,.ui-stat-card) { border-radius: 15px; }
+  .ui-page-header-actions, .ui-panel-header { flex-wrap: wrap; }
+  .app-shell :is(.ui-page-header,.ui-panel,.card,.ui-field) { min-width: 0; }
+  .workday-hero .ui-page-header-description { font-size: .84rem; }
+  .welcome .language-switcher { padding-inline: 8px 4px; }
+}
+html[lang='ar'] :is(.ui-eyebrow,.kpi-label,.ui-stat-label,.qr-branch-kicker,.nav-group-label,.topbar-kicker,.sidebar-foot-label) {
+  letter-spacing: normal;
+}
+@media print {
+  .workday-hero::before { display: none; }
+  .app-shell :is(.ui-panel,.panel,.card,.ui-stat-card,.kpi,.qr-branch-card) { box-shadow: none; }
 }
