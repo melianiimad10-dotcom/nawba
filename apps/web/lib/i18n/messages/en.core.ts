@@ -40,6 +40,7 @@ export const enCore = {
   nav: {
     dashboard: 'Dashboard',
     attendance: 'Attendance',
+    hr: 'HR workspace',
     employees: 'Employees',
     branches: 'Branches',
     users: 'Users',

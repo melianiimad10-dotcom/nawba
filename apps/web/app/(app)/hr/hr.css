@@ -1,0 +1,372 @@
+.hr-space {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  color: #102f2d;
+}
+.hr-space :is(button, input:not([type='checkbox']), select, textarea) {
+  min-width: 0;
+  font: inherit;
+  line-height: 1.45;
+  border: 1px solid #cdded8;
+  border-radius: 12px;
+  background: white;
+  padding: 10px 13px;
+  color: #173e39;
+}
+.hr-space button,
+.hr-line,
+.hr-tools,
+.hr-actions,
+.hr-metrics span,
+.hr-space [role='status'] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hr-space button {
+  justify-content: center;
+  color: #005850;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+.hr-space button:hover:not(:disabled) {
+  background: #f3faf7;
+  border-color: #78ab98;
+}
+.hr-space button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.hr-space button.solid {
+  background: linear-gradient(105deg, #00685d, #005850);
+  border-color: transparent;
+  color: white;
+  padding: 13px 19px;
+  box-shadow: 0 5px 14px #00585018;
+}
+.hr-space button.solid:hover:not(:disabled) {
+  background: #004c44;
+}
+.hr-space :is(input, textarea, select, button):focus-visible {
+  outline: 3px solid #ea9c55;
+  outline-offset: 2px;
+}
+.hr-line {
+  justify-content: space-between;
+}
+.hr-space h2 {
+  font: 700 1.22rem/1.45 var(--wos-font-display);
+  overflow-wrap: anywhere;
+}
+.hr-metrics,
+.hr-categories,
+.hr-fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.hr-metrics button,
+.hr-panel,
+.hr-dialog {
+  background: white;
+  border: 1px solid #dbe6df;
+  border-radius: 20px;
+  box-shadow: 0 3px 12px #143b3010;
+}
+.hr-metrics button {
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: start;
+  padding: 18px;
+  gap: 12px;
+}
+.hr-metrics span {
+  font-size: 0.83rem;
+  flex-wrap: wrap;
+}
+.hr-metrics strong {
+  font: 700 2.1rem/1 var(--wos-font-display);
+}
+.hr-metrics button[data-view='soon'] {
+  background: #fff3dd;
+  color: #8d480b;
+}
+.hr-metrics button[data-view='late'] {
+  background: #fff5ef;
+  color: #a2382a;
+}
+.hr-metrics button[aria-pressed='true'],
+.hr-metrics button[aria-pressed='true']:hover:not(:disabled) {
+  color: white;
+  background: #005850;
+  border-color: #005850;
+}
+.hr-metrics button[aria-pressed='true'] svg {
+  color: #ffb367;
+}
+.hr-panel {
+  padding: clamp(14px, 2vw, 28px);
+  min-width: 0;
+}
+.hr-categories {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.hr-categories button {
+  justify-content: flex-start;
+  font-size: 0.86rem;
+  flex-wrap: wrap;
+  padding: 14px 12px;
+  text-align: start;
+}
+.hr-categories b {
+  margin-inline-start: auto;
+  border-radius: 8px;
+  padding: 2px 7px;
+  background: #eef6f1;
+}
+.hr-categories button[aria-pressed='true'] {
+  border-color: #00685d;
+  background: #edf8f4;
+  box-shadow: inset 0 -3px #00685d;
+}
+.hr-tools {
+  margin: 24px 0;
+  flex-wrap: wrap;
+}
+.hr-tools input {
+  flex: 2 1 250px;
+}
+.hr-tools select {
+  flex: 1 1 175px;
+  max-width: 100%;
+}
+.hr-person,
+.hr-space [role='status'] {
+  padding: 15px;
+  border-radius: 14px;
+  background: #edf8f4;
+  margin: 14px 0;
+  color: #005850;
+  overflow-wrap: anywhere;
+}
+.hr-person p {
+  margin: 5px 0 0;
+}
+.hr-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  color: #416963;
+  background: #f9faf6;
+  padding: 38px 12px;
+  border-radius: 16px;
+  margin-top: 18px;
+}
+.hr-empty > svg {
+  color: #d5772c;
+}
+.hr-panel > .hr-line {
+  padding-block: 8px 16px;
+  flex-wrap: wrap;
+}
+.hr-space button.hr-row {
+  border: none;
+  border-top: 1px solid #e2ebe6;
+  border-radius: 0;
+  display: grid;
+  grid-template-columns: 42px 2fr 1.2fr 1fr 1fr;
+  text-align: start;
+  width: 100%;
+  font-weight: 500;
+  color: #35534c;
+  padding: 15px 6px;
+  gap: 15px;
+  overflow-wrap: anywhere;
+}
+.hr-row strong,
+.hr-row small {
+  display: block;
+}
+.hr-row strong {
+  color: #102f2d;
+  font-size: 1rem;
+}
+.hr-row small {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.hr-symbol,
+.hr-status {
+  background: #e8f5ef;
+  color: #005850;
+  border-radius: 12px;
+  padding: 10px;
+  display: grid;
+  place-items: center;
+}
+.hr-status {
+  font-size: 0.8rem;
+  padding: 5px 10px;
+  justify-self: start;
+}
+.hr-error,
+.hr-row [data-tag='late'] {
+  color: #a2382a;
+}
+.hr-row [data-tag='soon'] {
+  color: #94490a;
+}
+.hr-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(640px, 95vw);
+  max-height: 92dvh;
+  color: #102f2d;
+  padding: clamp(16px, 3vw, 30px);
+  box-shadow: 0 16px 70px #002f2a36;
+  overscroll-behavior: contain;
+}
+.hr-dialog::backdrop {
+  background: #032f2b80;
+  backdrop-filter: blur(4px);
+}
+.hr-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 0;
+  margin: 18px 0;
+  padding: 0;
+  min-width: 0;
+  gap: 16px;
+}
+.hr-fields label,
+.hr-list {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+.hr-fields label > * {
+  width: 100%;
+  font-weight: 400;
+}
+.hr-fields .wide {
+  grid-column: 1/-1;
+}
+.hr-list input[type='checkbox'] {
+  accent-color: #00685d;
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.hr-list input:not([type='checkbox']) {
+  flex: 1;
+}
+.hr-dialog summary {
+  cursor: pointer;
+  color: #005850;
+  font-weight: 650;
+}
+.hr-dialog details p {
+  margin-block: 10px;
+}
+.hr-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.hr-space button.print-only {
+  display: none;
+}
+@media (max-width: 1160px) {
+  .hr-categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hr-metrics button {
+    padding: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .hr-categories,
+  .hr-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hr-metrics button:first-child {
+    grid-column: 1/-1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hr-metrics strong {
+    font-size: 1.55rem;
+  }
+  .hr-space button.hr-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .hr-symbol {
+    display: none;
+  }
+  .hr-categories button {
+    font-size: 0.79rem;
+    padding: 10px 7px;
+    gap: 5px;
+  }
+  .hr-categories svg {
+    width: 17px;
+  }
+  .hr-tools {
+    margin-block: 16px;
+  }
+  .hr-space {
+    gap: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .hr-fields {
+    grid-template-columns: 1fr;
+  }
+  .hr-tools select {
+    flex-basis: 100%;
+  }
+  .hr-dialog .hr-line {
+    flex-wrap: wrap;
+  }
+  .hr-categories b {
+    padding: 2px 4px;
+  }
+}
+@media print {
+  .sidebar,
+  .topbar,
+  .hr-tools,
+  .hr-categories,
+  .hr-actions,
+  .hr-panel > .hr-line button,
+  .hr-space .ui-page-header-actions,
+  .hr-space [role='status'] {
+    display: none !important;
+  }
+  .hr-space button.print-only {
+    display: grid;
+  }
+  .hr-space button.hr-row {
+    break-inside: avoid;
+  }
+  .app-shell {
+    display: block !important;
+  }
+  .hr-space .hr-metrics button {
+    color: #102f2d;
+    background: white;
+  }
+}

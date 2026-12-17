@@ -59,6 +59,7 @@ enum QrScanResult {
 }
 
 model Organization {
+  hrRecords HrRecord[]
   id        String   @id @default(uuid()) @db.Uuid
   name      String   @db.VarChar(120)
   timezone  String   @default("Africa/Algiers") @db.VarChar(64)
@@ -244,6 +245,7 @@ model RolePermission {
 }
 
 model Employee {
+  hrRecords HrRecord[]
   payrollSlips   PayrollSlip[]
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @db.Uuid
@@ -630,4 +632,25 @@ model AttendanceQrScan {
   @@index([employeeId, occurredAt])
   @@index([result, occurredAt])
   @@map("attendance_qr_scans")
+}
+
+model HrRecord {
+ id String @id @default(uuid()) @db.Uuid
+ organizationId String @db.Uuid
+ employeeId String? @db.Uuid
+ organization Organization @relation(fields:[organizationId], references:[id],onDelete:Restrict)
+ employee Employee? @relation(fields:[employeeId], references:[id],onDelete:Restrict)
+ kind String
+ title String
+ detail String
+ stage String
+ start DateTime @db.Date
+ due DateTime? @db.Date
+ notes String
+ steps Json
+ revision Int @default(1)
+ archived Boolean @default(false)
+ updatedAt DateTime @updatedAt
+ @@index([organizationId,employeeId])
+ @@map("hr_records")
 }
