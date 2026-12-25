@@ -26,6 +26,7 @@ describe('AttendanceService self-scope', () => {
   const shiftAssignmentFindFirst = jest.fn();
   const attendanceEventFindMany = jest.fn();
   const leaveFindMany = jest.fn();
+  const leaveFindFirst = jest.fn();
   const holidayFindMany = jest.fn();
   const prisma = {
     organization: { findUnique: organizationFindUnique },
@@ -37,7 +38,7 @@ describe('AttendanceService self-scope', () => {
       findMany: shiftAssignmentFindMany,
       findFirst: shiftAssignmentFindFirst,
     },
-    leaveRequest: { findMany: leaveFindMany },
+    leaveRequest: { findMany: leaveFindMany, findFirst: leaveFindFirst },
     publicHoliday: { findMany: holidayFindMany },
     attendanceEvent: { findMany: attendanceEventFindMany },
   } as unknown as PrismaService;
@@ -234,6 +235,59 @@ describe('AttendanceService self-scope', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it.each([
+    // 08:00 to 17:00 in Algiers is 07:00Z to 16:00Z.
+    ['06:59', [], 'scheduled'],
+    ['07:01', [], 'absent'],
+    ['10:00', ['07:00'], 'working'],
+    ['16:01', ['07:00'], 'missing_checkout'],
+  ])('reads the running day at %s with punches %j as %s', async (time, punches, status) => {
+    jest.useFakeTimers().setSystemTime(new Date(`2026-03-10T${time}:00Z`));
+    try {
+      const shift = {
+        id: 'day',
+        workingDays: [1, 2, 3, 4, 5],
+        startMinute: 480,
+        endMinute: 1020,
+        graceMinutes: 0,
+      };
+      const assignment = {
+        employeeId: 'emp-1',
+        effectiveFrom: new Date('2026-01-01'),
+        effectiveTo: null,
+        shift,
+      };
+      shiftAssignmentFindMany.mockResolvedValue([assignment]);
+      shiftAssignmentFindFirst.mockResolvedValue(assignment);
+      leaveFindFirst.mockResolvedValue(null);
+      attendanceEventFindMany.mockResolvedValue(
+        punches.map((at) => ({
+          id: at,
+          employeeId: 'emp-1',
+          type: 'check_in',
+          source: 'web',
+          occurredAt: new Date(`2026-03-10T${at}:00Z`),
+        })),
+      );
+      const dashboard = await service.getDashboard({ date: '2026-03-10' }, employeeUser);
+      expect(dashboard.rows[0].status).toBe(status);
+      expect(dashboard.absent).toBe(status === 'absent' ? 1 : 0);
+      expect(dashboard.missingCheckout).toBe(status === 'missing_checkout' ? 1 : 0);
+      expect((await service.getMyToday(employeeUser)).status).toBe(status);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each(['branch_manager', 'hr_manager'])('refuses a punch a %s types for themselves', async (role) => {
+    await expect(
+      service.createEvent(
+        { employeeId: 'emp-1', type: 'check_in' },
+        { ...employeeUser, roles: [role, 'employee'] },
+      ),
+    ).rejects.toThrow('Punch yourself or ask for a correction');
   });
 
   it('refuses a queued event whose recorded owner differs from the session', async () => {

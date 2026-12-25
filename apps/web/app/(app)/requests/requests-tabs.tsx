@@ -14,7 +14,8 @@ export type RequestsTabId =
 export interface RequestsTab {
   id: RequestsTabId;
   label: string;
-  count: number;
+  /** null when the list could not be read. */
+  count: number | null;
   content: ReactNode;
 }
 
@@ -29,7 +30,7 @@ export function RequestsTabs({
 }) {
   const firstId = tabs[0]?.id ?? 'corrections';
   const [active, setActive] = useState<RequestsTabId>(
-    tabs.find((tab) => tab.count > 0)?.id ?? firstId,
+    tabs.find((tab) => tab.count !== 0)?.id ?? firstId,
   );
   const current =
     tabs.find((tab) => tab.id === active) ?? tabs[0];
@@ -43,7 +44,7 @@ export function RequestsTabs({
           options={tabs.map((tab) => ({
             value: tab.id,
             label: tab.label,
-            count: tab.count,
+            count: tab.count ?? undefined,
           }))}
           value={active}
           onChange={(value) => setActive(value)}
@@ -55,7 +56,7 @@ export function RequestsTabs({
         <PanelHeader
           title={current.label}
           actions={
-            <Badge tone="neutral">{current.count}</Badge>
+            <Badge tone="neutral">{current.count ?? '—'}</Badge>
           }
         />
         {current.count === 0 ? (

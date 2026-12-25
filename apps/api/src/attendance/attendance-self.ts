@@ -8,6 +8,7 @@ import type {
 } from '@nawba/shared';
 import type { AuthUser } from '../common/auth/auth-user';
 import type { PrismaService } from '../prisma/prisma.service';
+import { liveStatus } from './attendance-period';
 import { calculateAttendance } from './attendance.calculator';
 import {
   type EmployeeForAttendance,
@@ -235,7 +236,11 @@ export async function loadMyDay(
 
   return {
     date,
-    status: await statusForEmployeeDay(prisma, employee, date, calc.status),
+    status: liveStatus(
+      await statusForEmployeeDay(prisma, employee, date, calc.status),
+      window,
+      new Date(),
+    ),
     checkInAt: calc.checkInAt?.toISOString() ?? null,
     checkOutAt: calc.checkOutAt?.toISOString() ?? null,
     breakMinutes: calc.breakMinutes,

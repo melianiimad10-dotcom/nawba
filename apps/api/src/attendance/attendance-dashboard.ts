@@ -13,7 +13,7 @@ import {
 } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
 import type { PrismaService } from '../prisma/prisma.service';
-import { loadAttendancePeriod } from './attendance-period';
+import { liveStatus, loadAttendancePeriod } from './attendance-period';
 import {
   findAttendanceEmployee,
   organizationTimeZone,
@@ -138,6 +138,7 @@ export async function buildAttendanceDashboard(
     scope.branchId,
   );
   const forEmployee = period(date);
+  const now = new Date();
   const rows: AttendanceRow[] = employees.map((employee) => {
     const calc = forEmployee(employee.id);
     return {
@@ -152,7 +153,7 @@ export async function buildAttendanceDashboard(
       workedMinutes: calc.workedMinutes,
       lateMinutes: calc.lateMinutes,
       earlyLeaveMinutes: calc.earlyLeaveMinutes,
-      status: calc.status,
+      status: calc.shift ? liveStatus(calc.status, calc.shift, now) : calc.status,
     };
   });
 

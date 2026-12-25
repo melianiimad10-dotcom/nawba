@@ -5,6 +5,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 
 export type MeTabId =
   | 'history'
+  | 'corrections'
   | 'leave'
   | 'overtime'
   | 'notifications';
@@ -12,7 +13,8 @@ export type MeTabId =
 export interface MeTab {
   id: MeTabId;
   label: string;
-  count: number;
+  /** null when the list could not be read. */
+  count: number | null;
   content: ReactNode;
 }
 
@@ -37,7 +39,7 @@ export function MeTabs({
           options={tabs.map((tab) => ({
             value: tab.id,
             label: tab.label,
-            count: tab.count,
+            count: tab.count ?? undefined,
           }))}
           value={active}
           onChange={(value) => setActive(value)}

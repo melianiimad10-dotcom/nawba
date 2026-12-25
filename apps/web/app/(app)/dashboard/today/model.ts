@@ -68,7 +68,8 @@ function personFromRow(
     const arrival = presence?.events.find(({ type }) => type === 'check_in');
     return { ...person, state: row.status, arrivedAt: arrival?.occurredAt ?? null };
   }
-  return { ...person, state: isDueLater(presence, date, readAt) ? 'waiting' : 'missing' };
+  const later = row.status === 'scheduled' || isDueLater(presence, date, readAt);
+  return { ...person, state: later ? 'waiting' : 'missing' };
 }
 
 /**

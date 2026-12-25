@@ -34,6 +34,9 @@ export const attendanceStatusSchema = z.enum([
   'absent',
   'on_leave',
   'missing_checkout',
+  // Only while the day runs, never stored: shift not started, shift not over.
+  'scheduled',
+  'working',
   'incomplete',
   'off',
 ]);

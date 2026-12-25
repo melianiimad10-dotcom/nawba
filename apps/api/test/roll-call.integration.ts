@@ -111,8 +111,10 @@ describe('Roll call against PostgreSQL', () => {
       return employeeId;
     };
     const account = async (name: string, more: { branchId?: string; employeeId?: string } = {}) => {
-      const role = await prisma.role.create({
-        data: { organizationId, name },
+      const role = await prisma.role.upsert({
+        where: { organizationId_name: { organizationId, name } },
+        create: { organizationId, name },
+        update: {},
       });
       const user = await prisma.user.create({
         data: {
@@ -145,6 +147,7 @@ describe('Roll call against PostgreSQL', () => {
       allDayId: allDay.id,
       people,
       person,
+      account,
       newShift,
       elsewhere,
       admin: await account('company_admin'),
@@ -172,7 +175,7 @@ describe('Roll call against PostgreSQL', () => {
       djamel: 'off',
     });
     const { body } = await present(ours.admin, [amine, basma, djamel, amine]).expect(200);
-    expect(body).toEqual({ marked: [amine, basma, djamel], already: [], closed: [] });
+    expect(body).toEqual({ marked: [amine, basma, djamel], already: [], closed: [], own: [] });
     const after = await roll(ours.admin);
     expect(after.totals).toEqual({ expected: 3, present: 2, late: 1, missing: 0 });
     expect(statesOf(after)).toMatchObject({ amine: 'present', basma: 'late', djamel: 'off' });
@@ -194,6 +197,30 @@ describe('Roll call against PostgreSQL', () => {
     await prisma.employee.update({ where: { id: chaima }, data: { status: 'inactive' } });
     expect((await roll(ours.admin)).totals.expected).toBe(2);
     await present(ours.admin, [chaima]).expect(400);
+  });
+
+  it('leaves the caller out: nobody marks or excuses themselves', async () => {
+    const ours = await school();
+    const other = ours.people.amine;
+    for (const name of ['branch_manager', 'hr_manager']) {
+      const own = await ours.person(name, ours.allDayId, ours.groupId);
+      const self = await ours.account(name, { branchId: ours.branchId, employeeId: own });
+      await note(self, own).expect(403);
+      await http()
+        .post('/api/attendance/events')
+        .set(self)
+        .send({ employeeId: own, type: 'check_in' })
+        .expect(403);
+      const { body } = await present(self, [own]).expect(200);
+      expect(body).toEqual({ marked: [], already: [], closed: [], own: [own] });
+      expect(await arrivals(ours, own)).toHaveLength(0);
+      await note(self, other).expect(200);
+    }
+    // A small company may have nobody above its administrator.
+    const alone = await ours.person('alone', ours.allDayId, ours.groupId);
+    const boss = await ours.account('super_admin', { employeeId: alone });
+    const { body } = await present(boss, [alone]).expect(200);
+    expect(body.marked).toEqual([alone]);
   });
 
   it('writes one arrival when two people call the roll together', async () => {

@@ -93,7 +93,7 @@ function attendanceRate(dashboard: AttendanceDashboard): number {
   const working =
     dashboard.totalEmployees -
     dashboard.off -
-    dashboard.rows.filter((row) => row.status === 'on_leave').length;
+    dashboard.rows.filter(({ status }) => status === 'on_leave' || status === 'scheduled').length;
   if (working <= 0) return 0;
   return Math.round((dashboard.present / working) * 100);
 }

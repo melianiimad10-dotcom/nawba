@@ -18,6 +18,21 @@ export function settledStatus(
   return onLeave ? 'on_leave' : status;
 }
 
+/**
+ * Status of a day that may still be running. Before the shift nobody is absent,
+ * and before its end nobody has forgotten to leave. Only for reading: sessions
+ * keep the calculated status, and payroll only counts finished shifts.
+ */
+export function liveStatus(
+  status: AttendanceStatus,
+  shift: { start: Date; end: Date },
+  now: Date,
+): AttendanceStatus {
+  if (status === 'absent' && now < shift.start) return 'scheduled';
+  if (status === 'missing_checkout' && now < shift.end) return 'working';
+  return status;
+}
+
 /** Groups rows by employee and keeps their order. */
 export function byEmployee<T extends { employeeId: string }>(rows: T[]) {
   const result = new Map<string, T[]>();
@@ -92,7 +107,7 @@ export async function loadAttendancePeriod(
         ?.find((a) => a.effectiveFrom <= day && (!a.effectiveTo || a.effectiveTo >= day));
       const shift = assignment?.shift;
       if (!shift || !shift.workingDays.includes(weekday)) {
-        return { ...calculateAttendance(null, []), shiftEnd: null };
+        return { ...calculateAttendance(null, []), shift: null, shiftEnd: null };
       }
       const window =
         windows.get(shift.id) ??
@@ -107,6 +122,7 @@ export async function loadAttendancePeriod(
       return {
         ...calculation,
         status: settledStatus(calculation.status, { holiday, onLeave }),
+        shift: window,
         shiftEnd: window.end,
       };
     };

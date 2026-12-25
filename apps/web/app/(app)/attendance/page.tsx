@@ -20,7 +20,7 @@ import { formatDate } from '@/lib/format';
 import { interpolate } from '@/lib/i18n/interpolate';
 import { getI18n } from '@/lib/i18n/server';
 import type { Messages } from '@/lib/i18n/types';
-import { canManageAttendance } from '@/lib/roles';
+import { canManageAttendance, ownRecordToAvoid } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
 import { HolidayNote } from '../holidays/holiday-note';
 import { AttendanceActions } from './attendance-actions';
@@ -170,7 +170,9 @@ export default async function AttendancePage() {
 
       <Panel>
         <PanelHeader title={t.newEvent} description={t.newEventHint} />
-        <AttendanceActions employees={employees} />
+        <AttendanceActions
+          employees={employees.filter(({ id }) => id !== ownRecordToAvoid(user))}
+        />
       </Panel>
 
       {dashboard ? (

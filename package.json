@@ -2,6 +2,7 @@
   "name": "nawba",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Nawba — multi-branch workforce management platform",
   "workspaces": [
     "apps/*",

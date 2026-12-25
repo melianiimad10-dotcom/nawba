@@ -29,7 +29,8 @@ this device. A token without a session revokes every token of the account.
 code returns 401 `mfa_required`, and a wrong or reused one 401 `mfa_invalid`.
 
 `POST /attendance/events` always records the source as `manual`, and refuses a
-time more than five minutes ahead.
+time more than five minutes ahead. Branch managers and HR cannot type their own
+punch (403): they scan, or ask for a correction that somebody else decides.
 
 `GET /auth/security` — Bearer token. Second-factor state, recovery codes left,
 and signed-in devices of the caller.
@@ -191,10 +192,14 @@ Writes an audit row with before/after values.
 times more than 12 hours old are rejected; duplicate and invalid
 sequences return `400`.
 
+A day that is still running reads as `scheduled` before the shift starts and
+`working` until it ends. These two statuses are never stored: afterwards the same
+day is `absent` or `missing_checkout`.
+
 ## Attendance corrections
 
 `POST /attendance/corrections` — employee body
-`{ type, occurredAt, reason }`.
+`{ type, occurredAt, reason }`. A future time returns `400`.
 
 `GET /attendance/corrections?status=&employeeId=&from=&to=&page=&pageSize=`
 — self-scoped for employees, branch-scoped for branch managers, and

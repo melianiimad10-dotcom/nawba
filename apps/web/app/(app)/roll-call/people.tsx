@@ -9,6 +9,7 @@ export interface PersonContext {
   t: RollCallCopy;
   date: string;
   open: boolean;
+  ownId: string | null;
   /** Group or number shown under the name. */
   detail: (person: RollCallPerson) => string;
   time: (iso: string) => string;
@@ -57,7 +58,9 @@ export function MissingRow(props: MissingRowProps) {
   return (
     <li className="roll-row" data-held={held || sending || undefined}>
       <PersonName person={person} context={context} />
-      {held || sending ? (
+      {person.id === context.ownId ? (
+        <p className="roll-state">{t.own}</p>
+      ) : held || sending ? (
         <div className="roll-actions">
           <span role="status">{sending ? t.sending : t.recording}</span>
           {held ? (

@@ -1,4 +1,5 @@
 import type {
+  CorrectionRequestDto,
   LeaveBalanceDto,
   LeaveRequestDto,
   LeaveTypeDto,
@@ -12,6 +13,7 @@ import type {
 import { MapPin, ScanLine } from '@/components/icons';
 import { WorkdayHeader } from '@/components/workday-header';
 import { ButtonLink } from '@/components/ui/button-link';
+import { LoadFailed } from '@/components/ui/load-failed';
 import { PageHeader } from '@/components/ui/page-header';
 import { apiFetch } from '@/lib/api';
 import { getI18n } from '@/lib/i18n/server';
@@ -20,6 +22,7 @@ import { getSessionToken, requireUser } from '@/lib/session';
 import { HIDDEN_PAGES } from '@/lib/vocabulary';
 import { PaymentHistory, type HistorySlip } from '../payroll/payment-history';
 import {
+  MeCorrectionsPanel,
   MeHistoryPanel,
   MeLeavePanel,
   MeNotificationsPanel,
@@ -30,55 +33,15 @@ import {
 import { MeTabs, type MeTab } from './me-tabs';
 import { SelfProfileForm } from './self-profile-form';
 
-function emptyPage<T>(): PagedResult<T> {
-  return { items: [], total: 0, page: 1, pageSize: 20 };
-}
-
-async function safeLoad<T>(
-  path: string,
-  token: string,
-  fallback: T,
-): Promise<T> {
-  try {
-    return await apiFetch<T>(path, {}, token);
-  } catch {
-    return fallback;
-  }
-}
-
-async function loadWorkspaceData(
-  user: Awaited<ReturnType<typeof requireUser>>,
-  token: string,
-) {
-  const fallbackProfile: MyProfileDto = {
-    user: {
-      id: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      organizationId: user.organizationId,
-      branchId: user.branchId,
-      employeeId: user.employeeId,
-      roles: user.roles,
-    },
-    employee: null,
-  };
-  const fallbackStats: MyAttendanceStatsDto = {
-    from: '',
-    to: '',
-    days: 0,
-    presentDays: 0,
-    lateDays: 0,
-    absentDays: 0,
-    missingCheckoutDays: 0,
-    totalWorkedMinutes: 0,
-    totalLateMinutes: 0,
-    totalEarlyLeaveMinutes: 0,
-  };
+/** Each part is null when it could not be read, which is not the same as empty. */
+async function loadWorkspaceData(token: string, employeeId: string) {
+  const load = <T,>(path: string) => apiFetch<T>(path, {}, token).catch(() => null);
   const [
     profile,
     today,
     history,
     stats,
+    corrections,
     balances,
     leaveTypes,
     leaveRequests,
@@ -86,25 +49,27 @@ async function loadWorkspaceData(
     notifications,
     payslips,
   ] = await Promise.all([
-    safeLoad('/api/me/profile', token, fallbackProfile),
-    safeLoad<MyAttendanceDayDto | null>('/api/me/attendance/today', token, null),
-    safeLoad<MyAttendanceDayDto[]>('/api/me/attendance', token, []),
-    safeLoad('/api/me/attendance/stats', token, fallbackStats),
-    safeLoad<LeaveBalanceDto[]>('/api/leave/balances', token, []),
-    safeLoad<LeaveTypeDto[]>('/api/leave/types', token, []),
-    safeLoad('/api/leave/requests?pageSize=20', token, emptyPage<LeaveRequestDto>()),
-    safeLoad('/api/overtime/requests?pageSize=20', token, emptyPage<OvertimeRequestDto>()),
-    safeLoad('/api/notifications?unreadOnly=true&pageSize=5', token, emptyPage<NotificationDto>()),
-    safeLoad<HistorySlip[] | null>('/api/payroll/mine', token, null),
+    load<MyProfileDto>('/api/me/profile'),
+    load<MyAttendanceDayDto>('/api/me/attendance/today'),
+    load<MyAttendanceDayDto[]>('/api/me/attendance'),
+    load<MyAttendanceStatsDto>('/api/me/attendance/stats'),
+    load<PagedResult<CorrectionRequestDto>>(
+      `/api/attendance/corrections?pageSize=20&employeeId=${employeeId}`,
+    ),
+    load<LeaveBalanceDto[]>('/api/leave/balances'),
+    load<LeaveTypeDto[]>('/api/leave/types'),
+    load<PagedResult<LeaveRequestDto>>('/api/leave/requests?pageSize=20'),
+    load<PagedResult<OvertimeRequestDto>>('/api/overtime/requests?pageSize=20'),
+    load<PagedResult<NotificationDto>>('/api/notifications?unreadOnly=true&pageSize=5'),
+    load<HistorySlip[]>('/api/payroll/mine'),
   ]);
   return {
     profile,
     today,
     history,
     stats,
-    balances,
-    leaveTypes,
-    leaveRequests,
+    corrections,
+    leave: balances && leaveTypes && leaveRequests && { balances, leaveTypes, leaveRequests },
     overtimeRequests,
     notifications,
     payslips,
@@ -135,12 +100,12 @@ function buildMeTabs(
   messages: Messages,
 ): MeTab[] {
   const t = messages.me;
-  return [
+  const tabs: MeTab[] = [
     {
       id: 'history',
       label: t.historyTitle,
-      count: data.history.length,
-      content: (
+      count: data.history?.length ?? null,
+      content: data.history && (
         <MeHistoryPanel
           history={data.history}
           timezone={user.timezone}
@@ -150,23 +115,29 @@ function buildMeTabs(
       ),
     },
     {
-      id: 'leave',
-      label: t.leaveTitle,
-      count: data.leaveRequests.total,
-      content: (
-        <MeLeavePanel
-          balances={data.balances}
-          leaveTypes={data.leaveTypes}
-          leaveRequests={data.leaveRequests}
+      id: 'corrections',
+      label: t.correctionsTitle,
+      count: data.corrections?.total ?? null,
+      content: data.corrections && (
+        <MeCorrectionsPanel
+          corrections={data.corrections}
+          timezone={user.timezone}
+          locale={locale}
           messages={messages}
         />
       ),
     },
     {
+      id: 'leave',
+      label: t.leaveTitle,
+      count: data.leave?.leaveRequests.total ?? null,
+      content: data.leave && <MeLeavePanel {...data.leave} messages={messages} />,
+    },
+    {
       id: 'overtime',
       label: t.overtimeTitle,
-      count: data.overtimeRequests.total,
-      content: (
+      count: data.overtimeRequests?.total ?? null,
+      content: data.overtimeRequests && (
         <MeOvertimePanel
           overtimeRequests={data.overtimeRequests}
           messages={messages}
@@ -176,8 +147,8 @@ function buildMeTabs(
     {
       id: 'notifications',
       label: t.notificationsTitle,
-      count: data.notifications.total,
-      content: (
+      count: data.notifications?.total ?? null,
+      content: data.notifications && (
         <MeNotificationsPanel
           notifications={data.notifications}
           timezone={user.timezone}
@@ -187,6 +158,7 @@ function buildMeTabs(
       ),
     },
   ];
+  return tabs.map((tab) => ({ ...tab, content: tab.content || <LoadFailed /> }));
 }
 
 /** Renders the employee workspace header, panels, and payroll history. */
@@ -202,7 +174,7 @@ function MeWorkspace({
   messages: Messages;
 }) {
   const t = messages.me;
-  const employee = data.profile.employee;
+  const employee = data.profile?.employee;
   const employeeId = user.employeeId;
   if (!employee || !employeeId) return null;
   const tabs = buildMeTabs(data, user, locale, messages);
@@ -254,12 +226,12 @@ function MeWorkspace({
           organizationId: user.organizationId,
         }}
       />
-      <MeStatsGrid stats={data.stats} messages={messages} />
+      {data.stats ? <MeStatsGrid stats={data.stats} messages={messages} /> : <LoadFailed />}
       <MeTabs tabs={tabs} ariaLabel={t.title} />
       {HIDDEN_PAGES[user.organizationKind ?? 'company'].has('/payroll') ? null : data.payslips ? (
         <PaymentHistory slips={data.payslips} locale={locale} />
       ) : (
-        <p role="alert">{messages.errors.generic}</p>
+        <LoadFailed />
       )}
     </div>
   );
@@ -276,7 +248,15 @@ export default async function MePage() {
     return <MeNotLinked t={t} />;
   }
 
-  const data = await loadWorkspaceData(user, token ?? '');
+  const data = await loadWorkspaceData(token ?? '', user.employeeId);
+  if (!data.profile) {
+    return (
+      <div className="stack">
+        <PageHeader eyebrow={t.eyebrow} title={t.title} />
+        <LoadFailed />
+      </div>
+    );
+  }
   if (!data.profile.employee) {
     return <MeNotLinked t={t} />;
   }

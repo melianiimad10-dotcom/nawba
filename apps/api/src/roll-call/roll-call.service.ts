@@ -4,6 +4,7 @@ import { resolveDashboardScope } from '../attendance/attendance-dashboard';
 import { AttendanceService } from '../attendance/attendance.service';
 import { assertBranchAccess } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
+import { isOwnRecord } from '../common/request-access';
 import { PrismaService } from '../prisma/prisma.service';
 import { loadPersonDays, lockPerson, organizationDay } from './roll-call.day';
 import { markingOf, rollCallState } from './roll-call.rules';
@@ -18,6 +19,8 @@ export interface MarkPresentResult {
   already: string[];
   /** Outside the hours of their shift: an arrival would not count. */
   closed: string[];
+  /** The caller, who punches like everybody else: nothing was written. */
+  own: string[];
 }
 
 /** Who is here, who is missing, and the arrivals recorded by hand. */
@@ -78,8 +81,12 @@ export class RollCallService {
     await this.assertCallable(ids, user);
     const day = await organizationDay(this.prisma, user.organizationId);
     const personDay = await loadPersonDays(this.prisma, day, ids);
-    const result: MarkPresentResult = { marked: [], already: [], closed: [] };
+    const result: MarkPresentResult = { marked: [], already: [], closed: [], own: [] };
     for (const id of ids) {
+      if (isOwnRecord(id, user)) {
+        result.own.push(id);
+        continue;
+      }
       const marking = markingOf(personDay(id), day, day.now);
       if (marking.kind !== 'open') result[marking.kind].push(id);
       else {

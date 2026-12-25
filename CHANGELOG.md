@@ -3,6 +3,14 @@
 All notable, verified project changes should be recorded here.
 
 ## Unreleased
+- Corrections after review (2026-12-25): managers and HR can no longer type their
+  own punches, mark themselves present or excuse their own absence; a running day
+  reads “not started yet” or “at work” instead of absent or missing checkout;
+  employees ask for a punch correction from `/me`; administrators add a branch
+  from `/branches`; `/me` and `/requests` say when a list could not be loaded
+  instead of showing it empty. MIT license declared in every package.json.
+  Verification: API 623 tests, web 404, integration 120 on PostgreSQL; the new
+  screens used in a browser in French, and the branch form in Arabic on a phone size.
 - For schools, restaurants and factories (2026-12-25): the kind of establishment
   changes words and menus; “Who is here?” calls the roll by class, team or
   workshop, names the missing and keeps a coarse reason; a 3D presence screen can

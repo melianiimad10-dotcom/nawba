@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type {
   AttendanceDashboard,
@@ -17,6 +17,7 @@ import type {
 import { punchDevice } from '../alerts/device-mark';
 import { assertBranchAccess } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
+import { isOwnRecord } from '../common/request-access';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   buildAttendanceDashboard,
@@ -64,6 +65,9 @@ export class AttendanceService {
   async createEvent(input: CreateAttendanceEventInput, user: AuthUser) {
     const employee = await findAttendanceEmployee(this.prisma, input.employeeId);
     assertBranchAccess(user, employee.organizationId, employee.branchId);
+    if (isOwnRecord(employee.id, user)) {
+      throw new ForbiddenException('Punch yourself or ask for a correction');
+    }
 
     const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
     if (occurredAt.getTime() > Date.now() + CLOCK_DRIFT_MS) {

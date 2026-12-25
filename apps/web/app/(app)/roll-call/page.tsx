@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { apiFetch } from '@/lib/api';
 import { getI18n } from '@/lib/i18n/server';
-import { canManageAttendance, canManageUsers } from '@/lib/roles';
+import { canManageAttendance, canManageUsers, ownRecordToAvoid } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
 import { rollCallCopy, type RollCallCopy } from './copy';
 import { KindSetting } from './kind-setting';
@@ -100,6 +100,7 @@ export default async function RollCallPage({
           branchId={branchId}
           timetable={roll.open ? timetable : null}
           kind={kind}
+          ownId={ownRecordToAvoid(user)}
           locale={locale}
         />
       ) : (

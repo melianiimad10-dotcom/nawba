@@ -48,6 +48,12 @@ const rollCall = (states: RollCallState[], cameUnexpected = false) =>
   }) as unknown as RollCallDto;
 
 describe('todayFacts', () => {
+  it('waits for a shift that has not started, even without the timeline', () => {
+    const facts = todayFacts(dashboard([row('later', { status: 'scheduled' }), row('gone')]), null, null, true);
+    expect(facts).toMatchObject({ waiting: 1, expected: 2 });
+    expect(facts.missing.map(({ id }) => id)).toEqual(['gone']);
+  });
+
   it.each([0, 1, 2, 11, 100])('counts %i people from the roll call', (count) => {
     const facts = todayFacts(
       dashboard([]),

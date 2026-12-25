@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,6 +9,7 @@ import type { AbsenceNoteInput, RollCallPerson } from '@nawba/shared';
 import { auditScope } from '../audit/audit.service';
 import { assertBranchAccess } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
+import { isOwnRecord } from '../common/request-access';
 import { PrismaService } from '../prisma/prisma.service';
 import { loadPersonDays, lockPerson, organizationDay } from './roll-call.day';
 import { rollCallState } from './roll-call.rules';
@@ -43,6 +45,9 @@ export class AbsenceNotesService {
     });
     if (!employee) throw new NotFoundException('Employee not found');
     assertBranchAccess(user, organizationId, employee.branchId);
+    if (isOwnRecord(employeeId, user)) {
+      throw new ForbiddenException('Someone else must note your absence');
+    }
     const absence: Absence = {
       reason: input.reason,
       justified: input.justified,

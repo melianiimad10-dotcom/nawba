@@ -19,7 +19,7 @@ export interface AttendanceCalculation {
   workedMinutes: number;
   lateMinutes: number;
   earlyLeaveMinutes: number;
-  status: Exclude<AttendanceStatus, 'on_leave'>;
+  status: Exclude<AttendanceStatus, 'on_leave' | 'scheduled' | 'working'>;
 }
 
 export const EARLY_WINDOW_MINUTES = 120;

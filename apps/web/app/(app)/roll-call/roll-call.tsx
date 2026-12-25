@@ -157,11 +157,13 @@ export interface RollCallProps {
   branchId: string | null;
   timetable: Timetable | null;
   kind: OrganizationKind;
+  /** The reader's own record, which somebody else has to write. */
+  ownId: string | null;
   locale: Locale;
 }
 
 /** "Who is here?": one sentence, the missing people, then everybody else. */
-export function RollCall({ initial, branchId, timetable, kind, locale }: RollCallProps) {
+export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: RollCallProps) {
   const t = rollCallCopy[locale];
   const controls = useRollCall(initial, branchId);
   const [group, setGroup] = useState<string | null>(null);
@@ -174,11 +176,12 @@ export function RollCall({ initial, branchId, timetable, kind, locale }: RollCal
     t,
     date: roll.date,
     open: roll.open,
+    ownId,
     detail: ({ groupId, number }) =>
       [group ? null : names.get(groupId), number].filter(Boolean).join(' · '),
     time: (iso) => formatTime(iso, roll.timezone, locale),
   };
-  const busy = (id: string) => controls.held.has(id) || controls.sending.has(id);
+  const busy = (id: string) => id === ownId || controls.held.has(id) || controls.sending.has(id);
   const rest = presumedPresent(view.missing).filter(({ id }) => !busy(id) && id !== editing);
   const shown = [...view.missing, ...view.here, ...view.waiting, ...view.others];
   const people = [...new Map(shown.map((person) => [person.id, person])).values()];

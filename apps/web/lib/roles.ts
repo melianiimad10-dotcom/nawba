@@ -140,6 +140,14 @@ export function canManageBranches(
   return hasAnyRole(user, BRANCH_ADMIN_ROLES);
 }
 
+/**
+ * Their own employee record, when somebody else has to write in it. Same rule
+ * as the API: managers and HR neither type their punches nor excuse themselves.
+ */
+export function ownRecordToAvoid(user: AuthenticatedUser): string | null {
+  return canManageBranches(user) ? null : (user.employeeId ?? null);
+}
+
 export function canManageDepartments(
   user: AuthenticatedUser,
 ): boolean {

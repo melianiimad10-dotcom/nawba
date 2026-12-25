@@ -52,7 +52,7 @@ Administrateur et RH : toute l'organisation. Responsable : son lieu. Comptable e
 | Route | Rôle |
 | --- | --- |
 | `GET /api/roll-call?branchId=&departmentId=&date=` | la liste d'un jour |
-| `POST /api/roll-call/present` | arrivées, 200 personnes au plus ; répond `marked`, `already`, `closed` |
-| `PUT /api/roll-call/absence` | motif d'une absence |
+| `POST /api/roll-call/present` | arrivées, 200 personnes au plus ; répond `marked`, `already`, `closed`, et `own` pour un responsable qui se marque lui-même (rien n'est écrit) |
+| `PUT /api/roll-call/absence` | motif d'une absence, jamais la sienne (403) sauf pour un administrateur |
 | `GET`, `POST /api/roll-call/timetable` | personnes sans horaire ; leur donner un horaire |
 | `PUT /api/organizations/kind` | type d'établissement |

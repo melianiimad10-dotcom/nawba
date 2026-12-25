@@ -133,6 +133,8 @@ are still pending.
   - a request can be decided only once, also by two managers together;
   - branch managers and HR cannot decide on their own request. A company
     administrator still can, and it is audited;
+  - in the same way, they cannot type their own punches, mark themselves present
+    in the roll call, or note a reason for their own absence;
   - a punch typed by a manager is always sealed as `manual`, never in advance;
   - the five attempts are reserved before the password check;
   - changing a password closes older reset links; account administration is

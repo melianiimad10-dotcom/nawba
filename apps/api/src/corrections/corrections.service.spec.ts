@@ -45,6 +45,20 @@ describe('CorrectionsService — create', () => {
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
+  it('refuses a correction about the future', async () => {
+    await expect(
+      harness.service.create(
+        {
+          type: 'check_in',
+          occurredAt: new Date(Date.now() + 3_600_000).toISOString(),
+          reason: 'Forgot to scan at the kiosk',
+        },
+        employeeUser,
+      ),
+    ).rejects.toThrow('A correction is about the past');
+    expect(harness.mocks.adjustmentCreate).not.toHaveBeenCalled();
+  });
+
   it('creates a pending correction, audit row, and manager notifications', async () => {
     const result = await harness.service.create(
       {

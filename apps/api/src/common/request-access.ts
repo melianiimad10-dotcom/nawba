@@ -69,19 +69,24 @@ export async function requireRequestEmployee(
 }
 
 /**
- * Branch managers and HR never decide on their own request. A company
- * administrator still can: a small company may have nobody above them.
+ * Whether the record is the caller's own and somebody else has to write it.
+ * A company administrator still can: a small company may have nobody above them.
  */
+export function isOwnRecord(employeeId: string, user: AuthUser): boolean {
+  const administers = user.roles.some((role) =>
+    (ADMIN_ROLES as readonly string[]).includes(role),
+  );
+  return user.employeeId === employeeId && !administers;
+}
+
+/** Branch managers and HR never decide on their own request. */
 export function assertRequestManager(
   request: { organizationId: string; branchId: string; employeeId: string },
   user: AuthUser,
 ): void {
   assertOrganizationAccess(user, request.organizationId);
   const scope = resolveAccessScope(user);
-  const administers = user.roles.some((role) =>
-    (ADMIN_ROLES as readonly string[]).includes(role),
-  );
-  if (user.employeeId === request.employeeId && !administers) {
+  if (isOwnRecord(request.employeeId, user)) {
     throw new ForbiddenException('Someone else must decide on your request');
   }
   if (scope === 'global' || scope === 'organization') return;

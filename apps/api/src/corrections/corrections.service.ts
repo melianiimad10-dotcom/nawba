@@ -42,6 +42,9 @@ export class CorrectionsService {
     user: AuthUser,
   ): Promise<CorrectionRequestDto> {
     const employee = await requireRequestEmployee(this.prisma, user);
+    if (new Date(input.occurredAt).getTime() > Date.now()) {
+      throw new BadRequestException('A correction is about the past');
+    }
     const adjustment = await this.prisma.attendanceAdjustment.create({
       data: {
         organizationId: employee.organizationId,
