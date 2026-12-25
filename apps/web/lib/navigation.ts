@@ -5,6 +5,7 @@ import type { Messages } from './i18n/messages';
 import { HIDDEN_PAGES, navLabel } from './vocabulary';
 import {
   canApproveRequests,
+  canManageBranches,
   canManageAttendance,
   canManageQr,
   canManageShifts,
@@ -16,7 +17,7 @@ import {
   isEmployeeOnly,
 } from './roles';
 
-export type NavGroupId = 'overview' | 'operations' | 'organization';
+export type NavGroupId = 'overview' | 'operations' | 'organization' | 'trust';
 
 export type NavIconKey =
   | 'dashboard'
@@ -49,23 +50,37 @@ export type NavIconKey =
   | 'alerts'
   | 'system';
 
-/** Pages people open every day. The menu shows the others on demand. */
-const EVERYDAY_PAGES = new Set([
-  '/roll-call',
-  '/dashboard',
-  '/control',
-  '/me',
-  '/requests',
-  '/attendance',
-  '/payroll',
-  '/shifts',
-  '/scan',
-  '/ledger',
-  '/employees',
-  '/guide',
-]);
+/** What each role opens every day, in the order of the menu: seven pages at most. */
+const EVERYDAY = {
+  admin: ['/dashboard', '/roll-call', '/requests', '/employees', '/payroll'],
+  hr: ['/dashboard', '/roll-call', '/requests', '/employees', '/hr'],
+  manager: ['/dashboard', '/roll-call', '/requests', '/shifts', '/employees'],
+  accountant: ['/dashboard', '/payroll', '/reports'],
+  employee: ['/scan', '/payroll', '/ledger'],
+} as const;
 
-export const isEverydayPage = (href: string) => EVERYDAY_PAGES.has(href);
+/** With several roles, the widest one decides. */
+function everydayPages(user: AuthenticatedUser): readonly string[] {
+  if (canManageBranches(user)) return EVERYDAY.admin;
+  if (user.roles.includes('hr_manager')) return EVERYDAY.hr;
+  if (user.roles.includes('branch_manager')) return EVERYDAY.manager;
+  if (user.roles.includes('accountant')) return EVERYDAY.accountant;
+  return EVERYDAY.employee;
+}
+
+/**
+ * The short menu. Everything else stays one click away. `settingUp` puts the
+ * first steps on top until they are all done.
+ */
+export function everydayItems(
+  user: AuthenticatedUser,
+  items: NavItem[],
+  settingUp = false,
+): NavItem[] {
+  return [...(settingUp ? ['/start'] : []), '/me', ...everydayPages(user), '/guide'].flatMap(
+    (href) => items.find((item) => item.href === href) ?? [],
+  );
+}
 
 export interface NavItem {
   href: string;
@@ -79,6 +94,7 @@ export const navGroupOrder: NavGroupId[] = [
   'overview',
   'operations',
   'organization',
+  'trust',
 ];
 
 export function navGroupLabel(group: NavGroupId, nav: Messages['nav']): string {
@@ -86,6 +102,7 @@ export function navGroupLabel(group: NavGroupId, nav: Messages['nav']): string {
     overview: nav.groupOverview,
     operations: nav.groupOperations,
     organization: nav.groupOrganization,
+    trust: nav.groupTrust,
   };
 
   return labels[group];
@@ -180,7 +197,7 @@ function cameraItem(user: AuthenticatedUser, nav: Messages['nav']): NavItem {
         label: nav.cameraRegister,
         hint: nav.cameraRegisterHint,
         icon: 'cameraRegister',
-        group: 'operations',
+        group: 'trust',
       };
 }
 
@@ -269,7 +286,7 @@ function operationsItems(
       label: nav.alerts,
       hint: nav.alertsHint,
       icon: 'alerts',
-      group: 'operations',
+      group: 'trust',
     });
   }
 
@@ -278,7 +295,7 @@ function operationsItems(
     label: nav.witness,
     hint: nav.witnessHint,
     icon: 'witness',
-    group: 'operations',
+    group: 'trust',
   });
 
   if (canManageQr(user)) {
@@ -296,7 +313,7 @@ function operationsItems(
     label: nav.ledger,
     hint: nav.ledgerHint,
     icon: 'ledger',
-    group: 'operations',
+    group: 'trust',
   });
 
   if (user.employeeId) {
@@ -379,14 +396,14 @@ function organizationItems(
       label: nav.myData,
       hint: nav.myDataHint,
       icon: 'myData',
-      group: 'organization',
+      group: 'trust',
     });
     items.push({
       href: '/file-views',
       label: nav.fileViews,
       hint: nav.fileViewsHint,
       icon: 'fileViews',
-      group: 'organization',
+      group: 'trust',
     });
   }
 
@@ -395,7 +412,7 @@ function organizationItems(
     label: nav.security,
     hint: nav.securityHint,
     icon: 'security',
-    group: 'organization',
+    group: 'trust',
   });
   items.push({
     href: '/guide',
@@ -411,7 +428,7 @@ function organizationItems(
 export function buildNavItems(
   user: AuthenticatedUser,
   nav: Messages['nav'],
-  locale: Locale = 'fr',
+  locale: Locale,
 ): NavItem[] {
   const kind = user.organizationKind ?? 'company';
   return [

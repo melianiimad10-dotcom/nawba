@@ -80,7 +80,7 @@ export const arCore = {
     more: 'خيارات أكثر',
     less: 'خيارات أقل',
     start: 'البداية',
-    startHint: 'تجهيز نوبة في 4 خطوات',
+    startHint: 'تجهيز نوبة في 5 خطوات',
     rollCall: 'من الحاضر؟',
     rollCallHint: 'الحاضرون والغائبون حسب المجموعة',
     wall: 'شاشة الحضور',
@@ -103,6 +103,7 @@ export const arCore = {
     groupOverview: 'نظرة عامة',
     groupOperations: 'العمليات',
     groupOrganization: 'المؤسسة',
+    groupTrust: 'الإثباتات والبيانات',
   },
   commandPalette: {
     open: 'بحث في الصفحات',

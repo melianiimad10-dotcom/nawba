@@ -19,12 +19,18 @@ type Copy = (typeof guideCopy)['fr'];
 export function GuideBrowser({
   roles,
   reachable,
+  unused,
+  about,
   roleNames,
   texts,
   t,
 }: {
   roles: string[];
   reachable: string[];
+  /** Pages this kind of establishment does not use. */
+  unused: string[];
+  /** Title of the page that explains Nawba in a minute. */
+  about: string;
   roleNames: Messages['roles'];
   texts: GuideTexts;
   t: Copy;
@@ -33,14 +39,21 @@ export function GuideBrowser({
   const [query, setQuery] = useState('');
   const words = plain(useDeferredValue(query)).split(/\s+/).filter(Boolean);
   const shown = FEATURES.filter((feature) => {
-    if (scope === 'mine' && !feature.roles.some((role) => roles.includes(role))) return false;
+    if (scope === 'mine') {
+      if (!feature.roles.some((role) => roles.includes(role))) return false;
+      if (feature.href && unused.includes(feature.href)) return false;
+    }
     const { name, what, how, limit = '' } = texts[feature.id];
     const text = plain([name, what, ...how, limit].join(' '));
     return words.every((word) => text.includes(word));
   });
   return (
     <div className="stack">
-      <PageHeader title={t.title} description={t.intro} />
+      <PageHeader
+        title={t.title}
+        description={t.intro}
+        actions={<ButtonLink href="/nawba">{about}</ButtonLink>}
+      />
       <div className="guide-tools">
         <Field id="guide-search" label={t.search}>
           {(props) => (

@@ -5,7 +5,7 @@ import { BrandMark, BrandWordmark } from '@/components/brand';
 import { LanguageSelect } from '@/components/language-switcher';
 import { getI18n } from '@/lib/i18n/server';
 import { hasActiveSession } from '@/lib/session';
-import { discoverCopy } from '../decouvrir/copy';
+import { aboutCopy } from '../nawba/copy';
 import { LiveWelcome } from './live-welcome';
 import { LoginForm } from './login-form';
 
@@ -40,7 +40,7 @@ export default async function LoginPage() {
           <p>{t.subtitle}</p>
           <LoginForm t={t} />
           <p className="signin-discover">
-            <Link href="/decouvrir">{discoverCopy[locale].link}</Link>
+            <Link href="/nawba">{aboutCopy[locale].title}</Link>
           </p>
         </div>
       </section>

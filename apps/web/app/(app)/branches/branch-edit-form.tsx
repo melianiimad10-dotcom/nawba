@@ -63,17 +63,19 @@ function useBranchForm(
 function BranchFields({
   form,
   arabic,
+  name,
   label,
   t,
 }: {
   form: ReturnType<typeof useBranchForm>;
   arabic: boolean;
+  name: string;
   label: string;
   t: Messages['branches'];
 }) {
   return (
     <form className="form" onSubmit={form.submit.onSubmit}>
-      <Field id="branch-name" label={t.name}>
+      <Field id="branch-name" label={name}>
         {(props) => (
           <input
             {...props}
@@ -139,19 +141,42 @@ export function BranchEditForm({ branch }: { branch: BranchListItem }) {
       description={branch.name}
       closeLabel={messages.common.close}
     >
-      <BranchFields form={form} arabic={locale === 'ar'} label={t.saveBranch} t={t} />
+      <BranchFields
+        form={form}
+        arabic={locale === 'ar'}
+        name={t.name}
+        label={t.saveBranch}
+        t={t}
+      />
     </ActionDrawer>
   );
 }
 
 /** Drawer to add a branch. The API checks that it is the caller's organization. */
-export function BranchCreateForm({ organizationId }: { organizationId: string }) {
+export function BranchCreateForm({
+  organizationId,
+  main = false,
+}: {
+  organizationId: string;
+  main?: boolean;
+}) {
   const { messages, locale } = useI18n();
   const t = messages.branches;
   const form = useBranchForm(messages, { organizationId });
   return (
-    <ActionDrawer trigger={t.createTitle} title={t.createTitle} closeLabel={messages.common.close}>
-      <BranchFields form={form} arabic={locale === 'ar'} label={t.createBranch} t={t} />
+    <ActionDrawer
+      trigger={t.createTitle}
+      main={main}
+      title={t.createTitle}
+      closeLabel={messages.common.close}
+    >
+      <BranchFields
+        form={form}
+        arabic={locale === 'ar'}
+        name={t.placeName}
+        label={t.createBranch}
+        t={t}
+      />
     </ActionDrawer>
   );
 }

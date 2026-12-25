@@ -199,6 +199,30 @@ describe('Roll call against PostgreSQL', () => {
     await present(ours.admin, [chaima]).expect(400);
   });
 
+  it('tells an administrator what is left to set up', async () => {
+    const ours = await school();
+    const setup = (as: Headers) => http().get('/api/organizations/setup').set(as);
+    const expected = { places: 2, groups: 1, people: 4, scheduled: 3, shifts: 3, arrived: false };
+    expect((await setup(ours.admin).expect(200)).body).toEqual(expected);
+    // A finished schedule no longer counts, and neither does somebody who left.
+    const { amine, basma } = ours.people;
+    await prisma.shiftAssignment.updateMany({
+      where: { employeeId: amine },
+      data: { effectiveTo: new Date(addRotaDays(localDay(), -1)) },
+    });
+    await prisma.employee.update({ where: { id: basma }, data: { status: 'inactive' } });
+    await present(ours.admin, [ours.people.djamel]).expect(200);
+    expect((await setup(ours.admin).expect(200)).body).toEqual({
+      ...expected,
+      people: 3,
+      scheduled: 1,
+      arrived: true,
+    });
+    for (const as of [ours.hr, ours.elsewhere, ours.accountant, ours.employee]) {
+      await setup(as).expect(403);
+    }
+  });
+
   it('leaves the caller out: nobody marks or excuses themselves', async () => {
     const ours = await school();
     const other = ours.people.amine;

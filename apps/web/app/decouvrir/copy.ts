@@ -1,9 +1,8 @@
 import type { Locale } from '@/lib/i18n/types';
 
 const fr = {
-  title: 'Essaie de tricher',
-  intro: 'Voici un cahier de présence. Change une heure, et regarde ce qui se passe.',
-  link: 'Comprendre l’idée en une minute',
+  title: 'Essayez de tricher',
+  intro: 'Voici un cahier de présence. Changez une heure, et regardez ce qui se passe.',
   person: 'Personne',
   time: 'Heure d’arrivée',
   code: 'Code',
@@ -12,7 +11,7 @@ const fr = {
   phone: 'Le téléphone de Sara',
   keeps: 'Il a gardé le dernier code :',
   intact: 'Tout est normal',
-  intactText: 'Le cahier et le téléphone disent la même chose. Change l’heure de Sara.',
+  intactText: 'Le cahier et le téléphone disent la même chose. Changez l’heure de Sara.',
   changed: 'On voit la triche',
   changedText: 'Les codes ne vont plus avec les lignes. Un tricheur peut essayer d’aller plus loin : refaire tous les codes.',
   rewritten: 'Le cahier a l’air correct, mais…',
@@ -23,7 +22,7 @@ const fr = {
   redo: 'Refaire tous les codes',
   reset: 'Recommencer',
   free: 'Pourquoi un logiciel libre ?',
-  freeText: 'Si le programme est caché, tu dois le croire. S’il est ouvert, tu peux lire comment il fabrique les codes, et vérifier toi-même.',
+  freeText: 'Si le programme est caché, vous devez le croire. S’il est ouvert, vous pouvez lire comment il fabrique les codes, et vérifier vous-même.',
   signIn: 'Se connecter à Nawba',
   note: 'Exemple simplifié, avec des personnes inventées. Rien n’est enregistré.',
 };
@@ -32,7 +31,6 @@ export type DiscoverCopy = typeof fr;
 const en: DiscoverCopy = {
   title: 'Try to cheat',
   intro: 'Here is an attendance notebook. Change a time and see what happens.',
-  link: 'Understand the idea in one minute',
   person: 'Person',
   time: 'Arrival time',
   code: 'Code',
@@ -60,7 +58,6 @@ const en: DiscoverCopy = {
 const ar: DiscoverCopy = {
   title: 'حاول أن تغش',
   intro: 'هذا دفتر حضور. غيّر ساعة وانظر ماذا يحدث.',
-  link: 'افهم الفكرة في دقيقة',
   person: 'الشخص',
   time: 'ساعة الوصول',
   code: 'الرمز',

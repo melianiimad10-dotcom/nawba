@@ -118,13 +118,13 @@ export function Topbar({
   onOpenNav: (trigger: HTMLButtonElement) => void;
 }) {
   const pathname = usePathname();
-  const { messages } = useI18n();
+  const { messages, locale } = useI18n();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
 
   const items = useMemo(
-    () => buildNavItems(user, messages.nav),
-    [user, messages.nav],
+    () => buildNavItems(user, messages.nav, locale),
+    [user, messages.nav, locale],
   );
   const current = findCurrentNavItem(pathname, items);
   const pageTitle = current?.label ?? messages.common.appName;

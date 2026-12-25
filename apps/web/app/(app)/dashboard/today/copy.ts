@@ -26,7 +26,7 @@ const fr = {
   emptyTitle: 'Il n’y a encore personne à suivre',
   emptyText:
     'Dès que vos {people} seront ajoutés avec leurs horaires, cette page dira qui est là, qui manque et qui est en retard.',
-  start: 'Commencer en 4 étapes',
+  start: 'Commencer en 5 étapes',
   add: 'Ajouter des personnes',
   ask: 'Demandez à un administrateur d’ajouter les personnes.',
 };
@@ -58,7 +58,7 @@ const en: TodayCopy = {
   emptyTitle: 'There is nobody to follow yet',
   emptyText:
     'Once your {people} are added with their schedules, this page will say who is here, who is missing and who is late.',
-  start: 'Start in 4 steps',
+  start: 'Start in 5 steps',
   add: 'Add people',
   ask: 'Ask an administrator to add the people.',
 };
@@ -88,7 +88,7 @@ const ar: TodayCopy = {
   charts: 'رسوم بيانية: الحضور وساعات الأيام السبعة الأخيرة',
   emptyTitle: 'لا يوجد أحد لمتابعته بعد',
   emptyText: 'بعد إضافة {people} ومواعيدهم، ستُظهر هذه الصفحة من الحاضر ومن الغائب ومن المتأخر.',
-  start: 'ابدأ في 4 خطوات',
+  start: 'ابدأ في 5 خطوات',
   add: 'إضافة أشخاص',
   ask: 'اطلب من مسؤول إضافة الأشخاص.',
 };

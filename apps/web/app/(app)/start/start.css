@@ -55,6 +55,10 @@
   min-height: 44px;
   font-size: var(--wos-text-md);
 }
+.start-finished {
+  margin: 0;
+  font-size: var(--wos-text-md);
+}
 .start-actions {
   display: flex;
   flex-wrap: wrap;

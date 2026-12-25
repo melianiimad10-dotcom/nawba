@@ -1,5 +1,11 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import type { CreateOrganizationInput, OrganizationKindInput } from '@nawba/shared';
+import type {
+  CreateOrganizationInput,
+  OrganizationKindInput,
+  OrganizationSetup,
+} from '@nawba/shared';
+import { organizationTimeZone } from '../attendance/attendance.records';
+import { todayInTimeZone } from '../attendance/attendance.time';
 import { auditActor } from '../audit/audit.service';
 import {
   assertOrganizationAccess,
@@ -45,6 +51,32 @@ export class OrganizationsService {
       });
     });
     return { kind };
+  }
+
+  /** Counts of the caller's own organization. A schedule that has ended does not count. */
+  async setup({ organizationId }: AuthUser): Promise<OrganizationSetup> {
+    const where = { organizationId };
+    const active = { organizationId, status: 'active' };
+    const today = new Date(todayInTimeZone(await organizationTimeZone(this.prisma, organizationId)));
+    const [places, groups, people, scheduled, shifts, arrival] = await Promise.all([
+      this.prisma.branch.count({ where }),
+      this.prisma.department.count({ where }),
+      this.prisma.employee.count({ where: active }),
+      this.prisma.employee.count({
+        where: {
+          ...active,
+          shiftAssignments: {
+            some: { OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] },
+          },
+        },
+      }),
+      this.prisma.shift.count({ where }),
+      this.prisma.attendanceEvent.findFirst({
+        where: { organizationId, type: 'check_in' },
+        select: { id: true },
+      }),
+    ]);
+    return { places, groups, people, scheduled, shifts, arrived: arrival !== null };
   }
 
   async findOne(id: string, user: AuthUser) {

@@ -80,7 +80,7 @@ export const enCore = {
     more: 'More options',
     less: 'Fewer options',
     start: 'Get started',
-    startHint: 'Set up Nawba in 4 steps',
+    startHint: 'Set up Nawba in 5 steps',
     rollCall: 'Who is here?',
     rollCallHint: 'Present and missing, by group',
     wall: 'Presence screen',
@@ -103,6 +103,7 @@ export const enCore = {
     groupOverview: 'Overview',
     groupOperations: 'Operations',
     groupOrganization: 'Organization',
+    groupTrust: 'Proofs and data',
   },
   commandPalette: {
     open: 'Search pages',

@@ -1,7 +1,7 @@
 import type { Locale } from '@/lib/i18n/locales';
 
 const fr = {
-  title: 'Commencer en 4 étapes',
+  title: 'Commencer en 5 étapes',
   intro: 'Vous pouvez vous arrêter et revenir : chaque étape montre ce qui est déjà enregistré.',
   states: {
     done: 'Fait',
@@ -29,8 +29,8 @@ const fr = {
   peopleAction: 'Ajouter des personnes',
   arriveTitle: 'Comment les arrivées sont-elles notées ?',
   arriveWhy: 'Une seule façon suffit, et vous pouvez les combiner.',
-  arrived: 'Au moins une arrivée a été notée ces sept derniers jours.',
-  notArrived: 'Aucune arrivée n’a été notée ces sept derniers jours.',
+  arrived: 'Au moins une arrivée a déjà été notée.',
+  notArrived: 'Aucune arrivée n’a encore été notée.',
   rollCall: 'Appel par un responsable',
   rollCallText:
     'Le responsable coche les présents. Les autres n’ont besoin ni de téléphone ni de compte.',
@@ -43,16 +43,18 @@ const fr = {
   phoneText: 'Chacun ouvre son espace Nawba avec son compte et appuie sur « Entrée ».',
   phoneAction: 'Créer les comptes',
   phoneCount: 'Comptes reliés à une personne',
-  next: 'Ensuite : les horaires',
-  nextText: 'Sans horaire, personne n’est attendu : Nawba ne peut signaler ni absence ni retard.',
-  nextAction: 'Ouvrir les horaires',
+  scheduleTitle: 'Qui est attendu, et quand ?',
+  scheduleWhy: 'Sans horaire, personne n’est attendu : Nawba ne peut signaler ni absence ni retard.',
+  scheduleAction: 'Ouvrir les horaires',
   schedules: 'Horaires créés',
+  scheduled: 'Personnes avec un horaire',
+  finished: 'Tout est prêt. « Commencer » quitte le menu court ; la page reste dans « Plus d’options ».',
   dashboard: 'Voir le tableau de bord',
 };
 export type StartCopy = typeof fr;
 
 const en: StartCopy = {
-  title: 'Start in 4 steps',
+  title: 'Start in 5 steps',
   intro: 'You can stop and come back: each step shows what is already saved.',
   states: {
     done: 'Done',
@@ -80,8 +82,8 @@ const en: StartCopy = {
   peopleAction: 'Add people',
   arriveTitle: 'How are arrivals recorded?',
   arriveWhy: 'One way is enough, and you can combine them.',
-  arrived: 'At least one arrival was recorded in the last seven days.',
-  notArrived: 'No arrival was recorded in the last seven days.',
+  arrived: 'At least one arrival has been recorded.',
+  notArrived: 'No arrival has been recorded yet.',
   rollCall: 'Roll call by a manager',
   rollCallText: 'The manager ticks those present. The others need neither a phone nor an account.',
   rollCallAction: 'Take the roll call',
@@ -93,16 +95,18 @@ const en: StartCopy = {
   phoneText: 'Each person opens their Nawba page with their account and presses the check-in button.',
   phoneAction: 'Create the accounts',
   phoneCount: 'Accounts linked to a person',
-  next: 'Next: the schedules',
-  nextText:
+  scheduleTitle: 'Who is expected, and when?',
+  scheduleWhy:
     'Without a schedule nobody is expected: Nawba cannot report an absence or a late arrival.',
-  nextAction: 'Open the schedules',
+  scheduleAction: 'Open the schedules',
   schedules: 'Schedules created',
+  scheduled: 'People with a schedule',
+  finished: 'Everything is ready. “Get started” leaves the short menu; the page stays under “More options”.',
   dashboard: 'See the dashboard',
 };
 
 const ar: StartCopy = {
-  title: 'ابدأ في 4 خطوات',
+  title: 'ابدأ في 5 خطوات',
   intro: 'يمكنك التوقف والعودة لاحقًا: كل خطوة تُظهر ما هو محفوظ فعلًا.',
   states: {
     done: 'تم',
@@ -129,8 +133,8 @@ const ar: StartCopy = {
   peopleAction: 'إضافة أشخاص',
   arriveTitle: 'كيف يُسجَّل الوصول؟',
   arriveWhy: 'تكفي طريقة واحدة، ويمكنك الجمع بينها.',
-  arrived: 'سُجّل وصول واحد على الأقل خلال الأيام السبعة الأخيرة.',
-  notArrived: 'لم يُسجَّل أي وصول خلال الأيام السبعة الأخيرة.',
+  arrived: 'سُجّل وصول واحد على الأقل.',
+  notArrived: 'لم يُسجَّل أي وصول بعد.',
   rollCall: 'مناداة يقوم بها مسؤول',
   rollCallText: 'يؤشر المسؤول على الحاضرين. لا يحتاج الآخرون إلى هاتف ولا إلى حساب.',
   rollCallAction: 'بدء المناداة',
@@ -142,10 +146,12 @@ const ar: StartCopy = {
   phoneText: 'يفتح كل شخص صفحته في Nawba بحسابه ويضغط زر الدخول.',
   phoneAction: 'إنشاء الحسابات',
   phoneCount: 'الحسابات المرتبطة بشخص',
-  next: 'بعد ذلك: المواعيد',
-  nextText: 'دون مواعيد لا يكون أحد منتظرًا، فلا يستطيع Nawba الإبلاغ عن غياب أو تأخر.',
-  nextAction: 'فتح المواعيد',
+  scheduleTitle: 'من المنتظر حضوره، ومتى؟',
+  scheduleWhy: 'دون مواعيد لا يكون أحد منتظرًا، فلا يستطيع Nawba الإبلاغ عن غياب أو تأخر.',
+  scheduleAction: 'فتح المواعيد',
   schedules: 'المواعيد المنشأة',
+  scheduled: 'أشخاص لهم مواعيد',
+  finished: 'كل شيء جاهز. تغادر صفحة «البداية» القائمة القصيرة وتبقى ضمن «خيارات أكثر».',
   dashboard: 'عرض لوحة المتابعة',
 };
 

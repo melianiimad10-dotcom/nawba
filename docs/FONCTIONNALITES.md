@@ -5,16 +5,17 @@
 
 ## Pointer et suivre
 
-### Commencer en 4 étapes
+### Commencer en 5 étapes
 
 Prépare Nawba pour une école, un restaurant, une usine ou une entreprise. Les mots et les pages changent selon le choix.
 
 1. Choisir le type d’établissement
 2. Ajouter le lieu
 3. Créer les groupes et les personnes
-4. Choisir comment noter les arrivées
+4. Donner un horaire à chacun
+5. Choisir comment noter les arrivées
 
-**À savoir :** Les horaires se règlent ensuite : sans eux, Nawba ne sait pas qui est attendu.
+**À savoir :** La page reste en haut du menu tant qu’une étape manque. Sans horaire, Nawba ne sait pas qui est attendu.
 
 Pour : Super administrateur, Administrateur de l'entreprise. Page `/start`.
 

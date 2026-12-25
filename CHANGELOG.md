@@ -3,6 +3,15 @@
 All notable, verified project changes should be recorded here.
 
 ## Unreleased
+- Easier to understand (2026-12-25): each role sees at most seven pages, the rest
+  under “More options”, with proofs and personal data in their own group; `/start`
+  has five steps, schedules included, adds the first place on the spot and stays on
+  top of the menu until all are done; a public page, `/nawba`, explains the idea in
+  plain words in French, Arabic and English; the guide hides what the kind of
+  establishment does not use.
+  Verification: API 623 tests, web 419, integration 121 on PostgreSQL; a blank
+  organization taken through the five steps, and `/nawba` read in French and in
+  Arabic at phone size.
 - Corrections after review (2026-12-25): managers and HR can no longer type their
   own punches, mark themselves present or excuse their own absence; a running day
   reads “not started yet” or “at work” instead of absent or missing checkout;

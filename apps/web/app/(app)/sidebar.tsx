@@ -11,7 +11,7 @@ import type { Messages } from '@/lib/i18n/types';
 import { useI18n } from '@/lib/i18n/client';
 import {
   buildNavItems,
-  isEverydayPage,
+  everydayItems,
   navGroupLabel,
   navGroupOrder,
   type NavItem,
@@ -19,11 +19,13 @@ import {
 
 function SidebarNav({
   items,
+  everyday,
   pathname,
   navMessages,
   mainNavigationLabel,
 }: {
   items: NavItem[];
+  everyday: NavItem[];
   pathname: string;
   navMessages: Messages['nav'];
   mainNavigationLabel: string;
@@ -31,40 +33,42 @@ function SidebarNav({
   const [expanded, setExpanded] = useState(false);
   const isCurrent = ({ href }: NavItem) =>
     pathname === href || pathname.startsWith(`${href}/`);
+  const link = (item: NavItem) => {
+    const active = isCurrent(item);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        title={item.hint}
+        className={active ? 'nav-link is-active' : 'nav-link'}
+        aria-current={active ? 'page' : undefined}
+      >
+        <NavIcon name={item.icon} />
+        <span className="nav-link-copy">
+          <span className="nav-link-label">{item.label}</span>
+        </span>
+      </Link>
+    );
+  };
   // The page on screen always stays in the menu.
-  const shown = items.filter(
-    (item) => expanded || isEverydayPage(item.href) || isCurrent(item),
-  );
+  const visited = items.filter((item) => isCurrent(item) && !everyday.includes(item));
   return (
     <nav className="nav" aria-label={mainNavigationLabel}>
-      {navGroupOrder.map((group) => {
-        const groupItems = shown.filter((item) => item.group === group);
-        if (groupItems.length === 0) return null;
-        return (
-          <div className="nav-group" key={group}>
-            <p className="nav-group-label">{navGroupLabel(group, navMessages)}</p>
-            {groupItems.map((item) => {
-              const active = isCurrent(item);
-              const navClass = active ? 'nav-link is-active' : 'nav-link';
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  title={item.hint}
-                  className={navClass}
-                  aria-current={active ? 'page' : undefined}
-                >
-                  <NavIcon name={item.icon} />
-                  <span className="nav-link-copy">
-                    <span className="nav-link-label">{item.label}</span>
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        );
-      })}
-      {items.every(({ href }) => isEverydayPage(href)) ? null : (
+      {expanded ? (
+        navGroupOrder.map((group) => {
+          const groupItems = items.filter((item) => item.group === group);
+          if (groupItems.length === 0) return null;
+          return (
+            <div className="nav-group" key={group}>
+              <p className="nav-group-label">{navGroupLabel(group, navMessages)}</p>
+              {groupItems.map(link)}
+            </div>
+          );
+        })
+      ) : (
+        <div className="nav-group">{[...everyday, ...visited].map(link)}</div>
+      )}
+      {items.length === everyday.length ? null : (
         <button
           type="button"
           className="nav-more"
@@ -160,11 +164,14 @@ function SidebarBrand({
 export function Sidebar({
   user,
   roleName,
+  settingUp,
   open,
   onClose,
 }: {
   user: AuthenticatedUser;
   roleName: string;
+  /** Some first steps are still to do. */
+  settingUp: boolean;
   open: boolean;
   onClose: () => void;
 }) {
@@ -175,6 +182,7 @@ export function Sidebar({
     () => buildNavItems(user, messages.nav, locale),
     [user, messages.nav, locale],
   );
+  const everyday = everydayItems(user, items, settingUp);
 
   useSidebarEffects(pathname, open, onClose, closeRef);
 
@@ -199,6 +207,7 @@ export function Sidebar({
         />
         <SidebarNav
           items={items}
+          everyday={everyday}
           pathname={pathname}
           navMessages={messages.nav}
           mainNavigationLabel={messages.common.mainNavigation}

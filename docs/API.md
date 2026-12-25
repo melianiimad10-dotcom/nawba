@@ -196,6 +196,12 @@ A day that is still running reads as `scheduled` before the shift starts and
 `working` until it ends. These two statuses are never stored: afterwards the same
 day is `absent` or `missing_checkout`.
 
+## First steps
+
+`GET /organizations/setup` — administrators, own organization. Counts of places,
+groups, active people, people with a current or coming schedule and shifts, and
+whether anybody ever checked in.
+
 ## Attendance corrections
 
 `POST /attendance/corrections` — employee body

@@ -2,15 +2,15 @@ import { redirect } from 'next/navigation';
 import type { BadgeTone } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/button-link';
 import { PageHeader } from '@/components/ui/page-header';
-import { Panel } from '@/components/ui/panel';
 import { interpolate } from '@/lib/i18n/interpolate';
 import { getI18n } from '@/lib/i18n/server';
 import { canManageBranches } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
 import { WORDS } from '@/lib/vocabulary';
-import { startCopy, type StartCopy } from './copy';
+import { BranchCreateForm } from '../branches/branch-edit-form';
+import { startCopy } from './copy';
 import { KindForm } from './kind-form';
-import { loadStart, type StartData } from './load';
+import { loadSetup, loadWays } from './load';
 import { Figures, Step, Ways } from './step';
 import { nextStep, startSteps, type StepState } from './steps';
 import './start.css';
@@ -25,22 +25,7 @@ const TONES: Record<StepState, BadgeTone> = {
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const main = (yes: boolean) => (yes ? 'primary' : 'secondary');
 
-/** What cannot be a step of its own but decides who is « missing ». */
-function Schedules({ t, count }: { t: StartCopy; count: StartData['schedules'] }) {
-  return (
-    <Panel className="start-step">
-      <h2>{t.next}</h2>
-      <p>{t.nextText}</p>
-      <Figures t={t} items={[[t.schedules, count]]} />
-      <div className="start-actions">
-        <ButtonLink href="/shifts">{t.nextAction}</ButtonLink>
-        <ButtonLink href="/dashboard">{t.dashboard}</ButtonLink>
-      </div>
-    </Panel>
-  );
-}
-
-/** First visit of an administrator: four steps, checked against real data. */
+/** First visit of an administrator: five steps, checked against real data. */
 export default async function StartPage() {
   const [user, token, { locale }] = await Promise.all([
     requireUser(),
@@ -51,8 +36,8 @@ export default async function StartPage() {
   const t = startCopy[locale];
   const kind = user.organizationKind ?? 'company';
   const words = WORDS[kind][locale];
-  const data = await loadStart(token, user.timezone);
-  const steps = startSteps(data);
+  const [setup, ways] = await Promise.all([loadSetup(token), loadWays(token)]);
+  const steps = startSteps(setup);
   const next = nextStep(steps);
   const badge = (state: StepState) => ({ state: t.states[state], tone: TONES[state] });
   return (
@@ -73,34 +58,56 @@ export default async function StartPage() {
           <KindForm current={kind} locale={locale} />
         </Step>
         <Step title={t.placeTitle} why={t.placeWhy} {...badge(steps.place)}>
-          <Figures t={t} items={[[capital(words.places), data.places]]} />
-          <ButtonLink href="/branches" variant={main(next === 'place')}>
-            {t.placeAction}
-          </ButtonLink>
+          <Figures t={t} items={[[capital(words.places), setup?.places ?? null]]} />
+          <div className="start-actions">
+            <BranchCreateForm organizationId={user.organizationId} main={next === 'place'} />
+            {setup?.places ? <ButtonLink href="/branches">{t.placeAction}</ButtonLink> : null}
+          </div>
         </Step>
         <Step title={t.peopleTitle} why={t.peopleWhy} {...badge(steps.people)}>
           <Figures
             t={t}
             items={[
-              [capital(words.groups), data.groups],
-              [capital(words.people), data.people],
+              [capital(words.groups), setup?.groups ?? null],
+              [capital(words.people), setup?.people ?? null],
             ]}
           />
           <div className="start-actions">
-            <ButtonLink href="/branches" variant={main(next === 'people' && !data.groups)}>
+            <ButtonLink href="/branches" variant={main(next === 'people' && !setup?.groups)}>
               {t.groupAction}
             </ButtonLink>
-            <ButtonLink href="/employees" variant={main(next === 'people' && Boolean(data.groups))}>
+            <ButtonLink href="/employees" variant={main(next === 'people' && Boolean(setup?.groups))}>
               {t.peopleAction}
             </ButtonLink>
           </div>
         </Step>
+        <Step title={t.scheduleTitle} why={t.scheduleWhy} {...badge(steps.schedule)}>
+          <Figures
+            t={t}
+            items={[
+              [t.schedules, setup?.shifts ?? null],
+              [t.scheduled, setup && `${setup.scheduled} / ${setup.people}`],
+            ]}
+          />
+          <ButtonLink href="/shifts" variant={main(next === 'schedule')}>
+            {t.scheduleAction}
+          </ButtonLink>
+        </Step>
         <Step title={t.arriveTitle} why={t.arriveWhy} {...badge(steps.arrive)}>
-          {data.arrivals === null ? null : <p>{data.arrivals ? t.arrived : t.notArrived}</p>}
-          <Ways t={t} data={data} main={next === 'arrive'} />
+          {setup ? <p>{setup.arrived ? t.arrived : t.notArrived}</p> : null}
+          <Ways t={t} data={ways} main={next === 'arrive'} />
         </Step>
       </ol>
-      <Schedules t={t} count={data.schedules} />
+      {setup && next === null ? (
+        <p className="alert alert-success start-finished" role="status">
+          {t.finished}
+        </p>
+      ) : null}
+      <div className="start-actions">
+        <ButtonLink href="/dashboard" variant={main(next === null)}>
+          {t.dashboard}
+        </ButtonLink>
+      </div>
     </div>
   );
 }

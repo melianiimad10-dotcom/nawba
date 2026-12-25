@@ -4,7 +4,7 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { Panel } from '@/components/ui/panel';
 import { interpolate } from '@/lib/i18n/interpolate';
 import type { StartCopy } from './copy';
-import type { StartData } from './load';
+import type { ArrivalWays } from './load';
 
 /** One numbered step: its question, why it matters and its real state. */
 export function Step({
@@ -48,7 +48,7 @@ export function Figures({ t, items }: { t: StartCopy; items: Figure[] }) {
 }
 
 /** Three ways to record an arrival, the one that needs nothing first. */
-export function Ways({ t, data, main }: { t: StartCopy; data: StartData; main: boolean }) {
+export function Ways({ t, data, main }: { t: StartCopy; data: ArrivalWays; main: boolean }) {
   const ways: Array<{
     title: string;
     text: string;

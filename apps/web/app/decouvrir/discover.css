@@ -106,6 +106,7 @@
 .discover-verdict[data-situation='rewritten'] h2 {
   color: var(--ops-warn);
 }
+.discover-actions,
 .discover-verdict div {
   display: flex;
   flex-wrap: wrap;

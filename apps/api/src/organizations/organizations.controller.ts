@@ -56,6 +56,17 @@ export class OrganizationsController {
   }
 
   /**
+   * What the caller's own organization already has.
+   * GET /api/organizations/setup
+   * Route policy accepts ADMIN_ROLES.
+   */
+  @Get('setup')
+  @Roles(...ADMIN_ROLES)
+  setup(@CurrentUser() user: AuthUser) {
+    return this.organizationsService.setup(user);
+  }
+
+  /**
    * Resolve the requested tenant subject to the caller’s scope.
    * GET /api/organizations/:id
    * Route policy accepts STAFF_ROLES.

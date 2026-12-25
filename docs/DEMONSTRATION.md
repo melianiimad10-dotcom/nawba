@@ -4,8 +4,9 @@ Durée : environ cinq minutes. Toutes les données sont fictives.
 
 ## Pour un public débutant
 
-Pas besoin de compte ni de données : page de connexion, lien « Comprendre l'idée en
-une minute » (`/decouvrir`). Changer l'heure de Sara, refaire tous les codes, regarder
+Pas besoin de compte ni de données : page de connexion, lien « C'est quoi Nawba ? »
+(`/nawba`). La lire en une minute, puis « Voir comment une triche se remarque »
+(`/decouvrir`). Changer l'heure de Sara, refaire tous les codes, regarder
 son téléphone. Les codes sont les mêmes que dans l'exposé.
 
 ## La veille
@@ -27,6 +28,10 @@ son téléphone. Les codes sont les mêmes que dans l'exposé.
 2. Ouvrir deux fenêtres, dont une privée : l'administrateur et le salarié, toutes
    deux sur « Preuves de pointage ».
 3. Garder un terminal ouvert dans le dossier de Nawba.
+
+Le menu montre d'abord les pages de tous les jours. Pour l'administrateur, « Centre
+de contrôle », « Preuves de pointage », « Caméras » et « Témoins » sont dans « Plus
+d'options » : l'ouvrir avant de commencer.
 
 ## Le déroulé
 

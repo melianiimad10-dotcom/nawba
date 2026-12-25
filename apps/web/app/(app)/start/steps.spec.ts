@@ -1,31 +1,44 @@
+import type { OrganizationSetup } from '@nawba/shared';
 import { startCopy } from './copy';
 import { nextStep, startSteps } from './steps';
 
+const EMPTY: OrganizationSetup = {
+  places: 0,
+  groups: 0,
+  people: 0,
+  scheduled: 0,
+  shifts: 0,
+  arrived: false,
+};
+const READY = { places: 1, groups: 1, people: 100, scheduled: 90, shifts: 2, arrived: true };
+
 describe('startSteps', () => {
   it('starts with everything to do', () => {
-    const steps = startSteps({ places: 0, groups: 0, people: 0, arrivals: false });
-    expect(steps).toEqual({ place: 'todo', people: 'todo', arrive: 'todo' });
+    const steps = startSteps(EMPTY);
+    expect(new Set(Object.values(steps))).toEqual(new Set(['todo']));
     expect(nextStep(steps)).toBe('place');
   });
 
   it.each([
-    [0, 11],
-    [2, 0],
-  ])('says started with %i groups and %i people', (groups, people) => {
-    const steps = startSteps({ places: 1, groups, people, arrivals: false });
-    expect(steps.people).toBe('partial');
-    expect(nextStep(steps)).toBe('people');
+    ['place', { places: 0 }, 'todo'],
+    ['people', { groups: 0 }, 'partial'],
+    ['people', { people: 0 }, 'partial'],
+    ['schedule', { scheduled: 0 }, 'partial'],
+    ['schedule', { scheduled: 0, shifts: 0 }, 'todo'],
+    ['arrive', { arrived: false }, 'todo'],
+  ] as const)('stops at %s with %j', (step, missing, state) => {
+    const steps = startSteps({ ...READY, ...missing });
+    expect([nextStep(steps), steps[step]]).toEqual([step, state]);
   });
 
-  it('is finished only when an arrival was recorded', () => {
-    const facts = { places: 1, groups: 1, people: 100 };
-    expect(nextStep(startSteps({ ...facts, arrivals: false }))).toBe('arrive');
-    expect(nextStep(startSteps({ ...facts, arrivals: true }))).toBeNull();
+  it('is finished only when everything is there', () => {
+    expect(nextStep(startSteps(READY))).toBeNull();
   });
 
   it('never shows an unread figure as done or to do', () => {
-    const steps = startSteps({ places: null, groups: 1, people: null, arrivals: null });
+    const steps = startSteps(null);
     expect(new Set(Object.values(steps))).toEqual(new Set(['unknown']));
+    expect(nextStep(steps)).toBeNull();
   });
 
   it('keeps the marks in the three languages', () => {

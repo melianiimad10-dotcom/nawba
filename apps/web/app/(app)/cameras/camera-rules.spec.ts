@@ -25,7 +25,7 @@ describe('camera roles', () => {
   ])('%s: manages %s, watches %s', (role, manages, watches) => {
     expect(canManageCameras(userWith(role))).toBe(manages);
     expect(canWatchCameras(userWith(role))).toBe(watches);
-    const hrefs = buildNavItems(userWith(role), getMessages('fr').nav).map(
+    const hrefs = buildNavItems(userWith(role), getMessages('fr').nav, 'fr').map(
       ({ href }) => href,
     );
     expect(hrefs.includes('/cameras')).toBe(watches);

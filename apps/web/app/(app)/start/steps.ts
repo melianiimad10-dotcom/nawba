@@ -1,40 +1,31 @@
+import type { OrganizationSetup } from '@nawba/shared';
+
 export type StepState = 'done' | 'partial' | 'todo' | 'unknown';
 
-/** What was read from the API. null: it could not be read. */
-export interface StartFacts {
-  places: number | null;
-  groups: number | null;
-  people: number | null;
-  /** Someone checked in during the last seven days, in any way. */
-  arrivals: boolean | null;
-}
+const ORDER = ['place', 'people', 'schedule', 'arrive'] as const;
+export type StepKey = (typeof ORDER)[number];
+export type StartSteps = Record<StepKey, StepState>;
 
-export interface StartSteps {
-  place: StepState;
-  people: StepState;
-  arrive: StepState;
-}
+/** Two things make the step: none is « to do », one is « started ». */
+const pair = (first: boolean, second: boolean): StepState =>
+  first && second ? 'done' : first || second ? 'partial' : 'todo';
 
-function peopleState({ groups, people }: StartFacts): StepState {
-  if (groups === null || people === null) return 'unknown';
-  if (groups > 0 && people > 0) return 'done';
-  return groups > 0 || people > 0 ? 'partial' : 'todo';
-}
-
-const known = (value: boolean | null): StepState =>
-  value === null ? 'unknown' : value ? 'done' : 'todo';
-
-/** State of the steps that data can prove. The kind always has a value, so it has none. */
-export function startSteps(facts: StartFacts): StartSteps {
+/**
+ * State of the steps that data can prove. null: it could not be read. The kind
+ * of establishment always has a value, so it has no state.
+ */
+export function startSteps(setup: OrganizationSetup | null): StartSteps {
+  if (!setup) return { place: 'unknown', people: 'unknown', schedule: 'unknown', arrive: 'unknown' };
+  const { places, groups, people, shifts, scheduled, arrived } = setup;
   return {
-    place: known(facts.places === null ? null : facts.places > 0),
-    people: peopleState(facts),
-    arrive: known(facts.arrivals),
+    place: places > 0 ? 'done' : 'todo',
+    people: pair(groups > 0, people > 0),
+    schedule: pair(shifts > 0, scheduled > 0),
+    arrive: arrived ? 'done' : 'todo',
   };
 }
 
 /** The first step still to do gets the main button. */
-export function nextStep(steps: StartSteps): keyof StartSteps | null {
-  const order = ['place', 'people', 'arrive'] as const;
-  return order.find((key) => steps[key] === 'todo' || steps[key] === 'partial') ?? null;
+export function nextStep(steps: StartSteps): StepKey | null {
+  return ORDER.find((key) => steps[key] === 'todo' || steps[key] === 'partial') ?? null;
 }

@@ -6,16 +6,18 @@ import { Drawer, type DrawerProps } from './drawer';
 
 type ActionDrawerProps = Omit<DrawerProps, 'open' | 'onClose'> & {
   trigger: ReactNode;
+  /** The main action of the page. */
+  main?: boolean;
 };
 
 /** Visibility belongs to the trigger. Drafts stay in the parent across closes. */
-export function ActionDrawer({ trigger, ...props }: ActionDrawerProps) {
+export function ActionDrawer({ trigger, main = false, ...props }: ActionDrawerProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button
         type="button"
-        variant="secondary"
+        variant={main ? 'primary' : 'secondary'}
         size="sm"
         onClick={() => setOpen(true)}
       >

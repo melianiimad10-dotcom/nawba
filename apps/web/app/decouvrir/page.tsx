@@ -3,6 +3,7 @@ import { BrandMark, BrandWordmark } from '@/components/brand';
 import { LanguageSelect } from '@/components/language-switcher';
 import { ButtonLink } from '@/components/ui/button-link';
 import { getI18n } from '@/lib/i18n/server';
+import { aboutCopy } from '../nawba/copy';
 import { discoverCopy } from './copy';
 import { Notebook } from './notebook';
 import '../ops.css';
@@ -27,9 +28,12 @@ export default async function DiscoverPage() {
       <section className="discover-free">
         <h2>{t.free}</h2>
         <p>{t.freeText}</p>
-        <ButtonLink href="/login" variant="primary">
-          {t.signIn}
-        </ButtonLink>
+        <div className="discover-actions">
+          <ButtonLink href="/login" variant="primary">
+            {t.signIn}
+          </ButtonLink>
+          <ButtonLink href="/nawba">{aboutCopy[locale].title}</ButtonLink>
+        </div>
         <p className="discover-note">{t.note}</p>
       </section>
     </main>
