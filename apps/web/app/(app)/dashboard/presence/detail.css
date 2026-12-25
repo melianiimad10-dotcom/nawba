@@ -1,0 +1,60 @@
+.presence-detail {
+  padding: 16px;
+  border-top: 1px solid var(--ops-line-strong);
+  font-size: 13px;
+}
+
+.presence-detail header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.presence-detail h3 { margin: 0; font-size: 15px; }
+.presence-detail h4 { margin: 16px 0 6px; color: var(--ops-muted); font-size: 12px; font-weight: 600; }
+
+.presence-detail p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 4px 0;
+}
+
+.presence-detail header p { color: var(--ops-muted); }
+.presence-detail p.ops-status { margin-top: 12px; }
+.presence-detail p [data-tone='warn'] { color: var(--ops-warn); }
+
+.presence-detail header button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ops-line-strong);
+  border-radius: 4px;
+  background: none;
+  color: var(--ops-text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.presence-detail ol { margin: 0 0 16px; padding: 0; list-style: none; }
+
+.presence-detail li {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--ops-line);
+}
+
+.presence-detail li span:last-child { color: var(--ops-muted); }
+.presence-detail em { display: block; color: var(--ops-warn); font-size: 12px; font-style: normal; }
+
+@container presence (min-width: 980px) {
+  .presence-main[data-pinned] { grid-template-columns: minmax(0, 1fr) 300px; }
+
+  .presence-detail {
+    overflow: auto;
+    max-height: min(620px, 74vh);
+    border-top: 0;
+    border-inline-start: 1px solid var(--ops-line-strong);
+  }
+}

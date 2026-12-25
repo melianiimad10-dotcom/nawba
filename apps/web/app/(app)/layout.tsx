@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { getI18n } from '@/lib/i18n/server';
 import { requireUser } from '@/lib/session';
 import { AppShell } from './app-shell';
+import { WitnessGuard } from './witness/witness-guard';
 
 export default async function AppLayout({
   children,
@@ -20,6 +21,7 @@ export default async function AppLayout({
   return (
     <I18nProvider locale={locale} messages={messages}>
       <AppShell user={user} roleName={roleName}>
+        <WitnessGuard userId={user.id} organizationId={user.organizationId} />
         {children}
       </AppShell>
     </I18nProvider>

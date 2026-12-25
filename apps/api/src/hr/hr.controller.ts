@@ -13,13 +13,17 @@ import {
   type AuthUser,
 } from "../common/auth";
 import { UuidParam, ValidBody } from "../common/pipes/request-params";
+import { FileViewRecorder } from "../file-views/file-view-recorder.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { auditActor } from "../audit/audit.service";
 
 @ProtectedController("hr")
 @Roles(...hrRoles)
 export class HRController {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly fileViews: FileViewRecorder,
+  ) {}
   @Get()
   @Header("Cache-Control", "private, no-store")
   async list(@CurrentUser() { organizationId }: AuthUser) {
@@ -55,10 +59,26 @@ export class HRController {
   }
   @Get(":id/history")
   @Header("Cache-Control", "private, no-store")
-  history(@CurrentUser() user: AuthUser, @UuidParam() entityId: string) {
+  async history(
+    @CurrentUser() user: AuthUser,
+    @UuidParam() entityId: string,
+  ) {
+    const { organizationId } = user;
+    const record = await this.db.hrRecord.findFirst({
+      where: { id: entityId, organizationId },
+      select: { employeeId: true },
+    });
+    if (!record) return [];
+    // A hiring record concerns a candidate, who has no employee file yet.
+    const { employeeId } = record;
+    if (employeeId)
+      await this.fileViews.record(
+        { organizationId, employeeId, section: "hr" },
+        user,
+      );
     return this.db.auditLog.findMany({
       where: {
-        organizationId: user.organizationId,
+        organizationId,
         entityType: "hr_record",
         entityId,
       },

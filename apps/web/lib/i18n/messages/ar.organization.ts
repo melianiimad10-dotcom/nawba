@@ -162,9 +162,9 @@ export const arOrganization = {
     resetting: 'جارٍ إنشاء رمز إعادة التعيين…',
     resetToken:
       'رمز إعادة تعيين لمرة واحدة (يظهر مرة واحدة): {token}',
-    resetTokenLabel: 'رمز إعادة تعيين كلمة المرور',
+    resetTokenLabel: 'رابط اختيار كلمة المرور',
     resetTokenHint:
-      'شارك هذا الرمز مرة واحدة وبشكل آمن. لن يظهر مرة أخرى.',
+      'أرسل هذا الرابط إلى الشخص. يعمل مرة واحدة وينتهي بعد ساعة.',
     copy: 'نسخ',
     copied: 'تم النسخ.',
     copyError: 'تعذر نسخ الرمز.',
@@ -191,6 +191,9 @@ export const arOrganization = {
     editTitle: 'تعديل الفرع',
     name: 'اسم الفرع',
     address: 'العنوان',
+    mapPosition: 'الموقع على الخريطة',
+    mapPositionNone: 'غير محدد',
+    mapPositionKeep: 'الموقع الحالي',
     saveBranch: 'حفظ الفرع',
     saving: 'جارٍ الحفظ…',
     branchUpdated: 'تم تحديث الفرع.',

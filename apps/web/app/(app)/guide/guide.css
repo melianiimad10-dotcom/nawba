@@ -1,0 +1,49 @@
+.guide-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+.guide-tools .ui-field {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.guide-tools p {
+  margin: 0 0 10px;
+}
+.guide-group h2 {
+  margin: 12px 0;
+  font-size: 22px;
+}
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.guide-card h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.guide-card p {
+  margin: 0;
+}
+.guide-card ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.guide-limit {
+  font-size: 14px;
+}
+.guide-card footer {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: auto;
+  font-size: 13px;
+}

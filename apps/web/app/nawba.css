@@ -305,7 +305,7 @@ html[lang='ar'] .welcome :is(h1, h2) {
     object-position: center 43%;
   }
   .welcome-view::before,
-  .welcome-view > :not(img) {
+  .welcome-view > :not(img, .welcome-live) {
     display: none;
   }
   .welcome-logo .brand-mark {
@@ -390,17 +390,6 @@ html[lang='ar'] .welcome :is(h1, h2) {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.ui-page-header h1::after {
-  content: '';
-  display: inline-block;
-  vertical-align: top;
-  margin-inline-start: .14em;
-  margin-block-start: .04em;
-  width: .65em;
-  height: .65em;
-  background: center / contain no-repeat url('/icons/rays.svg');
-}
-[dir='rtl'] .ui-page-header h1::after { transform: scaleX(-1); }
 .ui-page-header-description { font-size: .94rem; }
 .app-shell :is(.ui-panel,.panel,.card,.ui-stat-card,.kpi,.qr-branch-card),
 .offline-card {
@@ -529,4 +518,32 @@ html[lang='ar'] :is(.ui-eyebrow,.kpi-label,.ui-stat-label,.qr-branch-kicker,.nav
 @media print {
   .workday-hero::before { display: none; }
   .app-shell :is(.ui-panel,.panel,.card,.ui-stat-card,.kpi,.qr-branch-card) { box-shadow: none; }
+}
+
+/* Live office on the sign-in page; the picture stays until it is ready. */
+.welcome-view .welcome-live {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(#000 58%, transparent 88%);
+  z-index: -1;
+}
+.welcome-view:has(.welcome-live[data-state='ready']) img {
+  opacity: 0;
+}
+.welcome-view img {
+  transition: opacity 700ms ease;
+}
+.welcome-view:has(.welcome-live[data-state='ready']) {
+  background: radial-gradient(ellipse at 50% 30%, #0e2b30, #060b0d 74%);
+}
+.welcome-view:has(.welcome-live[data-state='ready'])::before {
+  background: none;
+}
+@media (max-width: 720px), (max-width: 1050px) and (max-aspect-ratio: 9/10) {
+  .welcome-view .welcome-live {
+    mask-image: none;
+  }
+  .welcome-view:has(.welcome-live[data-state='ready']) {
+    min-height: clamp(150px, 27svh, 260px);
+  }
 }

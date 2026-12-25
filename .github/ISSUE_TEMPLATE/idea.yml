@@ -1,0 +1,13 @@
+name: Idée ou traduction / اقتراح أو ترجمة / Idea or translation
+description: Une amélioration, ou un texte mal traduit.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problème rencontré
+      description: Pour une traduction, donnez la page, le texte actuel et votre proposition.
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solution possible

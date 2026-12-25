@@ -80,7 +80,8 @@ are still pending.
     `company_admin` is restricted to its organization.
   - Users cannot deactivate themselves or change their own roles.
 - Login rate limiting:
-  - Per-IP in-memory sliding window, default 10 attempts per 60 seconds.
+  - Per-address in-memory window for sign-in, per account for signed-in
+    password actions, default 10 attempts per 60 seconds.
   - Configurable with `LOGIN_RATE_LIMIT_MAX` and
     `LOGIN_RATE_LIMIT_WINDOW_SECONDS`.
   - `TRUST_PROXY=true` enables Express trusted-proxy IP resolution behind
@@ -106,14 +107,61 @@ are still pending.
   - Client request IDs make scan retries idempotent.
   - Signed tokens are never stored or returned in scan history.
 
+- Attendance proof:
+  - Hash chain written by a database trigger, append-only.
+  - Receipts and checkpoints signed with Ed25519. The key derives from
+    `LEDGER_SIGNING_KEY`, or from `JWT_SECRET` when it is unset.
+  - Receipts hold identifiers and timestamps, never a name. Free text is
+    stored as a digest.
+  - Rewriting the whole chain, or cutting its end, is only revealed by a
+    receipt or checkpoint kept outside the server.
+- Second factor (migration `0014_account_security`):
+  - TOTP, RFC 6238, optional for every account. The secret is encrypted with
+    AES-256-GCM under a key derived from `JWT_SECRET`.
+  - Each code works once, also when two requests arrive together. A wrong code
+    counts toward the account lockout.
+  - Eight single-use recovery codes, stored as SHA-256 digests.
+  - Enabling it signs out the other devices. Turning it off needs the password
+    and a code. Both are written to the audit log.
+- Device sessions: every token names a session that can be revoked alone. The
+  list stores the browser and system names, never the network address.
+- Automatic backups in the box: AES-256-CBC with an HMAC-SHA256 checked before
+  decryption, read back after writing. The key is in `docker/.env.box`.
+- Server status is limited to `super_admin` and exposes figures only.
+- Internal review of 24 December 2026, by an automated reviewer, not a certified
+  audit. Fixed, each with a test in `security-review.integration.ts`:
+  - a request can be decided only once, also by two managers together;
+  - branch managers and HR cannot decide on their own request. A company
+    administrator still can, and it is audited;
+  - a punch typed by a manager is always sealed as `manual`, never in advance;
+  - the five attempts are reserved before the password check;
+  - changing a password closes older reset links; account administration is
+    audited, and the person is told about a reset;
+  - in the box, the API uses a database account that owns no table and cannot
+    change the append-only registers.
+- Access register: opening one employee's profile, HR item history or payslips
+  is recorded before the data is returned ([limits](FILE_ACCESS.md)).
+- Payslips: append-only version history, and amounts locked by the database
+  after approval.
+
+- Live cameras:
+  - No recording, no sound requested, no face recognition, never used for
+    attendance.
+  - The video server asks the API before every connection. Tokens are signed for
+    one action, one camera, and one viewing, and expire quickly.
+  - Viewings are written before video starts; the database refuses to delete or
+    rewrite them. Employees read them for their own branch.
+  - Camera addresses are encrypted with AES-256-GCM and must be private IP
+    addresses.
+  - Real use needs a legal review (Algerian law 18-07) and notices on site.
+
 ## Pending
 
 - Distributed rate limiting across multiple API instances (the in-memory
   limiter is per process).
-- Optional MFA for administrators.
+- Requiring the second factor for administrators (it is optional today).
 - Refresh-token rotation (logout revocation is implemented via
   `tokenVersion`).
-- Backup and restore testing.
 - Email or SMS provider for invitations and password reset; until then,
   use admin-issued single-use tokens.
 - Employee privacy notices, retention policy, and Algerian legal review.

@@ -171,10 +171,9 @@ export const frOrganization = {
     resetting: 'Création du jeton…',
     resetToken:
       'Jeton de réinitialisation à usage unique (affiché une fois) : {token}',
-    resetTokenLabel:
-      'Jeton de réinitialisation du mot de passe',
+    resetTokenLabel: 'Lien pour choisir un mot de passe',
     resetTokenHint:
-      'Partagez ce jeton une seule fois et de manière sécurisée. Il ne sera plus affiché.',
+      'Envoyez ce lien à la personne. Il sert une fois et expire dans une heure.',
     copy: 'Copier',
     copied: 'Copié.',
     copyError: 'Impossible de copier le jeton.',
@@ -202,6 +201,9 @@ export const frOrganization = {
     editTitle: "Modifier l'agence",
     name: "Nom de l'agence",
     address: 'Adresse',
+    mapPosition: 'Position sur la carte',
+    mapPositionNone: 'Non renseignée',
+    mapPositionKeep: 'Position actuelle',
     saveBranch: "Enregistrer l'agence",
     saving: 'Enregistrement…',
     branchUpdated: 'Agence mise à jour.',

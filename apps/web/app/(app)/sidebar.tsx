@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { AuthenticatedUser } from '@nawba/shared';
 import { BrandMark, BrandWordmark } from '@/components/brand';
 import { X } from '@/components/icons';
@@ -11,6 +11,7 @@ import type { Messages } from '@/lib/i18n/types';
 import { useI18n } from '@/lib/i18n/client';
 import {
   buildNavItems,
+  isEverydayPage,
   navGroupLabel,
   navGroupOrder,
   type NavItem,
@@ -27,17 +28,23 @@ function SidebarNav({
   navMessages: Messages['nav'];
   mainNavigationLabel: string;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const isCurrent = ({ href }: NavItem) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+  // The page on screen always stays in the menu.
+  const shown = items.filter(
+    (item) => expanded || isEverydayPage(item.href) || isCurrent(item),
+  );
   return (
     <nav className="nav" aria-label={mainNavigationLabel}>
       {navGroupOrder.map((group) => {
-        const groupItems = items.filter((item) => item.group === group);
+        const groupItems = shown.filter((item) => item.group === group);
         if (groupItems.length === 0) return null;
         return (
           <div className="nav-group" key={group}>
             <p className="nav-group-label">{navGroupLabel(group, navMessages)}</p>
             {groupItems.map((item) => {
-              const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = isCurrent(item);
               const navClass = active ? 'nav-link is-active' : 'nav-link';
               return (
                 <Link
@@ -57,6 +64,16 @@ function SidebarNav({
           </div>
         );
       })}
+      {items.every(({ href }) => isEverydayPage(href)) ? null : (
+        <button
+          type="button"
+          className="nav-more"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? navMessages.less : navMessages.more}
+        </button>
+      )}
     </nav>
   );
 }
@@ -89,7 +106,7 @@ function useSidebarEffects(
       } else if (event.key === 'Tab') {
         const links = closeRef.current
           ?.closest('aside')
-          ?.querySelectorAll<HTMLElement>('nav a[href]');
+          ?.querySelectorAll<HTMLElement>('nav a[href], nav button');
         const last = links?.[links.length - 1] ?? closeRef.current;
         if (event.shiftKey && document.activeElement === closeRef.current) {
           event.preventDefault();
@@ -152,11 +169,11 @@ export function Sidebar({
   onClose: () => void;
 }) {
   const pathname = usePathname();
-  const { messages } = useI18n();
+  const { messages, locale } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
   const items = useMemo(
-    () => buildNavItems(user, messages.nav),
-    [user, messages.nav],
+    () => buildNavItems(user, messages.nav, locale),
+    [user, messages.nav, locale],
   );
 
   useSidebarEffects(pathname, open, onClose, closeRef);

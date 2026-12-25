@@ -8,7 +8,17 @@ export const payrollCopy = {
     month: 'Pay month',
     open: 'Open month',
     scope:
-      '2026 · Full-time monthly employees under the general scheme. Use only recurring earnings subject to both CNAS and IRG. Enter a reviewed absence deduction manually.',
+      'Full-time and part-time monthly employees under the general scheme. Use only recurring earnings subject to both CNAS and IRG. Enter a reviewed absence deduction manually.',
+    proratedBase: 'Base after work rate and paid days',
+    workRate: 'Work rate (%)',
+    workRateHint:
+      'Enter the full-time salary as the base. The payslip applies this rate, from 50% to 100%.',
+    fullTime: 'Full time',
+    partTime: 'Part time',
+    hired: 'Hired on',
+    paidDays: 'Calendar days paid this month',
+    rulesUnconfirmed:
+      'The payroll rules are not yet confirmed for this period. The latest known rules were applied: check them before paying.',
     prepare: 'Prepare a payslip',
     employee: 'Employee',
     base: 'Monthly base (DZD)',
@@ -55,7 +65,17 @@ export const payrollCopy = {
     month: 'Mois de paie',
     open: 'Ouvrir le mois',
     scope:
-      '2026 · Salariés mensualisés à temps plein du régime général. Saisir uniquement les gains mensuels soumis à la CNAS et à l’IRG. Vérifier manuellement la retenue pour absence.',
+      'Salariés mensualisés du régime général, à temps plein ou partiel. Saisir uniquement les gains mensuels soumis à la CNAS et à l’IRG. Vérifier manuellement la retenue pour absence.',
+    proratedBase: 'Base selon le taux et les jours payés',
+    workRate: 'Taux d’activité (%)',
+    workRateHint:
+      'Saisir le salaire à temps plein comme base. La fiche applique ce taux, de 50 % à 100 %.',
+    fullTime: 'Temps plein',
+    partTime: 'Temps partiel',
+    hired: 'Date d’embauche',
+    paidDays: 'Jours calendaires payés ce mois',
+    rulesUnconfirmed:
+      'Les règles de paie ne sont pas encore confirmées pour cette période. Les dernières règles connues ont été appliquées : vérifiez-les avant de payer.',
     prepare: 'Préparer une fiche de paie',
     employee: 'Salarié',
     base: 'Salaire de base (DA)',
@@ -102,7 +122,17 @@ export const payrollCopy = {
     month: 'شهر الأجر',
     open: 'عرض الشهر',
     scope:
-      '2026 · للعمال الشهريين بدوام كامل في النظام العام. تُدرج فقط المستحقات الشهرية الخاضعة للضمان الاجتماعي والضريبة على الدخل. تُراجع اقتطاعات الغياب يدوياً.',
+      'للعمال الشهريين في النظام العام، بدوام كامل أو جزئي. تُدرج فقط المستحقات الشهرية الخاضعة للضمان الاجتماعي والضريبة على الدخل. تُراجع اقتطاعات الغياب يدوياً.',
+    proratedBase: 'الأساس حسب نسبة العمل والأيام المدفوعة',
+    workRate: 'نسبة العمل (%)',
+    workRateHint:
+      'أدخل أجر الدوام الكامل كأساس، ويطبق الكشف هذه النسبة من 50% إلى 100%.',
+    fullTime: 'دوام كامل',
+    partTime: 'دوام جزئي',
+    hired: 'تاريخ التوظيف',
+    paidDays: 'الأيام المدفوعة هذا الشهر',
+    rulesUnconfirmed:
+      'لم تُؤكد قواعد الأجور لهذه الفترة بعد. طُبقت آخر القواعد المعروفة، فتحقق منها قبل الدفع.',
     prepare: 'إعداد كشف راتب',
     employee: 'الموظف',
     base: 'الأجر الأساسي (دج)',

@@ -1,0 +1,65 @@
+.security-form {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+  justify-items: start;
+}
+.security-form .ui-field {
+  width: 100%;
+}
+.security-setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+}
+.security-setup > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.security-setup code {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.security-setup img {
+  border-radius: 6px;
+}
+.security-muted {
+  margin: 4px 0 0;
+  opacity: 0.75;
+  font-size: 14px;
+}
+.security-codes ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 18px;
+}
+.security-devices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.security-devices li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+.security-devices li + li {
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.password-form {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+  justify-items: start;
+}
+.password-form .ui-field {
+  width: 100%;
+}

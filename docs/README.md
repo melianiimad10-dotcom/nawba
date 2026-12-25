@@ -14,6 +14,20 @@ this page as the starting point when looking for project guidance.
 - [Database design](DATABASE.md)
 - [API conventions and endpoints](API.md)
 - [Security model](SECURITY.md)
+- [Attendance proof (French)](ATTENDANCE_LEDGER.md)
+- [Payroll rules (French)](PAYROLL_RULES.md)
+- [Live cameras (French)](CAMERAS.md)
+- [Fair nights and weekends (French)](FAIR_ROTA.md)
+- [Every feature (French)](FONCTIONNALITES.md)
+- [Public holidays (French)](PUBLIC_HOLIDAYS.md)
+- [Absence simulation (French)](STAFFING.md)
+- [My data (French)](MY_DATA.md)
+- [Roll call and kinds of establishment (French)](ROLL_CALL.md)
+- [Witness phones (French)](WITNESSES.md)
+- [Explained alerts (French)](ALERTS.md)
+- [Shift swaps (French)](SHIFT_SWAPS.md)
+- [File access register (French)](FILE_ACCESS.md)
+- [Licences (French)](LICENCES.md)
 
 ## Design
 
@@ -23,6 +37,8 @@ this page as the starting point when looking for project guidance.
 
 ## Operations
 
+- [Self-hosting, Nawba in a box (French)](SELF_HOSTING.md)
+- [Live demonstration script (French)](DEMONSTRATION.md)
 - [Deployment runbook](DEPLOYMENT_RUNBOOK.md)
 - [Cloud deployment (Render)](CLOUD_DEPLOYMENT.md)
 - [Vercel frontend deployment](VERCEL_DEPLOYMENT.md)

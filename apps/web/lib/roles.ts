@@ -16,6 +16,14 @@ const ATTENDANCE_MANAGEMENT_ROLES = [
 
 const USER_MANAGEMENT_ROLES = ['super_admin', 'company_admin'];
 
+const CAMERA_MANAGEMENT_ROLES = ['super_admin', 'company_admin'];
+
+const CAMERA_WATCH_ROLES = [
+  'super_admin',
+  'company_admin',
+  'branch_manager',
+];
+
 const REQUEST_APPROVAL_ROLES = [
   'branch_manager',
   'hr_manager',
@@ -70,6 +78,21 @@ export function canManageUsers(
   user: AuthenticatedUser,
 ): boolean {
   return hasAnyRole(user, USER_MANAGEMENT_ROLES);
+}
+
+/** Add, change, archive and publish cameras of the whole company. */
+export function canManageCameras(user: AuthenticatedUser): boolean {
+  return hasAnyRole(user, CAMERA_MANAGEMENT_ROLES);
+}
+
+/** The servers are shared by every company, so only their owner sees them. */
+export function canViewSystem(user: AuthenticatedUser): boolean {
+  return user.roles.includes('super_admin');
+}
+
+/** Watch live video. The API limits a branch manager to their branch. */
+export function canWatchCameras(user: AuthenticatedUser): boolean {
+  return hasAnyRole(user, CAMERA_WATCH_ROLES);
 }
 
 export function canApproveRequests(

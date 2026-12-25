@@ -172,14 +172,9 @@ export class CorrectionsService {
     input: DecideRequestInput,
     user: AuthUser,
   ): Promise<void> {
-    if (input.decision === 'approved') {
-      await tx.attendanceEvent.create({
-        data: this.correctedEventData(adjustment, user),
-      });
-    }
-
-    await tx.attendanceAdjustment.update({
-      where: { id: adjustment.id },
+    // Claimed first: of two managers deciding together, only one succeeds.
+    const claimed = await tx.attendanceAdjustment.updateMany({
+      where: { id: adjustment.id, status: 'pending' },
       data: {
         status: input.decision,
         decidedByUserId: user.userId,
@@ -187,6 +182,14 @@ export class CorrectionsService {
         decidedAt: new Date(),
       },
     });
+    if (claimed.count !== 1) {
+      throw new BadRequestException('Request is not pending');
+    }
+    if (input.decision === 'approved') {
+      await tx.attendanceEvent.create({
+        data: this.correctedEventData(adjustment, user),
+      });
+    }
 
     await tx.auditLog.create({
       data: {

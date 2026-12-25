@@ -1,9 +1,11 @@
-import { Get, Post } from '@nestjs/common';
+import { Get, Post, Put } from '@nestjs/common';
 import {
   createOrganizationSchema,
+  organizationKindSchema,
   type CreateOrganizationInput,
+  type OrganizationKindInput,
 } from '@nawba/shared';
-import { CurrentUser, ProtectedController, Roles, STAFF_ROLES, type AuthUser } from '../common/auth';
+import { ADMIN_ROLES, CurrentUser, ProtectedController, Roles, STAFF_ROLES, type AuthUser } from '../common/auth';
 import { UuidParam, ValidBody } from '../common/pipes/request-params';
 import { OrganizationsService } from './organizations.service';
 
@@ -37,6 +39,20 @@ export class OrganizationsController {
   @Roles('super_admin')
   findAll() {
     return this.organizationsService.findAll();
+  }
+
+  /**
+   * Company, school, restaurant or factory, for the caller's own organization.
+   * PUT /api/organizations/kind
+   * Route policy accepts ADMIN_ROLES.
+   */
+  @Put('kind')
+  @Roles(...ADMIN_ROLES)
+  setKind(
+    @ValidBody(organizationKindSchema) input: OrganizationKindInput,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.organizationsService.setKind(input, user);
   }
 
   /**

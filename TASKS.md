@@ -129,3 +129,25 @@ Use this file to track work. Mark a task complete only after its acceptance crit
 - [x] Optimisation: remove fetch-in-loop patterns
 - [ ] Optimisation: improve login TTFB (deployment-dependent)
 - [ ] Redeploy and re-run the external audit
+
+## Verifiable Nawba (2026-12-22)
+- [x] Tamper-evident attendance ledger, signed receipts, standalone verifiers
+- [x] Open payroll rules, explained payslips, recalculation in the browser
+- [x] Payslip version history protected by the database
+- [x] Part-time employees and employees hired during the month
+- [x] Payroll months after 2026, with a warning while rules are unreviewed
+- [x] Licence holder renamed to Nawba contributors
+- [x] Verification — API 40 suites/363, web 9 suites/77, integration 28 on
+      PostgreSQL, typecheck, build, 14 admin and 6 employee pages at 375 px in
+      French and Arabic
+- [x] Self-hosted distribution (see `docs/SELF_HOSTING.md`)
+- [ ] Accountant review of the payroll rules, and of the 2027 finance law
+- [ ] Deploy migrations 0011 and 0012 with the new API and web versions
+
+## Control centre and cameras (2026-12-23)
+- [x] Full-screen control centre with a 3D map, event feed, and register state
+- [x] Presence timeline and pay flow
+- [x] Live cameras with a register of viewings that employees can read
+- [x] A phone can be used as a camera
+- [ ] Test with a real IP camera and real phones
+- [ ] Legal review of camera use (law 18-07) before real use

@@ -81,7 +81,7 @@ export function createCorrectionsHarness() {
   const recalculate = jest.fn();
 
   const tx = {
-    attendanceAdjustment: { update: txAdjustmentUpdate },
+    attendanceAdjustment: { updateMany: txAdjustmentUpdate },
     attendanceEvent: { create: txEventCreate },
     auditLog: { create: txAuditCreate },
   };
@@ -117,7 +117,7 @@ export function createCorrectionsHarness() {
     transaction.mockImplementation(
       async (callback: (client: unknown) => Promise<unknown>) => callback(tx),
     );
-    txAdjustmentUpdate.mockResolvedValue({});
+    txAdjustmentUpdate.mockResolvedValue({ count: 1 });
     txEventCreate.mockResolvedValue({ id: 'event-1' });
     txAuditCreate.mockResolvedValue({});
   };

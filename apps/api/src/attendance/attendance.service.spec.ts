@@ -26,6 +26,7 @@ describe('AttendanceService self-scope', () => {
   const shiftAssignmentFindFirst = jest.fn();
   const attendanceEventFindMany = jest.fn();
   const leaveFindMany = jest.fn();
+  const holidayFindMany = jest.fn();
   const prisma = {
     organization: { findUnique: organizationFindUnique },
     employee: {
@@ -37,6 +38,7 @@ describe('AttendanceService self-scope', () => {
       findFirst: shiftAssignmentFindFirst,
     },
     leaveRequest: { findMany: leaveFindMany },
+    publicHoliday: { findMany: holidayFindMany },
     attendanceEvent: { findMany: attendanceEventFindMany },
   } as unknown as PrismaService;
   const service = new AttendanceService(prisma);
@@ -77,6 +79,7 @@ describe('AttendanceService self-scope', () => {
       branch: { id: 'branch-1', name: 'Main' },
     });
     leaveFindMany.mockResolvedValue([]);
+    holidayFindMany.mockResolvedValue([]);
     shiftAssignmentFindMany.mockResolvedValue([]);
     shiftAssignmentFindFirst.mockResolvedValue(null);
     attendanceEventFindMany.mockResolvedValue([]);
@@ -167,6 +170,40 @@ describe('AttendanceService self-scope', () => {
     expect(
       (await service.getDashboard({ date: '2026-03-09' }, employeeUser)).rows[0].status,
     ).toBe('missing_checkout');
+  });
+
+  it('does not count a public holiday as an absence, nor as a payroll issue', async () => {
+    shiftAssignmentFindMany.mockResolvedValue([
+      {
+        employeeId: 'emp-1',
+        effectiveFrom: new Date('2026-01-01'),
+        effectiveTo: null,
+        shift: {
+          id: 'day',
+          workingDays: [1, 2, 3, 4, 5],
+          startMinute: 480,
+          endMinute: 1020,
+          graceMinutes: 0,
+        },
+      },
+    ]);
+    const issues = async () =>
+      (await service.countPayrollIssues('org-1', ['emp-1'], '2026-03-09', '2026-03-10')).get(
+        'emp-1',
+      );
+    expect(await issues()).toBe(2);
+    holidayFindMany.mockResolvedValue([{ date: new Date('2026-03-09') }]);
+    expect(await issues()).toBe(1);
+    expect(await service.getDashboard({ date: '2026-03-09' }, employeeUser)).toMatchObject({
+      absent: 0,
+      off: 1,
+      rows: [{ status: 'off' }],
+    });
+    // Someone who came and forgot to check out is still to be verified.
+    attendanceEventFindMany.mockResolvedValue([
+      { employeeId: 'emp-1', type: 'check_in', occurredAt: new Date('2026-03-09T07:00:00Z') },
+    ]);
+    expect(await issues()).toBe(2);
   });
 
   it('excludes future payroll periods and shifts still in progress', async () => {

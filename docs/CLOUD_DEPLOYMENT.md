@@ -95,7 +95,7 @@ applying.
 | Variable | Service | Source in `render.yaml` | Secret | Notes |
 |---|---|---|---|---|
 | `DATABASE_URL` | API | `fromDatabase: workforce-db` / `connectionString` | Yes | Internal Render URL; never in Git. |
-| `JWT_SECRET` | API | `generateValue: true` | Yes | Render generates a 256-bit value; app requires 32+ characters. Rotation invalidates sessions. |
+| `JWT_SECRET` | API | `generateValue: true` | Yes | Render generates a 256-bit value; app requires 32+ characters. Rotation invalidates sessions and every authenticator: only recovery codes still work. |
 | `QR_TOKEN_SECRET` | API | `generateValue: true` | Yes | Separate QR signing secret; app requires 32+ characters. |
 | `NODE_ENV` | API, web | literal `production` | No | Enables secure cookies/HSTS and blocks the demo seed. |
 | `TRUST_PROXY` | API | literal `true` | No | Render terminates TLS and sets forwarded headers. |

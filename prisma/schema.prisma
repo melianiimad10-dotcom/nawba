@@ -60,67 +60,84 @@ enum QrScanResult {
 
 model Organization {
   hrRecords HrRecord[]
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String   @db.VarChar(120)
-  timezone  String   @default("Africa/Algiers") @db.VarChar(64)
-  language  String   @default("ar") @db.VarChar(8)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String     @db.VarChar(120)
+  timezone  String     @default("Africa/Algiers") @db.VarChar(64)
+  language  String     @default("ar") @db.VarChar(8)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
 
-  branches           Branch[]
-  departments        Department[]
-  employees          Employee[]
-  users              User[]
-  roles              Role[]
-  userRoles          UserRole[]
-  auditLogs          AuditLog[]
-  shifts             Shift[]
-  shiftAssignments   ShiftAssignment[]
-  attendanceEvents   AttendanceEvent[]
-  attendanceSessions AttendanceSession[]
+  branches              Branch[]
+  departments           Department[]
+  employees             Employee[]
+  users                 User[]
+  roles                 Role[]
+  userRoles             UserRole[]
+  auditLogs             AuditLog[]
+  shifts                Shift[]
+  shiftAssignments      ShiftAssignment[]
+  attendanceEvents      AttendanceEvent[]
+  attendanceSessions    AttendanceSession[]
   attendanceAdjustments AttendanceAdjustment[]
-  leaveTypes         LeaveType[]
-  leaveRequests      LeaveRequest[]
-  leaveBalances      LeaveBalance[]
-  overtimeRequests   OvertimeRequest[]
-  notifications      Notification[]
-  qrCodes            AttendanceQrCode[]
-  qrTokens           AttendanceQrToken[]
-  qrScans            AttendanceQrScan[]
+  leaveTypes            LeaveType[]
+  leaveRequests         LeaveRequest[]
+  leaveBalances         LeaveBalance[]
+  overtimeRequests      OvertimeRequest[]
+  notifications         Notification[]
+  qrCodes               AttendanceQrCode[]
+  qrTokens              AttendanceQrToken[]
+  qrScans               AttendanceQrScan[]
+  attendanceLedger      AttendanceLedger[]
+  cameras               Camera[]
+  cameraAccesses        CameraAccess[]
+  shiftSwaps            ShiftSwap[]
+  employeeFileViews     EmployeeFileView[]
+  publicHolidays        PublicHoliday[]
+  ledgerWitnesses       LedgerWitness[]
+  punchDevices          PunchDevice[]
+  alertReviews          AlertReview[]
+  kind                  OrganizationKind       @default(company)
+  absenceNotes          AbsenceNote[]
 
   @@map("organizations")
 }
 
 model BranchNfc {
   branchId String @id @map("branch_id") @db.Uuid
-  digest String @unique @db.Char(64)
-  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  digest   String @unique @db.Char(64)
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
   @@map("branch_nfc")
 }
 
 model Branch {
-  nfc BranchNfc?
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @db.Uuid
-  name           String   @db.VarChar(120)
-  address        String?  @db.VarChar(255)
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  nfc            BranchNfc?
+  id             String     @id @default(uuid()) @db.Uuid
+  organizationId String     @db.Uuid
+  name           String     @db.VarChar(120)
+  address        String?    @db.VarChar(255)
+  latitude       Float?
+  longitude      Float?
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
 
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  departments        Department[]
-  employees          Employee[]
-  users              User[]
-  shifts             Shift[]
-  shiftAssignments   ShiftAssignment[]
-  attendanceEvents   AttendanceEvent[]
-  attendanceSessions AttendanceSession[]
+  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  cameras               Camera[]
+  cameraAccesses        CameraAccess[]
+  departments           Department[]
+  employees             Employee[]
+  users                 User[]
+  shifts                Shift[]
+  shiftAssignments      ShiftAssignment[]
+  attendanceEvents      AttendanceEvent[]
+  attendanceSessions    AttendanceSession[]
   attendanceAdjustments AttendanceAdjustment[]
-  leaveRequests      LeaveRequest[]
-  overtimeRequests   OvertimeRequest[]
-  qrCodes            AttendanceQrCode[]
-  qrTokens           AttendanceQrToken[]
-  qrScans            AttendanceQrScan[]
+  leaveRequests         LeaveRequest[]
+  overtimeRequests      OvertimeRequest[]
+  qrCodes               AttendanceQrCode[]
+  qrTokens              AttendanceQrToken[]
+  qrScans               AttendanceQrScan[]
+  shiftSwaps            ShiftSwap[]
 
   @@index([organizationId])
   @@map("branches")
@@ -143,40 +160,67 @@ model Department {
 }
 
 model User {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @db.Uuid
-  branchId       String?  @db.Uuid
-  employeeId     String?  @unique @db.Uuid
-  email          String   @unique @db.VarChar(254)
-  passwordHash   String   @map("password_hash") @db.VarChar(255)
-  fullName       String   @map("full_name") @db.VarChar(160)
-  status         String   @default("active") @db.VarChar(32)
-  tokenVersion   Int      @default(0) @map("token_version")
-  failedLoginAttempts Int  @default(0) @map("failed_login_attempts")
-  lockedUntil    DateTime? @map("locked_until")
-  lastLoginAt    DateTime? @map("last_login_at")
-  passwordChangedAt DateTime? @map("password_changed_at")
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id                  String    @id @default(uuid()) @db.Uuid
+  organizationId      String    @db.Uuid
+  branchId            String?   @db.Uuid
+  employeeId          String?   @unique @db.Uuid
+  email               String    @unique @db.VarChar(254)
+  passwordHash        String    @map("password_hash") @db.VarChar(255)
+  fullName            String    @map("full_name") @db.VarChar(160)
+  status              String    @default("active") @db.VarChar(32)
+  tokenVersion        Int       @default(0) @map("token_version")
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until")
+  lastLoginAt         DateTime? @map("last_login_at")
+  passwordChangedAt   DateTime? @map("password_changed_at")
+  mfaSecret           String?   @map("mfa_secret")
+  mfaEnabledAt        DateTime? @map("mfa_enabled_at")
+  mfaLastStep         Int       @default(0) @map("mfa_last_step")
+  mfaRecoveryHashes   String[]  @default([]) @map("mfa_recovery_hashes")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
 
-  organization           Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch                 Branch?              @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  employee               Employee?            @relation(fields: [employeeId], references: [id], onDelete: SetNull)
-  userRoles              UserRole[]
-  passwordResetTokens    PasswordResetToken[]
-  auditLogs              AuditLog[]
+  organization            Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                  Branch?                @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employee                Employee?              @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  userRoles               UserRole[]
+  passwordResetTokens     PasswordResetToken[]
+  auditLogs               AuditLog[]
   createdAttendanceEvents AttendanceEvent[]
-  requestedAdjustments   AttendanceAdjustment[] @relation("AdjustmentRequester")
-  decidedAdjustments     AttendanceAdjustment[] @relation("AdjustmentDecider")
-  requestedLeave         LeaveRequest[]         @relation("LeaveRequester")
-  decidedLeave           LeaveRequest[]         @relation("LeaveDecider")
-  requestedOvertime      OvertimeRequest[]      @relation("OvertimeRequester")
-  decidedOvertime        OvertimeRequest[]      @relation("OvertimeDecider")
-  notifications          Notification[]
+  requestedAdjustments    AttendanceAdjustment[] @relation("AdjustmentRequester")
+  decidedAdjustments      AttendanceAdjustment[] @relation("AdjustmentDecider")
+  requestedLeave          LeaveRequest[]         @relation("LeaveRequester")
+  decidedLeave            LeaveRequest[]         @relation("LeaveDecider")
+  requestedOvertime       OvertimeRequest[]      @relation("OvertimeRequester")
+  decidedOvertime         OvertimeRequest[]      @relation("OvertimeDecider")
+  notifications           Notification[]
+  cameraAccesses          CameraAccess[]
+  sessions                UserSession[]
+  createdHolidays         PublicHoliday[]
+  decidedSwaps            ShiftSwap[]            @relation("SwapDecider")
+  employeeFileViews       EmployeeFileView[]
+  ledgerWitnesses         LedgerWitness[]
+  alertReviews            AlertReview[]
+  absenceNotes            AbsenceNote[]
 
   @@index([organizationId])
   @@index([branchId])
   @@map("users")
+}
+
+model UserSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  device     String    @db.VarChar(80)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("user_sessions")
 }
 
 model Role {
@@ -245,39 +289,44 @@ model RolePermission {
 }
 
 model Employee {
-  hrRecords HrRecord[]
-  payrollSlips   PayrollSlip[]
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @db.Uuid
-  branchId       String   @db.Uuid
-  departmentId   String?  @db.Uuid
-  employeeNumber String   @map("employee_number") @db.VarChar(40)
-  fullName       String   @map("full_name") @db.VarChar(160)
-  email          String?  @db.VarChar(254)
-  phone          String?  @db.VarChar(30)
-  address        String?  @db.VarChar(255)
-  emergencyContactName  String? @map("emergency_contact_name") @db.VarChar(160)
-  emergencyContactPhone String? @map("emergency_contact_phone") @db.VarChar(30)
-  jobTitle       String?  @map("job_title") @db.VarChar(120)
-  employmentType String   @default("full_time") @map("employment_type") @db.VarChar(32)
-  status         String   @default("active") @db.VarChar(32)
-  startDate      DateTime @map("start_date") @db.Date
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  hrRecords             HrRecord[]
+  payrollSlips          PayrollSlip[]
+  id                    String        @id @default(uuid()) @db.Uuid
+  organizationId        String        @db.Uuid
+  branchId              String        @db.Uuid
+  departmentId          String?       @db.Uuid
+  employeeNumber        String        @map("employee_number") @db.VarChar(40)
+  fullName              String        @map("full_name") @db.VarChar(160)
+  email                 String?       @db.VarChar(254)
+  phone                 String?       @db.VarChar(30)
+  address               String?       @db.VarChar(255)
+  emergencyContactName  String?       @map("emergency_contact_name") @db.VarChar(160)
+  emergencyContactPhone String?       @map("emergency_contact_phone") @db.VarChar(30)
+  jobTitle              String?       @map("job_title") @db.VarChar(120)
+  employmentType        String        @default("full_time") @map("employment_type") @db.VarChar(32)
+  status                String        @default("active") @db.VarChar(32)
+  startDate             DateTime      @map("start_date") @db.Date
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
 
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch             Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  department         Department?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  user               User?
-  shiftAssignments   ShiftAssignment[]
-  attendanceEvents   AttendanceEvent[]
-  attendanceSessions AttendanceSession[]
+  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch                Branch                 @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  department            Department?            @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  user                  User?
+  shiftAssignments      ShiftAssignment[]
+  attendanceEvents      AttendanceEvent[]
+  attendanceSessions    AttendanceSession[]
   attendanceAdjustments AttendanceAdjustment[]
-  leaveRequests      LeaveRequest[]
-  leaveBalances      LeaveBalance[]
-  overtimeRequests   OvertimeRequest[]
-  qrTokensUsed       AttendanceQrToken[] @relation("QrTokenUsedBy")
-  qrScans            AttendanceQrScan[]
+  leaveRequests         LeaveRequest[]
+  leaveBalances         LeaveBalance[]
+  overtimeRequests      OvertimeRequest[]
+  qrTokensUsed          AttendanceQrToken[]    @relation("QrTokenUsedBy")
+  qrScans               AttendanceQrScan[]
+  requestedSwaps        ShiftSwap[]            @relation("SwapRequester")
+  receivedSwaps         ShiftSwap[]            @relation("SwapColleague")
+  fileViews             EmployeeFileView[]
+  punchDevices          PunchDevice[]
+  absenceNotes          AbsenceNote[]
 
   @@unique([organizationId, employeeNumber])
   @@index([organizationId, branchId])
@@ -285,41 +334,60 @@ model Employee {
 }
 
 model PayrollSlip {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @db.Uuid
-  employeeId     String   @db.Uuid
-  month          String   @db.Char(7)
-  revision       Int      @default(1)
-  status         String   @default("draft")
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid
+  employeeId     String            @db.Uuid
+  month          String            @db.Char(7)
+  revision       Int               @default(1)
+  status         String            @default("draft")
   snapshot       Json
-  preparedBy     String   @db.Uuid
-  approvedBy     String?  @db.Uuid
+  preparedBy     String            @db.Uuid
+  approvedBy     String?           @db.Uuid
   approvedAt     DateTime?
-  paidBy         String?  @db.Uuid
+  paidBy         String?           @db.Uuid
   paidAt         DateTime?
-  reference      String?  @db.VarChar(120)
-  employee       Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  reference      String?           @db.VarChar(120)
+  employee       Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  revisions      PayrollRevision[]
 
   @@unique([employeeId, month])
   @@index([organizationId, month])
   @@map("payroll_slips")
 }
 
+/// Append-only copy of every payslip version, written by a database trigger.
+model PayrollRevision {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slipId         String   @map("slip_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  revision       Int
+  status         String
+  snapshot       Json
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  slip PayrollSlip @relation(fields: [slipId], references: [id], onDelete: Restrict)
+
+  @@unique([slipId, revision])
+  @@index([organizationId])
+  @@map("payroll_revisions")
+}
+
 model Shift {
-  id               String   @id @default(uuid()) @db.Uuid
-  organizationId   String   @db.Uuid
-  branchId         String   @db.Uuid
-  name             String   @db.VarChar(120)
+  id               String    @id @default(uuid()) @db.Uuid
+  organizationId   String    @db.Uuid
+  branchId         String    @db.Uuid
+  name             String    @db.VarChar(120)
   startMinute      Int
   endMinute        Int
-  breakMinutes     Int      @default(0)
-  graceMinutes     Int      @default(0)
-  workingDays      Int[]    @default([1, 2, 3, 4, 5])
-  overtimeEligible Boolean  @default(false)
-  effectiveFrom    DateTime @db.Date
+  breakMinutes     Int       @default(0)
+  graceMinutes     Int       @default(0)
+  workingDays      Int[]     @default([1, 2, 3, 4, 5])
+  overtimeEligible Boolean   @default(false)
+  effectiveFrom    DateTime  @db.Date
   effectiveTo      DateTime? @db.Date
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
@@ -330,14 +398,14 @@ model Shift {
 }
 
 model ShiftAssignment {
-  id             String   @id @default(uuid()) @db.Uuid
-  organizationId String   @db.Uuid
-  branchId       String   @db.Uuid
-  employeeId     String   @db.Uuid
-  shiftId        String   @db.Uuid
-  effectiveFrom  DateTime @db.Date
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  branchId       String    @db.Uuid
+  employeeId     String    @db.Uuid
+  shiftId        String    @db.Uuid
+  effectiveFrom  DateTime  @db.Date
   effectiveTo    DateTime? @db.Date
-  createdAt      DateTime @default(now()) @map("created_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
@@ -367,11 +435,33 @@ model AttendanceEvent {
   branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
   employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   createdBy    User?        @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  punchDevice  PunchDevice?
 
   @@unique([employeeId, type, occurredAt])
   @@index([employeeId, occurredAt])
   @@index([organizationId, branchId, occurredAt])
   @@map("attendance_events")
+}
+
+/// Hash chain over attendance events, written by a database trigger.
+/// See docs/ATTENDANCE_LEDGER.md for the payload format.
+model AttendanceLedger {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  seq            Int
+  eventId        String   @unique @map("event_id") @db.Uuid
+  employeeId     String   @map("employee_id") @db.Uuid
+  payload        String
+  prevHash       String   @map("prev_hash") @db.Char(64)
+  hash           String   @db.Char(64)
+  backfilled     Boolean  @default(false)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, seq])
+  @@index([employeeId, seq])
+  @@map("attendance_ledger")
 }
 
 model AttendanceSession {
@@ -594,10 +684,10 @@ model AttendanceQrToken {
   supersededAt     DateTime? @map("superseded_at")
   createdAt        DateTime  @default(now()) @map("created_at")
 
-  qrCode         AttendanceQrCode @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  branch         Branch           @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  usedByEmployee Employee?        @relation("QrTokenUsedBy", fields: [usedByEmployeeId], references: [id], onDelete: SetNull)
+  qrCode         AttendanceQrCode   @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch             @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  usedByEmployee Employee?          @relation("QrTokenUsedBy", fields: [usedByEmployeeId], references: [id], onDelete: SetNull)
   scans          AttendanceQrScan[]
 
   @@index([qrCodeId, expiresAt])
@@ -635,22 +725,257 @@ model AttendanceQrScan {
 }
 
 model HrRecord {
- id String @id @default(uuid()) @db.Uuid
- organizationId String @db.Uuid
- employeeId String? @db.Uuid
- organization Organization @relation(fields:[organizationId], references:[id],onDelete:Restrict)
- employee Employee? @relation(fields:[employeeId], references:[id],onDelete:Restrict)
- kind String
- title String
- detail String
- stage String
- start DateTime @db.Date
- due DateTime? @db.Date
- notes String
- steps Json
- revision Int @default(1)
- archived Boolean @default(false)
- updatedAt DateTime @updatedAt
- @@index([organizationId,employeeId])
- @@map("hr_records")
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  employeeId     String?      @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  employee       Employee?    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  kind           String
+  title          String
+  detail         String
+  stage          String
+  start          DateTime     @db.Date
+  due            DateTime?    @db.Date
+  notes          String
+  steps          Json
+  revision       Int          @default(1)
+  archived       Boolean      @default(false)
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, employeeId])
+  @@map("hr_records")
+}
+
+enum CameraZone {
+  entrance
+  shop
+  checkout
+  warehouse
+  office
+  parking
+}
+
+enum CameraSource {
+  rtsp
+  device
+}
+
+enum CameraPurpose {
+  security
+  incident
+  opening_closing
+  maintenance
+}
+
+/// A live camera. Video is never recorded. See docs/CAMERAS.md.
+model Camera {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  branchId       String       @map("branch_id") @db.Uuid
+  name           String       @db.VarChar(120)
+  zone           CameraZone
+  source         CameraSource
+  encryptedUrl   String?      @map("encrypted_url")
+  noticePosted   Boolean      @default(false) @map("notice_posted")
+  enabled        Boolean      @default(false)
+  archivedAt     DateTime?    @map("archived_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  accesses     CameraAccess[]
+
+  @@index([organizationId, branchId])
+  @@map("cameras")
+}
+
+/// Who watched a camera. Rows are protected by a database trigger.
+model CameraAccess {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  branchId       String        @map("branch_id") @db.Uuid
+  cameraId       String        @map("camera_id") @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  purpose        CameraPurpose
+  startedAt      DateTime      @default(now()) @map("started_at")
+  lastSeenAt     DateTime      @default(now()) @map("last_seen_at")
+  endedAt        DateTime?     @map("ended_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  camera       Camera       @relation(fields: [cameraId], references: [id], onDelete: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, startedAt])
+  @@index([branchId, startedAt])
+  @@index([cameraId, startedAt])
+  @@map("camera_accesses")
+}
+
+enum ShiftSwapStatus {
+  waiting_colleague
+  waiting_manager
+  approved
+  declined
+  rejected
+  cancelled
+}
+
+model ShiftSwap {
+  id              String          @id @default(uuid()) @db.Uuid
+  organizationId  String          @map("organization_id") @db.Uuid
+  branchId        String          @map("branch_id") @db.Uuid
+  requesterId     String          @map("requester_id") @db.Uuid
+  colleagueId     String          @map("colleague_id") @db.Uuid
+  fromDate        DateTime        @map("from_date") @db.Date
+  toDate          DateTime        @map("to_date") @db.Date
+  reason          String          @db.VarChar(300)
+  status          ShiftSwapStatus @default(waiting_colleague)
+  answeredAt      DateTime?       @map("answered_at")
+  decidedByUserId String?         @map("decided_by_user_id") @db.Uuid
+  decisionNote    String?         @map("decision_note") @db.VarChar(300)
+  decidedAt       DateTime?       @map("decided_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  requester    Employee     @relation("SwapRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  colleague    Employee     @relation("SwapColleague", fields: [colleagueId], references: [id], onDelete: Restrict)
+  decidedBy    User?        @relation("SwapDecider", fields: [decidedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([branchId, status])
+  @@index([requesterId])
+  @@index([colleagueId])
+  @@map("shift_swaps")
+}
+
+enum EmployeeFileSection {
+  profile
+  hr
+  payroll
+}
+
+model EmployeeFileView {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  employeeId     String              @map("employee_id") @db.Uuid
+  userId         String              @map("user_id") @db.Uuid
+  viewerRole     String              @map("viewer_role") @db.VarChar(64)
+  section        EmployeeFileSection
+  openedAt       DateTime            @default(now()) @map("opened_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, openedAt])
+  @@index([userId, employeeId, section, openedAt])
+  @@map("employee_file_views")
+}
+
+model PublicHoliday {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  date            DateTime @db.Date
+  name            String   @db.VarChar(80)
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  createdBy    User?        @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, date])
+  @@map("public_holidays")
+}
+
+model LedgerWitness {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  treeSize       Int      @map("tree_size")
+  rootHash       String   @map("root_hash") @db.Char(64)
+  conflict       Boolean  @default(false)
+  seenAt         DateTime @default(now()) @map("seen_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, rootHash])
+  @@index([organizationId, seenAt])
+  @@map("ledger_witnesses")
+}
+
+model PunchDevice {
+  eventId        String   @id @map("event_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  employeeId     String   @map("employee_id") @db.Uuid
+  deviceMark     String   @map("device_mark") @db.Char(64)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  event        AttendanceEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  employee     Employee        @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, deviceMark, createdAt])
+  @@map("punch_devices")
+}
+
+enum AlertVerdict {
+  explained
+  confirmed
+}
+
+model AlertReview {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  alertKey       String       @map("alert_key") @db.Char(64)
+  verdict        AlertVerdict
+  note           String       @db.VarChar(300)
+  userId         String       @map("user_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, alertKey])
+  @@map("alert_reviews")
+}
+
+enum OrganizationKind {
+  company
+  school
+  restaurant
+  factory
+}
+
+enum AbsenceReason {
+  unknown
+  sick
+  family
+  transport
+  authorized
+  other
+}
+
+model AbsenceNote {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  employeeId     String        @map("employee_id") @db.Uuid
+  date           DateTime      @db.Date
+  reason         AbsenceReason
+  justified      Boolean       @default(false)
+  note           String?       @db.VarChar(200)
+  userId         String        @map("user_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([employeeId, date])
+  @@index([organizationId, date])
+  @@map("absence_notes")
 }

@@ -1,0 +1,53 @@
+.my-data-form {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+  justify-items: start;
+}
+
+.my-data-form .ui-field {
+  width: 100%;
+}
+
+.my-data-warning {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--wos-border);
+  border-inline-start: 3px solid var(--wos-warning);
+  border-radius: var(--wos-radius-xs);
+  background: var(--wos-surface-2);
+}
+
+.my-data-subtitle {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.my-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 12px;
+}
+
+.my-data-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px 32px;
+  margin: 0;
+}
+
+.my-data-parts dt {
+  font-weight: 600;
+}
+
+.my-data-parts dd {
+  margin: 4px 0 0;
+}
+
+.my-data-limits {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 18px;
+}

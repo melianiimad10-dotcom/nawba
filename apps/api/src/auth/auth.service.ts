@@ -1,9 +1,11 @@
+import { auditActor } from '../audit/audit.service';
 import { assertActiveAccount } from '../common/auth/active-account';
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { compare, hash, hashSync } from 'bcryptjs';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { lockAccount } from '../common/auth/account-target';
+import { MFA_INVALID, MFA_REQUIRED } from '@nawba/shared';
 import type {
   AccountIdentity,
   AuthenticatedUser,
@@ -13,9 +15,10 @@ import type {
 } from '@nawba/shared';
 import type { AuthUser, JwtPayload } from '../common/auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
+import { deviceName } from './device-name';
+import { LoginAttemptsService } from './login-attempts.service';
+import { MfaService } from './mfa.service';
 
-const MAX_FAILED_LOGIN_ATTEMPTS = 5;
-const LOCKOUT_MINUTES = 15;
 const DUMMY_PASSWORD_HASH = hashSync(
   'nawba-invalid-password',
   12,
@@ -26,10 +29,12 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly mfa: MfaService,
+    private readonly attempts: LoginAttemptsService,
   ) {}
 
   /** Authenticates credentials, enforces account lockout, and issues a JWT session. */
-  async login(input: LoginInput): Promise<{
+  async login(input: LoginInput, userAgent?: string): Promise<{
     accessToken: string;
     user: AccountIdentity;
   }> {
@@ -38,16 +43,11 @@ export class AuthService {
     if (roles.length === 0) {
       throw new UnauthorizedException('Invalid credentials');
     }
+    await this.verifySecondFactor(user, input.code);
 
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        failedLoginAttempts: 0,
-        lockedUntil: null,
-        lastLoginAt: new Date(),
-      },
-    });
+    await this.attempts.succeed(user.id);
 
+    const sessionId = randomUUID();
     const payload: JwtPayload = {
       sub: user.id,
       organizationId: user.organizationId,
@@ -55,8 +55,10 @@ export class AuthService {
       employeeId: user.employeeId ?? undefined,
       roles,
       tokenVersion: user.tokenVersion,
+      sid: sessionId,
     };
     const accessToken = await this.jwtService.signAsync(payload);
+    await this.recordSession(sessionId, user.id, accessToken, userAgent);
 
     return {
       accessToken,
@@ -72,39 +74,56 @@ export class AuthService {
     };
   }
 
+  private async verifySecondFactor(
+    user: Awaited<ReturnType<AuthService['verifyCredentials']>>,
+    code: string | undefined,
+  ): Promise<void> {
+    if (!user.mfaEnabledAt) return;
+    if (!code) {
+      // The password was right: asking for the code is not a failure.
+      await this.attempts.release(user.id);
+      throw new UnauthorizedException(MFA_REQUIRED);
+    }
+    if (!(await this.mfa.consume(user, code))) {
+      throw new UnauthorizedException(MFA_INVALID);
+    }
+  }
+
+  /** One row per signed-in device, valid as long as its token. */
+  private async recordSession(
+    id: string,
+    userId: string,
+    accessToken: string,
+    userAgent: string | undefined,
+  ): Promise<void> {
+    const { exp } = this.jwtService.decode<{ exp: number }>(accessToken);
+    await this.prisma.$transaction([
+      this.prisma.userSession.deleteMany({
+        where: { userId, expiresAt: { lt: new Date() } },
+      }),
+      this.prisma.userSession.create({
+        data: {
+          id,
+          userId,
+          device: deviceName(userAgent),
+          expiresAt: new Date(exp * 1000),
+        },
+      }),
+    ]);
+  }
+
+  /** Uses one attempt. The caller clears or releases it when all is right. */
   private async verifyCredentials(input: LoginInput) {
     const user = await this.prisma.user.findUnique({
       where: { email: input.email.trim().toLowerCase() },
       include: { userRoles: { include: { role: true } } },
     });
-    if (!user) {
-      // Keep unknown-account timing close to a real bcrypt comparison.
+    if (!user || user.status !== 'active' || !(await this.attempts.reserve(user.id))) {
+      // Same work and answer for an unknown, inactive or locked account.
       await compare(input.password, DUMMY_PASSWORD_HASH);
       throw new UnauthorizedException('Invalid credentials');
     }
-    if (
-      user.status !== 'active' ||
-      (user.lockedUntil && user.lockedUntil.getTime() > Date.now())
-    ) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    const passwordValid = await compare(input.password, user.passwordHash);
-    if (!passwordValid) {
-      const failedLoginAttempts = (user.failedLoginAttempts ?? 0) + 1;
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: {
-          failedLoginAttempts,
-          ...(failedLoginAttempts >= MAX_FAILED_LOGIN_ATTEMPTS
-            ? {
-                lockedUntil: new Date(
-                  Date.now() + LOCKOUT_MINUTES * 60 * 1000,
-                ),
-              }
-            : {}),
-        },
-      });
+    if (!(await compare(input.password, user.passwordHash))) {
       throw new UnauthorizedException('Invalid credentials');
     }
     return user;
@@ -115,7 +134,7 @@ export class AuthService {
       where: { id: user.userId },
       include: {
         userRoles: { include: { role: true } },
-        organization: { select: { timezone: true } },
+        organization: { select: { timezone: true, kind: true } },
       },
     });
 
@@ -135,10 +154,19 @@ export class AuthService {
       employeeId: dbUser.employeeId ?? undefined,
       roles,
       timezone: dbUser.organization.timezone,
+      organizationKind: dbUser.organization.kind,
     };
   }
 
+  /** Signs out this device only. Older tokens name no device: revoke them all. */
   async logout(user: AuthUser): Promise<{ ok: true }> {
+    if (user.sessionId) {
+      await this.prisma.userSession.updateMany({
+        where: { id: user.sessionId, userId: user.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      return { ok: true };
+    }
     await this.prisma.user.update({
       where: { id: user.userId },
       data: { tokenVersion: { increment: 1 } },
@@ -158,26 +186,51 @@ export class AuthService {
 
     assertActiveAccount(dbUser);
 
+    if (!(await this.attempts.reserve(dbUser.id))) {
+      throw new BadRequestException('Too many attempts. Try again later.');
+    }
     const currentPasswordValid = await compare(
       input.currentPassword,
       dbUser.passwordHash,
     );
 
     if (!currentPasswordValid) {
-      throw new UnauthorizedException('Current password is incorrect');
+      throw new BadRequestException('Current password is incorrect');
     }
 
     const passwordHash = await hash(input.newPassword, 12);
 
-    await this.prisma.user.update({
-      where: { id: dbUser.id },
-      data: {
-        passwordHash,
-        passwordChangedAt: new Date(),
-        tokenVersion: { increment: 1 },
-        failedLoginAttempts: 0,
-        lockedUntil: null,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      await lockAccount(tx, dbUser.id);
+      // Conditional on the password that was checked, in case it just changed.
+      const changed = await tx.user.updateMany({
+        where: { id: dbUser.id, passwordHash: dbUser.passwordHash },
+        data: {
+          passwordHash,
+          passwordChangedAt: new Date(),
+          tokenVersion: { increment: 1 },
+          failedLoginAttempts: 0,
+          lockedUntil: null,
+        },
+      });
+      if (changed.count !== 1) {
+        throw new BadRequestException('Current password is incorrect');
+      }
+      await tx.passwordResetToken.updateMany({
+        where: { userId: dbUser.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      await this.revokeSessions(tx, dbUser.id);
+      await tx.auditLog.create({
+        data: {
+          organizationId: user.organizationId,
+          branchId: user.branchId,
+          ...auditActor(user),
+          action: 'account.password_changed',
+          entityType: 'user',
+          entityId: dbUser.id,
+        },
+      });
     });
 
     return { ok: true };
@@ -222,6 +275,7 @@ export class AuthService {
       if (claimed.count !== 1) {
         throw new BadRequestException('Invalid or expired password reset token');
       }
+      await this.revokeSessions(tx, token.userId);
       await tx.user.update({
         where: { id: token.userId },
         data: {
@@ -236,6 +290,16 @@ export class AuthService {
     });
 
     return { ok: true };
+  }
+
+  private async revokeSessions(
+    db: Pick<PrismaService, 'userSession'>,
+    userId: string,
+  ): Promise<void> {
+    await db.userSession.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
   }
 
   private rolesForUser(user: {

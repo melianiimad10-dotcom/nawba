@@ -15,6 +15,7 @@ import { assertOrganizationAccess } from '../common/auth/access';
 import { requireAccountTarget } from '../common/auth/account-target';
 import type { AuthUser } from '../common/auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
+import { recordAccountChange } from './account-audit';
 import {
   buildUserWhere,
   ensureEmployeeUnlinked,
@@ -130,6 +131,12 @@ export class UsersService {
           organizationId,
         })),
       });
+      await recordAccountChange(tx, user, {
+        organizationId: organizationId,
+        targetId: newUser.id,
+        action: 'account.created',
+        after: { roles: input.roleNames },
+      });
       return newUser;
     });
 
@@ -179,6 +186,15 @@ export class UsersService {
         },
         select: USER_SELECT,
       });
+      await recordAccountChange(tx, user, {
+        organizationId: target.organizationId,
+        targetId: id,
+        action: 'account.updated',
+        after: {
+          branchId: updated.branchId,
+          employeeId: updated.employeeId,
+        },
+      });
       return toUserListItem(updated);
     });
   }
@@ -190,7 +206,7 @@ export class UsersService {
     user: AuthUser,
   ): Promise<UserListItem> {
     return this.prisma.$transaction(async (tx) => {
-      await requireAccountTarget(tx, id, user);
+      const target = await requireAccountTarget(tx, id, user);
       if (id === user.userId && status === 'inactive') {
         throw new BadRequestException(
           'You cannot deactivate your own account',
@@ -203,6 +219,12 @@ export class UsersService {
             ? { status, tokenVersion: { increment: 1 } }
             : { status, failedLoginAttempts: 0, lockedUntil: null },
         select: USER_SELECT,
+      });
+      await recordAccountChange(tx, user, {
+        organizationId: target.organizationId,
+        targetId: id,
+        action: 'account.status_changed',
+        after: { status },
       });
       return toUserListItem(updated);
     });
@@ -239,6 +261,12 @@ export class UsersService {
           organizationId: target.organizationId,
         })),
       });
+      await recordAccountChange(tx, user, {
+        organizationId: target.organizationId,
+        targetId: id,
+        action: 'account.roles_changed',
+        after: { roles: input.roleNames },
+      });
     });
 
     return this.findOne(id, user);
@@ -254,13 +282,26 @@ export class UsersService {
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
     await this.prisma.$transaction(async (tx) => {
-      await requireAccountTarget(tx, id, user);
+      const target = await requireAccountTarget(tx, id, user);
       await tx.passwordResetToken.updateMany({
         where: { userId: id, usedAt: null },
         data: { usedAt: new Date() },
       });
       await tx.passwordResetToken.create({
         data: { userId: id, tokenHash, expiresAt },
+      });
+      await recordAccountChange(tx, user, {
+        organizationId: target.organizationId,
+        targetId: id,
+        action: 'account.password_reset_issued',
+      });
+      // The person learns it, whoever asked for the reset.
+      await tx.notification.create({
+        data: {
+          organizationId: target.organizationId,
+          userId: id,
+          kind: 'account.password_reset_issued',
+        },
       });
     });
 

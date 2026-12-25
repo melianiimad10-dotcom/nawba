@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { DEMO_EMPLOYEES } from './seed-data';
+import { seedSchool } from './seed-school';
+import { seedPastNights } from './seed-rota';
 import {
   seedEmployeesAndAssignments,
   seedOrgStructure,
@@ -52,6 +54,7 @@ async function main(): Promise<void> {
     superAdminRoleId,
   });
   const attendance = await seedRecentAttendance(prisma, adminUser.id);
+  const nights = await seedPastNights(prisma, adminUser.id);
 
   process.stdout.write(
     `Seeded "${organization.name}" with ${DEMO_EMPLOYEES.length} demo employees.\n`,
@@ -62,7 +65,11 @@ async function main(): Promise<void> {
   process.stdout.write(
     `Attendance events: yesterday=${attendance.yesterdayCount}, today=${attendance.todayCount}.\n`,
   );
+  process.stdout.write(`Past night events: ${nights}.\n`);
   process.stdout.write(`Super admin: ${email}\n`);
+  const schoolEmail = process.env.SEED_SCHOOL_EMAIL || `ecole@${email.split('@')[1]}`;
+  const pupils = await seedSchool(prisma, schoolEmail, password);
+  process.stdout.write(`Demo school: ${schoolEmail}, same password as the administrator, arrivals today=${pupils}.\n`);
 }
 
 main()

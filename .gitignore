@@ -15,6 +15,11 @@ coverage/
 !.env.example
 !.env.*.example
 
+# Nawba in a box: secrets (docker/.env.box is also covered above) and backups
+docker/.env.box*
+/backups/
+*.dump
+
 # Local tooling settings
 .claude/settings.local.json
 .vercel/

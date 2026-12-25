@@ -1,4 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import type { Branch } from '@prisma/client';
 import type {
   CreateBranchInput,
   UpdateBranchInput,
@@ -11,6 +12,12 @@ import {
 } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
+
+/** Audited part of a branch, position on the map included. */
+function auditedFields(branch: Branch) {
+  const { name, address, latitude, longitude } = branch;
+  return { name, address, latitude, longitude };
+}
 
 @Injectable()
 export class BranchesService {
@@ -29,7 +36,7 @@ export class BranchesService {
       action: 'branch.created',
       entityType: 'branch',
       entityId: branch.id,
-      after: { name: branch.name, address: branch.address },
+      after: auditedFields(branch),
     });
 
     return branch;
@@ -83,6 +90,10 @@ export class BranchesService {
         ...(input.address !== undefined
           ? { address: input.address }
           : {}),
+        // The schema only accepts both numbers together.
+        ...(input.latitude !== undefined
+          ? { latitude: input.latitude, longitude: input.longitude }
+          : {}),
       },
     });
 
@@ -91,8 +102,8 @@ export class BranchesService {
       action: 'branch.updated',
       entityType: 'branch',
       entityId: branch.id,
-      before: { name: branch.name, address: branch.address },
-      after: { name: updated.name, address: updated.address },
+      before: auditedFields(branch),
+      after: auditedFields(updated),
     });
 
     return updated;

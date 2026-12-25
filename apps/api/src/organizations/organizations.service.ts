@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import type { CreateOrganizationInput } from '@nawba/shared';
+import type { CreateOrganizationInput, OrganizationKindInput } from '@nawba/shared';
+import { auditActor } from '../audit/audit.service';
 import {
   assertOrganizationAccess,
   resolveAccessScope,
@@ -19,6 +20,31 @@ export class OrganizationsService {
     return this.prisma.organization.findMany({
       orderBy: { createdAt: 'asc' },
     });
+  }
+
+  /** Changes words and menus only. Nothing recorded is modified. */
+  async setKind({ kind }: OrganizationKindInput, user: AuthUser): Promise<OrganizationKindInput> {
+    const { organizationId } = user;
+    await this.prisma.$transaction(async (tx) => {
+      const [current] = await tx.$queryRaw<OrganizationKindInput[]>`
+        SELECT "kind"::text AS "kind" FROM "organizations"
+        WHERE "id" = ${organizationId}::uuid FOR UPDATE`;
+      if (!current) throw new NotFoundException('Organization not found');
+      if (current.kind === kind) return;
+      await tx.organization.update({ where: { id: organizationId }, data: { kind } });
+      await tx.auditLog.create({
+        data: {
+          organizationId,
+          ...auditActor(user),
+          action: 'organization.kind_changed',
+          entityType: 'organization',
+          entityId: organizationId,
+          before: { kind: current.kind },
+          after: { kind },
+        },
+      });
+    });
+    return { kind };
   }
 
   async findOne(id: string, user: AuthUser) {

@@ -1,0 +1,60 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	# Browsers send no server name when the address is an IP.
+	default_sni {$NAWBA_HOST}
+	log {
+		level WARN
+	}
+}
+
+{$NAWBA_SITES} {
+	tls internal
+	encode zstd gzip
+
+	# Live cameras: only the WebRTC exchange, never the pages or the control API
+	# of the video server. Each connection is authorized by the Nawba API.
+	@camera path_regexp ^/media/cam-[0-9a-f]{40}/(whep|whip)(/[0-9a-f-]{36})?$
+	handle @camera {
+		uri strip_prefix /media
+		reverse_proxy media:8889 {
+			# The Nawba session is not the video server's business.
+			header_up -Cookie
+			header_down Location ^/ /media/
+			header_down -Access-Control-*
+			# Would open the login window of the browser.
+			header_down -WWW-Authenticate
+		}
+	}
+	handle /media/* {
+		respond 404
+	}
+
+	reverse_proxy web:3000 {
+		# The app asks browsers to pin HTTPS for two years. That suits a public
+		# domain, not a LAN name that may later serve something else.
+		header_down -Strict-Transport-Security
+	}
+}
+
+# Plain HTTP only hands out the public root certificate and redirects.
+:8080 {
+	handle /nawba-ca.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		header Content-Disposition "attachment; filename=nawba-ca.crt"
+		header Cache-Control no-store
+		file_server
+	}
+	handle /certificat {
+		root * /srv/nawba
+		rewrite * /certificat.html
+		header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'"
+		file_server
+	}
+	handle {
+		redir https://{host}:{$NAWBA_HTTPS_PORT}{uri} 302
+	}
+}

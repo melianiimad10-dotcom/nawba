@@ -98,6 +98,23 @@ describe('BranchesService', () => {
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
+  it('stores and audits the position of a branch', async () => {
+    const position = { latitude: 36.7538, longitude: 3.0588 };
+    update.mockResolvedValue({ ...branchRecord, ...position });
+
+    await service.update('branch-1', position, companyAdmin);
+
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 'branch-1' },
+      data: position,
+    });
+    expect(auditRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        after: expect.objectContaining(position),
+      }),
+    );
+  });
+
   it('updates a branch and writes an audit row', async () => {
     const result = await service.update(
       'branch-1',

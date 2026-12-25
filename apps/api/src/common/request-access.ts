@@ -2,6 +2,7 @@ import { ForbiddenException } from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service';
 import { assertOrganizationAccess, resolveAccessScope } from './auth/access';
 import type { AuthUser } from './auth/auth-user';
+import { ADMIN_ROLES } from './auth/role-groups';
 
 /**
  * Requests are listed within the current organization even for global users.
@@ -67,12 +68,22 @@ export async function requireRequestEmployee(
   return employee;
 }
 
+/**
+ * Branch managers and HR never decide on their own request. A company
+ * administrator still can: a small company may have nobody above them.
+ */
 export function assertRequestManager(
-  request: { organizationId: string; branchId: string },
+  request: { organizationId: string; branchId: string; employeeId: string },
   user: AuthUser,
 ): void {
   assertOrganizationAccess(user, request.organizationId);
   const scope = resolveAccessScope(user);
+  const administers = user.roles.some((role) =>
+    (ADMIN_ROLES as readonly string[]).includes(role),
+  );
+  if (user.employeeId === request.employeeId && !administers) {
+    throw new ForbiddenException('Someone else must decide on your request');
+  }
   if (scope === 'global' || scope === 'organization') return;
 
   if (scope === 'branch' && request.branchId === user.branchId) {

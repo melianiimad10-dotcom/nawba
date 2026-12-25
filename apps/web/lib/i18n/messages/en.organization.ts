@@ -169,9 +169,9 @@ export const enOrganization = {
     resetting: 'Creating reset token…',
     resetToken:
       'One-time reset token (shown once): {token}',
-    resetTokenLabel: 'Password reset token',
+    resetTokenLabel: 'Link to choose a password',
     resetTokenHint:
-      'Share this token once, securely. It will not be shown again.',
+      'Send this link to the person. It works once and expires in one hour.',
     copy: 'Copy',
     copied: 'Copied.',
     copyError: 'Could not copy the token.',
@@ -198,6 +198,9 @@ export const enOrganization = {
     editTitle: 'Edit branch',
     name: 'Branch name',
     address: 'Address',
+    mapPosition: 'Position on the map',
+    mapPositionNone: 'Not set',
+    mapPositionKeep: 'Current position',
     saveBranch: 'Save branch',
     saving: 'Saving…',
     branchUpdated: 'Branch updated.',

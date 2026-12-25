@@ -3,10 +3,12 @@ import {
   attendanceDashboardQuerySchema,
   attendanceEventsQuerySchema,
   createAttendanceEventSchema,
+  presenceQuerySchema,
   recalculateAttendanceSchema,
   type AttendanceDashboardQuery,
   type AttendanceEventsQuery,
   type CreateAttendanceEventInput,
+  type PresenceQuery,
   type RecalculateAttendanceInput,
 } from '@nawba/shared';
 import { ALL_ROLES, CurrentUser, MANAGER_ROLES, ProtectedController, Roles, type AuthUser } from '../common/auth';
@@ -63,6 +65,21 @@ export class AttendanceController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.attendanceService.getDashboard(query, user);
+  }
+
+  /**
+   * Planned shifts and recorded events of one day, for the presence timeline.
+   * GET /api/attendance/presence
+   * Route policy accepts ALL_ROLES; the scope is the dashboard's.
+   * @see presenceQuerySchema for query parameter validation.
+   */
+  @Get('presence')
+  @Roles(...ALL_ROLES)
+  presence(
+    @ValidQuery(presenceQuerySchema) query: PresenceQuery,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.attendanceService.getPresence(query, user);
   }
 
   /**

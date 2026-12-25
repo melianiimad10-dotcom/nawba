@@ -1,4 +1,4 @@
-import { Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Controller, Get, Headers, Post, UseGuards } from '@nestjs/common';
 import {
   changePasswordSchema,
   confirmPasswordResetSchema,
@@ -27,8 +27,9 @@ export class AuthController {
   @UseGuards(LoginRateLimitGuard)
   login(
     @ValidBody(loginSchema) input: LoginInput,
+    @Headers('user-agent') userAgent?: string,
   ) {
-    return this.authService.login(input);
+    return this.authService.login(input, userAgent);
   }
 
   /**
@@ -42,7 +43,7 @@ export class AuthController {
   }
 
   /**
-   * Advance the token version to invalidate existing sessions.
+   * Revoke the session of this device.
    * POST /api/auth/logout
    */
   @Post('logout')
@@ -57,7 +58,7 @@ export class AuthController {
    * @see changePasswordSchema for request body validation.
    */
   @Post('change-password')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, LoginRateLimitGuard)
   changePassword(
     @ValidBody(changePasswordSchema)
     input: ChangePasswordInput,
@@ -72,6 +73,7 @@ export class AuthController {
    * @see confirmPasswordResetSchema for request body validation.
    */
   @Post('password-reset/confirm')
+  @UseGuards(LoginRateLimitGuard)
   confirmPasswordReset(
     @ValidBody(confirmPasswordResetSchema)
     input: ConfirmPasswordResetInput,

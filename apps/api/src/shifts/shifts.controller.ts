@@ -1,18 +1,26 @@
-import { Get, Patch, Post } from '@nestjs/common';
+import { Get, HttpCode, Patch, Post } from '@nestjs/common';
 import {
+  applyRotaSchema,
   assignShiftSchema,
   createShiftSchema,
+  fairnessQuerySchema,
   listShiftAssignmentsQuerySchema,
   listShiftsQuerySchema,
+  rotaRequestSchema,
   updateShiftSchema,
+  type ApplyRotaInput,
   type AssignShiftInput,
   type CreateShiftInput,
+  type FairnessQuery,
   type ListShiftAssignmentsQuery,
   type ListShiftsQuery,
+  type RotaRequest,
   type UpdateShiftInput,
 } from '@nawba/shared';
-import { CurrentUser, MANAGER_ROLES, ProtectedController, Roles, STAFF_ROLES, type AuthUser } from '../common/auth';
+import { ALL_ROLES, CurrentUser, MANAGER_ROLES, ProtectedController, Roles, STAFF_ROLES, type AuthUser } from '../common/auth';
 import { UuidParam, ValidBody, ValidQuery } from '../common/pipes/request-params';
+import { FairnessService } from './fairness.service';
+import { RotaService } from './rota.service';
 import { ShiftAssignmentsService } from './shift-assignments.service';
 import { ShiftsService } from './shifts.service';
 
@@ -21,7 +29,47 @@ export class ShiftsController {
   constructor(
     private readonly shiftsService: ShiftsService,
     private readonly assignmentsService: ShiftAssignmentsService,
+    private readonly fairness: FairnessService,
+    private readonly rota: RotaService,
   ) {}
+
+  /** Nights and weekends of each person in a branch. GET /api/shifts/fairness */
+  @Get('fairness')
+  @Roles(...MANAGER_ROLES)
+  branchFairness(
+    @ValidQuery(fairnessQuerySchema) query: FairnessQuery,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.fairness.forBranch(query.branchId, user);
+  }
+
+  /** The caller's own share, without any colleague's name. GET /api/shifts/fairness/mine */
+  @Get('fairness/mine')
+  @Roles(...ALL_ROLES)
+  myFairness(@CurrentUser() user: AuthUser) {
+    return this.fairness.forSelf(user);
+  }
+
+  /** Propose a rota without writing anything. POST /api/shifts/rota/preview */
+  @Post('rota/preview')
+  @HttpCode(200)
+  @Roles(...MANAGER_ROLES)
+  previewRota(
+    @ValidBody(rotaRequestSchema) input: RotaRequest,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.rota.preview(input, user);
+  }
+
+  /** Write the rota that was read. POST /api/shifts/rota/apply */
+  @Post('rota/apply')
+  @Roles(...MANAGER_ROLES)
+  applyRota(
+    @ValidBody(applyRotaSchema) input: ApplyRotaInput,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.rota.apply(input, user);
+  }
 
   /**
    * List assignments separately from reusable shift definitions.

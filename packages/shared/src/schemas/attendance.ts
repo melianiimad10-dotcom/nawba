@@ -40,23 +40,25 @@ export const attendanceStatusSchema = z.enum([
 
 /**
  * A calendar label in the organization’s time zone. Keep it as a string
- * until the time zone is known. The pattern checks shape only and does
- * not establish that a particular day exists in the calendar.
+ * until the time zone is known.
  */
 export const attendanceDateSchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD')
+  .refine((value) => {
+    const date = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+  }, 'This day does not exist');
 
 /**
  * Manager entry permits an explicit target and timestamp. Self-service
  * uses a separate contract to derive the target from the active session.
+ * The source is not a choice: the server seals these events as manual.
  */
 export const createAttendanceEventSchema = z.object({
   employeeId: uuidSchema,
   type: attendanceEventTypeSchema,
   occurredAt: z.string().datetime().optional(),
-  source: attendanceSourceSchema.default('manual'),
-  deviceId: z.string().max(120).optional(),
   reason: z.string().max(500).optional(),
 });
 

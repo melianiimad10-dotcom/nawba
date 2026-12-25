@@ -98,6 +98,15 @@ export const arSelf = {
     markAllRead: 'تعليم الكل كمقروء',
     noNotifications: 'لا توجد إشعارات غير مقروءة.',
     notificationKinds: {
+      'swap.requested': 'طلب تبادل وردية',
+      'swap.accepted': 'قبل الزميل التبادل',
+      'swap.declined': 'رفض الزميل التبادل',
+      'swap.waiting_manager': 'تبادل بانتظار القرار',
+      'swap.approved': 'تمت الموافقة على التبادل',
+      'swap.rejected': 'رُفض التبادل',
+      'swap.cancelled': 'أُلغي التبادل',
+      'account.password_reset_issued':
+        'أنشأ مسؤول رابطًا لتغيير كلمة مرورك',
       'attendance.correction.requested': 'طلب تصحيح حضور',
       'attendance.correction.approved':
         'تمت الموافقة على تصحيح الحضور',

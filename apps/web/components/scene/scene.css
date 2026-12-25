@@ -1,0 +1,79 @@
+/* Interactive 3D scenes. They add to the page and never replace its text. */
+.live-scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.live-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: opacity 600ms var(--wos-ease-out);
+}
+
+.live-scene[data-state='ready'] canvas {
+  opacity: 1;
+}
+
+.live-scene canvas:active {
+  cursor: grabbing;
+}
+
+.live-scene-toggle {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--wos-border-strong);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wos-surface-1) 88%, transparent);
+  color: var(--wos-ink-2);
+  cursor: pointer;
+}
+
+.live-scene-toggle:hover {
+  color: var(--wos-brand-500);
+}
+
+/* A label that follows a person or an object. */
+.live-tag {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  max-width: 230px;
+  padding: 9px 13px;
+  border-radius: var(--wos-radius-md);
+  background: var(--wos-brand-900);
+  color: var(--wos-accent-contrast);
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: var(--wos-shadow-md);
+}
+
+.live-tag strong {
+  font-size: 14px;
+}
+
+.live-tag span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-tag i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tag-tone, var(--wos-brand-100));
+}

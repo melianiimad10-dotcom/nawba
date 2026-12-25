@@ -230,3 +230,31 @@ Drawer usage requires a localized `closeLabel`; it never hardcodes copy.
 - Screenshot capture is intermittent in this environment; computed
   styles, DOM geometry, route statuses, builds, and tests are the
   primary evidence. See `docs/UI_VERIFICATION.md`.
+
+## Control surfaces (2026-12-23)
+
+Live screens use the dark `.ops` theme (`app/ops.css`): the control centre,
+the camera wall, the presence timeline, and the 3D view of the register.
+Regular pages keep the light theme. The tone is sober: no characters, no
+decoration that moves without data behind it.
+
+| Surface | Page | What moves it |
+| --- | --- | --- |
+| `MapScene` | `/control`, sign-in | Staffing per branch; each recorded event sends a wave from its branch. The sign-in page shows no company data. |
+| `ChainScene` | `/ledger` | The verification result: a forged entry leaves the line and its links are cut. |
+| Presence timeline | `/dashboard` | Punches of the day against the planned shifts. |
+| Pay flow | `/payroll` | The real payroll engine. |
+
+Rules:
+
+- A status has a word beside its colour. A figure has one definition: the
+  control centre and the dashboard share `dashboard/presence/model.ts`.
+- A screen says when its data is stale. It never keeps showing "live".
+- three.js loads only where a 3D scene is shown. Without WebGL the scene
+  disappears and the same information remains as text.
+- A pause button is always visible, its choice is remembered, and
+  `prefers-reduced-motion` starts the scenes paused.
+- Drawing stops when a scene is off screen or its tab is hidden. An idle scene
+  is limited to about 32 frames per second, and a computer that cannot keep 24
+  gets fewer pixels.
+- The outline of Algeria comes from Natural Earth (public domain).

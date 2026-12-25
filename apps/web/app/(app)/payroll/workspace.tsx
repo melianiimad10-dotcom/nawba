@@ -4,20 +4,10 @@ import { useState, useTransition } from 'react';
 import type { PayrollMonthView, PayslipRecord } from '@nawba/shared';
 import { submitPayroll } from './actions';
 import type { PayrollCopy } from './copy';
-import {
-  downloadPayrollCsv,
-  PayrollDraftCard,
-  PayslipCard,
-} from './payroll-cards';
-
-/** Formats integer cents as DZD currency for the active locale. */
-function usePayrollMoney(locale: string) {
-  return (cents: number) =>
-    new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'DZD',
-    }).format(cents / 100);
-}
+import type { Locale } from '@/lib/i18n/locales';
+import { PayrollDraftCard } from './draft-card';
+import { payrollMoney } from './format';
+import { downloadPayrollCsv, PayslipCard } from './payroll-cards';
 
 /** Selection, message, and server-action state for the payroll workspace. */
 function usePayrollState(data: PayrollMonthView, t: PayrollCopy) {
@@ -40,7 +30,17 @@ function usePayrollState(data: PayrollMonthView, t: PayrollCopy) {
       }
     });
 
-  return { selected, select, message, setMessage, pending, employee, current, previous, save };
+  return {
+    selected,
+    select,
+    message,
+    setMessage,
+    pending,
+    employee,
+    current,
+    previous,
+    save,
+  };
 }
 
 /** Prints one payslip sheet through the browser print dialog. */
@@ -65,15 +65,21 @@ export function PayrollWorkspace({
   month: string;
   manage: boolean;
   approve: boolean;
-  locale: string;
+  locale: Locale;
   t: PayrollCopy;
 }) {
-  const money = usePayrollMoney(locale);
+  const money = payrollMoney(locale);
   const state = usePayrollState(data, t);
   const unpaid = data.slips.filter((row) => row.status === 'approved');
 
   return (
     <>
+      {!data.rules.confirmed && (
+        <p className="pay-warning" role="note">
+          {t.rulesUnconfirmed}{' '}
+          <bdi dir="ltr">({data.rules.reviewedThrough})</bdi>
+        </p>
+      )}
       {manage && (
         <section className="ui-panel pay-card">
           <h2>{t.due}</h2>
@@ -124,6 +130,7 @@ export function PayrollWorkspace({
           onSave={state.save}
           onPrint={printPayslip}
           money={money}
+          locale={locale}
           t={t}
         />
       ))}

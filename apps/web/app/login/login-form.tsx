@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
+import { MFA_INVALID, MFA_REQUIRED } from '@nawba/shared';
+import { ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ function useLoginForm(t: Messages['login']) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -40,10 +42,24 @@ function useLoginForm(t: Messages['login']) {
         method: 'POST',
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          email,
+          password,
+          ...(code ? { code: code.trim() } : {}),
+        }),
       });
 
       if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        if (body?.code === MFA_REQUIRED) {
+          setCode('');
+          return;
+        }
+        if (body?.code === MFA_INVALID) {
+          setCode('');
+          setError(t.codeInvalid);
+          return;
+        }
         if (response.status >= 500) setError(t.connection);
         else setError(response.status === 401 ? t.invalid : t.genericError);
         return;
@@ -59,7 +75,17 @@ function useLoginForm(t: Messages['login']) {
     }
   }
 
-  return { email, setEmail, password, setPassword, error, pending, onSubmit };
+  return {
+    email,
+    setEmail,
+    password,
+    setPassword,
+    code,
+    setCode,
+    error,
+    pending,
+    onSubmit,
+  };
 }
 
 /** Email and password inputs for the login form. */
@@ -132,19 +158,64 @@ function LoginFields({
   );
 }
 
+/** Second step, shown only when the account asks for it. */
+function CodeField({
+  code,
+  setCode,
+  pending,
+  t,
+}: {
+  code: string;
+  setCode: (value: string) => void;
+  pending: boolean;
+  t: Messages['login'];
+}) {
+  return (
+    <Field id="login-code" label={t.code} hint={t.codeHint}>
+      {(props) => (
+        <div className="credential">
+          <KeyRound size={19} aria-hidden="true" />
+          <input
+            {...props}
+            dir="ltr"
+            name="code"
+            autoComplete="one-time-code"
+            autoCapitalize="characters"
+            maxLength={16}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            required
+            autoFocus
+            disabled={pending}
+          />
+        </div>
+      )}
+    </Field>
+  );
+}
+
 export function LoginForm({ t }: { t: Messages['login'] }) {
   const form = useLoginForm(t);
 
   return (
     <form className="signin-form" onSubmit={form.onSubmit} noValidate>
-      <LoginFields
-        email={form.email}
-        setEmail={form.setEmail}
-        password={form.password}
-        setPassword={form.setPassword}
-        pending={form.pending}
-        t={t}
-      />
+      {form.code === null ? (
+        <LoginFields
+          email={form.email}
+          setEmail={form.setEmail}
+          password={form.password}
+          setPassword={form.setPassword}
+          pending={form.pending}
+          t={t}
+        />
+      ) : (
+        <CodeField
+          code={form.code}
+          setCode={form.setCode}
+          pending={form.pending}
+          t={t}
+        />
+      )}
 
       <FormFeedback error={form.error} />
 
@@ -155,7 +226,11 @@ export function LoginForm({ t }: { t: Messages['login'] }) {
         loading={form.pending}
         disabled={form.pending}
       >
-        {form.pending ? t.submitting : t.submit}
+        {form.pending
+          ? t.submitting
+          : form.code === null
+            ? t.submit
+            : t.codeSubmit}
         {!form.pending && <ArrowRight size={20} aria-hidden="true" />}
       </Button>
     </form>

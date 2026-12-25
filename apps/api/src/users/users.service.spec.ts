@@ -44,6 +44,8 @@ describe('UsersService account lifecycle', () => {
   const resetUpdateMany = jest.fn();
   const resetCreate = jest.fn();
   const transaction = jest.fn();
+  const auditCreate = jest.fn();
+  const notificationCreate = jest.fn();
 
   const prisma = {
     user: {
@@ -84,6 +86,8 @@ describe('UsersService account lifecycle', () => {
             createMany: userRoleCreateMany,
             deleteMany: userRoleDeleteMany,
           },
+          auditLog: { create: auditCreate },
+          notification: { create: notificationCreate },
           passwordResetToken: {
             updateMany: resetUpdateMany,
             create: resetCreate,

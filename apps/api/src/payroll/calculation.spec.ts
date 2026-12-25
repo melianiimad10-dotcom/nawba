@@ -11,6 +11,7 @@ const sample: PayrollDraft = {
   advance: 0,
   premium: 50,
   relief: false,
+  workRate: 100,
 };
 
 // Published DGI table, general and additional-relief columns (dinars).

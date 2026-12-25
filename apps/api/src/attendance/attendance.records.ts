@@ -1,7 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import type { AttendanceEventDto, AttendanceSource } from '@nawba/shared';
 import type { PrismaService } from '../prisma/prisma.service';
-import { statusWithLeave } from './attendance-period';
+import { settledStatus } from './attendance-period';
+import { holidayDates } from './attendance.holidays';
 import {
   attendanceEventWindow,
   attendanceEventRange,
@@ -44,7 +46,7 @@ export async function findAttendanceEmployee(
 
 /** Resolves the organization's configured IANA timezone, defaulting to Africa/Algiers. */
 export async function organizationTimeZone(
-  prisma: PrismaService,
+  prisma: Pick<Prisma.TransactionClient, 'organization'>,
   organizationId: string,
 ): Promise<string> {
   const organization = await prisma.organization.findUnique({
@@ -134,7 +136,7 @@ export async function resolveShiftWindowInTimeZone(
   return null;
 }
 
-/** Upgrades an `absent` status to `on_leave` when approved leave covers the date. */
+/** Turns an `absent` status into a day off or a leave day when there is a reason. */
 export async function statusForEmployeeDay(
   prisma: PrismaService,
   employee: EmployeeForAttendance,
@@ -143,17 +145,20 @@ export async function statusForEmployeeDay(
 ) {
   if (status !== 'absent') return status;
   const day = new Date(date);
-  const leave = await prisma.leaveRequest.findFirst({
-    where: {
-      organizationId: employee.organizationId,
-      employeeId: employee.id,
-      status: 'approved',
-      startDate: { lte: day },
-      endDate: { gte: day },
-    },
-    select: { id: true },
-  });
-  return statusWithLeave(status, Boolean(leave));
+  const [holidays, leave] = await Promise.all([
+    holidayDates(prisma, employee.organizationId, date, date),
+    prisma.leaveRequest.findFirst({
+      where: {
+        organizationId: employee.organizationId,
+        employeeId: employee.id,
+        status: 'approved',
+        startDate: { lte: day },
+        endDate: { gte: day },
+      },
+      select: { id: true },
+    }),
+  ]);
+  return settledStatus(status, { holiday: holidays.has(date), onLeave: Boolean(leave) });
 }
 
 /** Persists a recalculated attendance session row for one employee and date. */
@@ -231,21 +236,20 @@ export async function recalculateForEmployeeDate(
       occurredAt: event.occurredAt,
     })),
   );
+  const status = await statusForEmployeeDay(
+    prisma,
+    employee,
+    date,
+    calculation.status,
+  );
+  // A public holiday is stored as a day off. Leave is only applied when read.
   const session = await upsertAttendanceSession(
     prisma,
     employee,
     date,
-    calculation,
+    status === 'off' ? { ...calculation, status } : calculation,
   );
-  return {
-    ...session,
-    status: await statusForEmployeeDay(
-      prisma,
-      employee,
-      date,
-      calculation.status,
-    ),
-  };
+  return { ...session, status };
 }
 
 /** Converts a database AttendanceEvent record into its API DTO shape. */

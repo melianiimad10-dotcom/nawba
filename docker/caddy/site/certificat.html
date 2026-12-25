@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificat Nawba</title>
+<style>
+body { font: 1rem/1.6 system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1.25rem; }
+a.button { display: inline-block; padding: .75rem 1.25rem; border: 2px solid; border-radius: .5rem; font-weight: 600; }
+section { margin-block: 2rem; }
+</style>
+</head>
+<body>
+<h1>Nawba</h1>
+<p><a class="button" href="/nawba-ca.crt">nawba-ca.crt</a></p>
+<section>
+<h2>Français</h2>
+<p>Ce certificat permet à votre téléphone de reconnaître le serveur Nawba de votre entreprise. Il est nécessaire pour utiliser la caméra sans avertissement.</p>
+<ol>
+<li>Téléchargez le fichier.</li>
+<li>Comparez son empreinte SHA-256 avec celle que votre responsable lit sur le serveur (commande <code>status</code>).</li>
+<li>Android : Paramètres, Sécurité, Installer un certificat, Certificat CA. iPhone : installez le profil, puis activez-le dans Réglages, Général, Informations, Réglages des certificats.</li>
+</ol>
+<p>N'installez jamais un certificat dont l'empreinte est différente.</p>
+</section>
+<section lang="ar" dir="rtl">
+<h2>العربية</h2>
+<p>تتيح هذه الشهادة لهاتفك التعرّف على خادم «نوبة» الخاص بمؤسستك، وهي ضرورية لاستعمال الكاميرا دون تحذير.</p>
+<p>نزّل الملف، وقارن بصمة SHA-256 بالبصمة التي يقرؤها المسؤول على الخادم، ثم ثبّت الشهادة من إعدادات الأمان. لا تثبّت شهادة تختلف بصمتها.</p>
+</section>
+<section lang="en">
+<h2>English</h2>
+<p>This certificate lets your phone recognise your company's Nawba server. Download it, compare its SHA-256 fingerprint with the one shown on the server, then install it from the security settings. Never install a certificate whose fingerprint differs.</p>
+</section>
+</body>
+</html>

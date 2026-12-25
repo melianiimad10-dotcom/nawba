@@ -1,9 +1,12 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BrandMark, BrandWordmark } from '@/components/brand';
 import { LanguageSelect } from '@/components/language-switcher';
 import { getI18n } from '@/lib/i18n/server';
-import { getSessionToken } from '@/lib/session';
+import { hasActiveSession } from '@/lib/session';
+import { discoverCopy } from '../decouvrir/copy';
+import { LiveWelcome } from './live-welcome';
 import { LoginForm } from './login-form';
 
 /**
@@ -12,7 +15,7 @@ import { LoginForm } from './login-form';
  * the login strings and language label needed for hydration.
  */
 export default async function LoginPage() {
-  if (await getSessionToken()) redirect('/dashboard');
+  if (await hasActiveSession()) redirect('/dashboard');
   const { messages, locale } = await getI18n();
   const t = messages.login;
 
@@ -33,21 +36,17 @@ export default async function LoginPage() {
         <div className="signin">
           <h1>
             {t.title}
-            <svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
-              <path
-                d="M6 19 10 4M16 24 29 12M22 34 36 31"
-                stroke="currentColor"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-              />
-            </svg>
           </h1>
           <p>{t.subtitle}</p>
           <LoginForm t={t} />
+          <p className="signin-discover">
+            <Link href="/decouvrir">{discoverCopy[locale].link}</Link>
+          </p>
         </div>
       </section>
       <aside className="welcome-view">
         <Image src="/clock-in.webp" alt="" priority unoptimized fill />
+        <LiveWelcome locale={locale} label={t.storyLead} />
         <h2>{t.storyTitle}</h2>
         <p>{t.storyLead}</p>
       </aside>

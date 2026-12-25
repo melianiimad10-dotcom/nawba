@@ -26,7 +26,9 @@ Status: Foundation and attendance schema implemented with Prisma/PostgreSQL.
 
 - `users.employeeId` is a unique, nullable foreign key to `employees`.
 - One user account can be linked to one employee record.
-- `users.token_version` is incremented on logout; JWTs carrying an older
+- `user_sessions` (migration `0014_account_security`) holds one row per signed-in
+  device; `users.mfa_*` hold the encrypted second factor.
+- `users.token_version` is incremented on password change; JWTs carrying an older
   version are rejected.
 - `users.failed_login_attempts`, `users.locked_until`, `users.last_login_at`,
   and `users.password_changed_at` support login lockout and account history.
@@ -98,3 +100,26 @@ Status: Foundation and attendance schema implemented with Prisma/PostgreSQL.
   unique for retry idempotency.
 - QR tokens are HMAC-SHA256 signed with `QR_TOKEN_SECRET` (falling back
   to `JWT_SECRET`), both required to be at least 32 characters.
+
+## Attendance ledger (migration 0011)
+
+- `attendance_ledger` — one entry per attendance event and organization,
+  numbered without gaps by `seq`. `hash` is the SHA-256 of the previous
+  hash and the entry payload. The format is in
+  [ATTENDANCE_LEDGER.md](ATTENDANCE_LEDGER.md).
+- The `zz_attendance_ledger_append` trigger writes the entry in the same
+  transaction as the event. An advisory lock per organization orders
+  concurrent writers.
+- `event_id` has no foreign key: the entry must survive a deleted event.
+- `backfilled` marks events that existed before the ledger. Their entry
+  attests the state found at installation, not their earlier history.
+- `UPDATE`, `DELETE`, and `TRUNCATE` are rejected by triggers. A database
+  owner can disable triggers; the hash chain and receipts reveal it.
+
+## Payslip history (migration 0012)
+
+- `payroll_revisions` — a copy of every payslip version with its status,
+  amounts, author, and time, written by a trigger on `payroll_slips`.
+- An approved payslip can only move to `paid`; its amounts cannot change.
+- Every payslip update must raise `revision`.
+- `UPDATE` and `DELETE` on `payroll_revisions` are rejected.

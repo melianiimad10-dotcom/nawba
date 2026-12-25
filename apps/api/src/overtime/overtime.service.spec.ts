@@ -78,7 +78,7 @@ describe('OvertimeService', () => {
   const notifyUser = jest.fn();
 
   const tx = {
-    overtimeRequest: { update: txUpdate },
+    overtimeRequest: { updateMany: txUpdate },
     auditLog: { create: txAuditCreate },
   };
 
@@ -119,7 +119,7 @@ describe('OvertimeService', () => {
     transaction.mockImplementation(async (callback: (client: unknown) => Promise<unknown>) =>
       callback(tx),
     );
-    txUpdate.mockResolvedValue({});
+    txUpdate.mockResolvedValue({ count: 1 });
     txAuditCreate.mockResolvedValue({});
   });
 

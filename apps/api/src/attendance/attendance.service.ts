@@ -8,10 +8,13 @@ import type {
   CreateAttendanceEventInput,
   MyAttendanceDayDto,
   MyAttendanceStatsDto,
+  PresenceQuery,
+  PresenceTimeline,
   RecalculateAttendanceInput,
   SelfAttendanceEventInput,
   SelfAttendanceQuery,
 } from '@nawba/shared';
+import { punchDevice } from '../alerts/device-mark';
 import { assertBranchAccess } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
@@ -21,6 +24,7 @@ import {
   resolveDashboardScope,
 } from './attendance-dashboard';
 import { loadAttendancePeriod } from './attendance-period';
+import { buildPresenceTimeline } from './attendance-presence';
 import {
   assertSelfEventOwner,
   assertSelfEventSequence,
@@ -48,6 +52,9 @@ import {
   todayInTimeZone,
 } from './attendance.time';
 
+/** Accepted difference between two clocks. */
+const CLOCK_DRIFT_MS = 5 * 60_000;
+
 /** Orchestrates attendance recording, recalculation, dashboards, and self-service views. */
 @Injectable()
 export class AttendanceService {
@@ -59,15 +66,18 @@ export class AttendanceService {
     assertBranchAccess(user, employee.organizationId, employee.branchId);
 
     const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
+    if (occurredAt.getTime() > Date.now() + CLOCK_DRIFT_MS) {
+      throw new BadRequestException('Attendance cannot be recorded in advance');
+    }
     const event = await this.prisma.attendanceEvent.create({
       data: {
         organizationId: employee.organizationId,
         branchId: employee.branchId,
         employeeId: employee.id,
         type: input.type,
-        source: input.source,
+        // Sealed as typed by a manager, never as a scan or a badge.
+        source: 'manual',
         occurredAt,
-        deviceId: input.deviceId,
         reason: input.reason,
         createdByUserId: user.userId,
       },
@@ -125,6 +135,11 @@ export class AttendanceService {
       timezone,
       scope,
     );
+  }
+
+  /** Returns planned shifts and recorded events of one day, in the dashboard's scope. */
+  getPresence(query: PresenceQuery, user: AuthUser): Promise<PresenceTimeline> {
+    return buildPresenceTimeline(this.prisma, query, user);
   }
 
   /** Counts unresolved attendance anomalies per employee over a closed payroll period. */
@@ -304,6 +319,10 @@ export class AttendanceService {
           occurredAt,
           deviceId: input.deviceId,
           createdByUserId: user.userId,
+          ...punchDevice({
+            organizationId: employee.organizationId,
+            employeeId: employee.id,
+          }),
         },
       });
       const session = await recalculateForEmployeeDate(

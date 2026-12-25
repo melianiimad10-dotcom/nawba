@@ -9,6 +9,7 @@ import { apiFetch } from '@/lib/api';
 import { getI18n } from '@/lib/i18n/server';
 import { canViewEmployeeDirectory, canViewReports } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
+import { HolidayNote } from '../holidays/holiday-note';
 import {
   ReportFiltersPanel,
   ReportTablePanel,
@@ -125,6 +126,7 @@ export default async function ReportsPage({
         </div>
       ) : (
         <>
+          <HolidayNote from={report.from} to={report.to} locale={locale} />
           <ReportTotalsGrid totals={report.totals} messages={messages} />
           <ReportTablePanel
             report={report}

@@ -1,20 +1,36 @@
-import type { AttendanceDashboard, AttendanceReport } from '@nawba/shared';
+import type {
+  AttendanceDashboard,
+  AttendanceReport,
+  AuthenticatedUser,
+  PresenceTimeline as PresenceDay,
+  RollCallDto,
+} from '@nawba/shared';
 import { redirect } from 'next/navigation';
-import { WorkdayHeader } from '@/components/workday-header';
+import { PageHeader } from '@/components/ui/page-header';
 import { apiFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
-import { interpolate } from '@/lib/i18n/interpolate';
 import { getI18n } from '@/lib/i18n/server';
-import { canApproveRequests, isEmployeeOnly } from '@/lib/roles';
+import type { Locale, Messages } from '@/lib/i18n/types';
+import {
+  canApproveRequests,
+  canManageAttendance,
+  canViewEmployeeDirectory,
+  isEmployeeOnly,
+} from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
 import {
-  type ApprovalCounts,
-  DashboardApprovalsPanel,
   DashboardDataPanels,
   DashboardKpiGrid,
 } from './dashboard-sections';
 import { DatePicker } from './date-picker';
+import { PresenceTimeline } from './presence/timeline';
 import { RefreshButton } from './refresh-button';
+import { ReadAt, TodayAnswers } from './today/answers';
+import { AutoRefresh } from './today/auto-refresh';
+import { todayCopy } from './today/copy';
+import { NobodyYet } from './today/empty';
+import { todayFacts, type ApprovalCounts } from './today/model';
+import { HolidayNote } from '../holidays/holiday-note';
 
 function addDays(date: string, days: number): string {
   const value = new Date(`${date}T00:00:00.000Z`);
@@ -25,28 +41,17 @@ function addDays(date: string, days: number): string {
 async function loadApprovalCounts(
   token: string | undefined,
 ): Promise<ApprovalCounts> {
+  const count = (path: string) =>
+    apiFetch<{ total: number }>(`${path}?status=pending&pageSize=1`, {}, token).then(
+      ({ total }) => total,
+      () => null,
+    );
   const [corrections, leave, overtime] = await Promise.all([
-    apiFetch<{ total: number }>(
-      '/api/attendance/corrections?status=pending&pageSize=1',
-      {},
-      token,
-    ).catch(() => ({ total: 0 })),
-    apiFetch<{ total: number }>(
-      '/api/leave/requests?status=pending&pageSize=1',
-      {},
-      token,
-    ).catch(() => ({ total: 0 })),
-    apiFetch<{ total: number }>(
-      '/api/overtime/requests?status=pending&pageSize=1',
-      {},
-      token,
-    ).catch(() => ({ total: 0 })),
+    count('/api/attendance/corrections'),
+    count('/api/leave/requests'),
+    count('/api/overtime/requests'),
   ]);
-  return {
-    corrections: corrections.total,
-    leave: leave.total,
-    overtime: overtime.total,
-  };
+  return { corrections, leave, overtime };
 }
 
 async function loadTrendPoints(
@@ -93,6 +98,58 @@ function attendanceRate(dashboard: AttendanceDashboard): number {
   return Math.round((dashboard.present / working) * 100);
 }
 
+/** Current calendar day where the company is. */
+function companyToday(timeZone: string): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone }).format(new Date());
+}
+
+/** Timeline, totals, log and charts: everything behind the four answers. */
+async function DayDetail({
+  dashboard,
+  presence,
+  user,
+  token,
+  locale,
+  messages,
+}: {
+  dashboard: AttendanceDashboard;
+  presence: PresenceDay | null;
+  user: AuthenticatedUser;
+  token: string | undefined;
+  locale: Locale;
+  messages: Messages;
+}) {
+  const words = todayCopy[locale];
+  const trendPoints = await loadTrendPoints(dashboard.date, user.timezone, locale, token);
+  return (
+    <section className="day-detail stack" aria-labelledby="day-detail-title">
+      <h2 id="day-detail-title">{words.detail}</h2>
+      {presence ? (
+        <PresenceTimeline
+          key={presence.date}
+          initial={presence}
+          live={presence.date === companyToday(presence.timezone)}
+          locale={locale}
+          canOpen={canViewEmployeeDirectory(user)}
+        />
+      ) : (
+        <div className="alert alert-danger" role="alert">
+          {messages.dashboard.error}
+        </div>
+      )}
+      <DashboardKpiGrid dashboard={dashboard} messages={messages} />
+      <DashboardDataPanels
+        dashboard={dashboard}
+        rate={attendanceRate(dashboard)}
+        trendPoints={trendPoints}
+        timezone={user.timezone}
+        chartsLabel={words.charts}
+        messages={messages}
+      />
+    </section>
+  );
+}
+
 /** Manager and administrator operational dashboard displaying attendance KPIs and charts. */
 export default async function DashboardPage({
   searchParams,
@@ -110,62 +167,80 @@ export default async function DashboardPage({
   const date = (await searchParams).date;
   const query = date ? `?date=${encodeURIComponent(date)}` : '';
 
-  const [dashboard, approvals] = await Promise.all([
+  const [dashboard, presence, approvals, rollCall] = await Promise.all([
     apiFetch<AttendanceDashboard>(
       `/api/attendance/dashboard${query}`,
       {},
       token,
     ).catch(() => null),
-    canApproveRequests(user) ? loadApprovalCounts(token) : Promise.resolve(null),
+    apiFetch<PresenceDay>(
+      `/api/attendance/presence${query}`,
+      {},
+      token,
+    ).catch(() => null),
+    canApproveRequests(user) ? loadApprovalCounts(token) : null,
+    canManageAttendance(user)
+      ? apiFetch<RollCallDto>(`/api/roll-call${query}`, {}, token).catch(() => null)
+      : null,
   ]);
 
-  const trendPoints = dashboard
-    ? await loadTrendPoints(dashboard.date, user.timezone, locale, token)
-    : [];
-  const rate = dashboard ? attendanceRate(dashboard) : 0;
-  const approvalTotal = approvals
-    ? approvals.corrections + approvals.leave + approvals.overtime
-    : 0;
+  if (!dashboard) {
+    return (
+      <div className="stack dashboard-page">
+        <PageHeader title={t.title} description={t.dateUnavailable} actions={<RefreshButton />} />
+        <div className="alert alert-danger" role="alert">
+          {t.error}
+        </div>
+      </div>
+    );
+  }
+  const words = todayCopy[locale];
+  const today = companyToday(user.timezone);
+  const isToday = dashboard.date === today;
+  const readAt = rollCall?.readAt ?? presence?.readAt;
 
   return (
     <div className="stack dashboard-page">
-      <WorkdayHeader
-        eyebrow={t.eyebrow}
+      {isToday ? <AutoRefresh /> : null}
+      <PageHeader
         title={t.title}
-        description={interpolate(t.welcome, { name: user.fullName })}
+        description={formatDate(dashboard.date, user.timezone, locale)}
         meta={
-          dashboard
-            ? formatDate(dashboard.date, user.timezone, locale)
-            : t.dateUnavailable
+          isToday && readAt ? (
+            <ReadAt at={readAt} timezone={user.timezone} locale={locale} />
+          ) : undefined
         }
-        date={dashboard?.date}
-        locale={locale}
         actions={
           <>
-            <DatePicker value={dashboard?.date ?? date ?? ''} />
+            <DatePicker value={dashboard.date} />
             <RefreshButton />
           </>
         }
       />
-      {!dashboard ? (
-        <div className="alert alert-danger" role="alert">
-          {t.error}
-        </div>
+      <HolidayNote from={dashboard.date} to={dashboard.date} locale={locale} />
+      {dashboard.totalEmployees === 0 ? (
+        <NobodyYet user={user} locale={locale} />
       ) : (
         <>
-          <DashboardKpiGrid
+          {dashboard.date > today ? (
+            <p>{words.future}</p>
+          ) : (
+            <TodayAnswers
+              facts={todayFacts(dashboard, presence, rollCall, isToday)}
+              approvals={approvals}
+              phase={isToday ? 'today' : 'past'}
+              date={dashboard.date}
+              user={user}
+              locale={locale}
+              messages={messages}
+            />
+          )}
+          <DayDetail
             dashboard={dashboard}
-            rate={rate}
-            messages={messages}
-          />
-          {approvals && approvalTotal > 0 ? (
-            <DashboardApprovalsPanel approvals={approvals} messages={messages} />
-          ) : null}
-          <DashboardDataPanels
-            dashboard={dashboard}
-            rate={rate}
-            trendPoints={trendPoints}
-            timezone={user.timezone}
+            presence={presence}
+            user={user}
+            token={token}
+            locale={locale}
             messages={messages}
           />
         </>

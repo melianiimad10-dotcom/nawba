@@ -22,8 +22,26 @@ role in their organization are rejected.
 organization, branch, employee ID (when linked), roles, and organization
 timezone.
 
-`POST /auth/logout` — Bearer token. Increments the account's
-`tokenVersion`, revoking all previously issued tokens.
+`POST /auth/logout` — Bearer token. Revokes the session of
+this device. A token without a session revokes every token of the account.
+
+`POST /auth/login` also accepts `code`. With a second factor enabled, a missing
+code returns 401 `mfa_required`, and a wrong or reused one 401 `mfa_invalid`.
+
+`POST /attendance/events` always records the source as `manual`, and refuses a
+time more than five minutes ahead.
+
+`GET /auth/security` — Bearer token. Second-factor state, recovery codes left,
+and signed-in devices of the caller.
+
+`POST /auth/security/mfa/setup` `{ password }`, `/mfa/enable` `{ code }`,
+`/mfa/disable` `{ password, code }`. `enable` returns the recovery codes once.
+
+`DELETE /auth/security/sessions` signs out the other devices, and
+`/sessions/:id` one of them.
+
+`GET /system/status` — `super_admin`. State of the application, database, video
+server, and automatic backup.
 
 `POST /auth/change-password` — Bearer token. Body
 `{ currentPassword, newPassword }`. New passwords must be 12–128
@@ -136,7 +154,7 @@ revoking existing sessions. Employee records are never hard-deleted.
 
 `POST /attendance/events` — `super_admin`, `company_admin`,
 `branch_manager`, or `hr_manager`. Body
-`{ employeeId, type, occurredAt?, source?, deviceId? }`.
+`{ employeeId, type, occurredAt?, reason? }`.
 Types: `check_in`, `check_out`, `break_start`, `break_end`,
 `temporary_exit`, `return`.
 
@@ -287,6 +305,60 @@ effective range, and duplicate assignments are rejected.
 `POST /shifts/assignments/:id/end` — ends an open assignment by setting
 its effective end date; an already-ended assignment is rejected.
 
+## Presence timeline
+
+- `GET /attendance/presence?date=&branchId=` — same roles and scope as the
+  dashboard. For each employee: planned shifts, ordered events with their
+  source, and leave. Limited to 500 employees and 10,000 events; `truncated`
+  says when a limit was reached.
+
+## Attendance ledger
+
+Every query is limited to the caller's organization, including for
+`super_admin`. Format and limits: [ATTENDANCE_LEDGER.md](ATTENDANCE_LEDGER.md).
+
+- `GET /ledger/verify` — administrators, HR managers, accountants.
+  Recomputes the whole chain, compares it with the live events, and returns
+  the anomalies with recorded and current values.
+- `GET /ledger/checkpoint` — same roles. Signed head of the chain.
+- `GET /ledger/mine?page=` — any role. The caller's own entries, each with a
+  signed receipt and its current status.
+- `POST /ledger/check` — any role. Checks a receipt. A receipt the caller may
+  not see answers `entry_missing`.
+- `GET /ledger/public-key` — no authentication. Ed25519 public key.
+
+## Cameras
+
+Administrators manage cameras and watch them all; a branch manager watches the
+cameras of their branch. Nobody else receives video. Details and limits:
+[CAMERAS.md](CAMERAS.md).
+
+- `GET /cameras`, `POST /cameras`, `PATCH /cameras/:id`,
+  `POST /cameras/:id/archive` — the address of an IP camera is never returned.
+- `POST /cameras/:id/watch` — body `{ purpose }`. Writes a line in the
+  register, then returns a short-lived token for the video server.
+- `POST /cameras/accesses/:id/keep-alive` and `/end` — by the viewer only.
+  `410` means the viewing has ended.
+- `POST /cameras/:id/publish` — administrators; a phone or computer films.
+- `GET /cameras/accesses` — register with names, for those who may watch.
+- `GET /cameras/accesses/my-branch` — any employee: viewings of their branch,
+  with the viewer's role instead of the name.
+
+## Payroll
+
+Accountants and administrators manage payroll. Other roles only read their own
+issued payslips. Rules and limits: [PAYROLL_RULES.md](PAYROLL_RULES.md).
+
+- `GET /payroll?month=YYYY-MM` — payslips, payable employees, and the state of
+  the rules for that month. Months start at `2026-01`.
+- `GET /payroll/mine` and `GET /payroll/employees/:id` — issued payslips.
+- `POST /payroll/draft` — creates or replaces a draft. Paid days are counted
+  by the server from the hiring date; `workRate` is 50–100 for part-time.
+- `POST /payroll/:id/approve` — administrators. Returns `409` when overtime,
+  employment type, or the hiring date changed since the draft.
+- `POST /payroll/:id/pay` — records the payment reference.
+- `GET /payroll/:id/history` — every version, its author, and its changes.
+
 ## Validation and errors
 
 - Body and query validation uses shared Zod schemas.
@@ -296,3 +368,25 @@ its effective end date; an already-ended assignment is rejected.
 - Unknown roles are denied rather than assigned a guessed scope.
 - Missing resources return `404`.
 - Browser CORS is disabled when `CORS_ORIGIN` is unset.
+
+## Fair rota
+
+- `GET /shifts/fairness?branchId=` — managers. Nights, weekend days and points per
+  person over 84 days.
+- `GET /shifts/fairness/mine` — linked employee. Own figures and team range, no names.
+- `POST /shifts/rota/preview` — managers. `{ branchId, from, weeks, needs: [{ shiftId,
+  staff }] }`. Returns the plan and its digest, and writes nothing.
+- `POST /shifts/rota/apply` — the same body with `digest`. Returns 409 when the plan
+  is no longer the one that was read.
+
+## File access register
+
+- `GET /file-views/mine` — linked employee. Role, section and time, no name.
+- `GET /file-views/employees/:id` — company administrators, with names.
+
+## Holidays, absences and personal data
+
+- `GET /holidays?year=` — everyone in the organization. `POST /holidays`
+  `{ days: [{ date, name }] }` and `DELETE /holidays/:id` — administrators and HR.
+- `POST /staffing/simulate` — managers. Read-only simulation of absences.
+- `POST /my-data/export` `{ password, locale }` — linked employee. Own data only.

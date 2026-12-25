@@ -1,16 +1,25 @@
 import type { AttendanceStatus } from '@nawba/shared';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@prisma/client';
 import { calculateAttendance } from './attendance.calculator';
+import { holidayDates } from './attendance.holidays';
 import { dateRangeInTimeZone, shiftWindow, weekdayInTimeZone } from './attendance.time';
 
-export function statusWithLeave(
+/**
+ * Final status of a planned day. Only an absence is reconsidered: a public
+ * holiday makes it a day off, an approved leave makes it a leave day. Someone
+ * who came keeps the calculated status. Every screen and total goes through here.
+ */
+export function settledStatus(
   status: AttendanceStatus,
-  onLeave: boolean,
+  { holiday, onLeave }: { holiday: boolean; onLeave: boolean },
 ): AttendanceStatus {
-  return onLeave && status === 'absent' ? 'on_leave' : status;
+  if (status !== 'absent') return status;
+  if (holiday) return 'off';
+  return onLeave ? 'on_leave' : status;
 }
 
-function byEmployee<T extends { employeeId: string }>(rows: T[]) {
+/** Groups rows by employee and keeps their order. */
+export function byEmployee<T extends { employeeId: string }>(rows: T[]) {
   const result = new Map<string, T[]>();
   for (const row of rows) {
     const group = result.get(row.employeeId);
@@ -22,7 +31,7 @@ function byEmployee<T extends { employeeId: string }>(rows: T[]) {
 
 // Load a whole reporting period once, including days without a stored session.
 export async function loadAttendancePeriod(
-  db: PrismaService,
+  db: Prisma.TransactionClient,
   organizationId: string,
   employeeIds: string[],
   from: string,
@@ -35,7 +44,7 @@ export async function loadAttendancePeriod(
   const last = new Date(to);
   const start = dateRangeInTimeZone(from, timezone).start;
   const end = dateRangeInTimeZone(to, timezone).end;
-  const [assignments, leaves, events] = await Promise.all([
+  const [assignments, leaves, events, holidays] = await Promise.all([
     db.shiftAssignment.findMany({
       where: {
         ...scope,
@@ -66,6 +75,7 @@ export async function loadAttendancePeriod(
       select: { employeeId: true, type: true, occurredAt: true },
       orderBy: { occurredAt: 'asc' },
     }),
+    holidayDates(db, organizationId, from, to),
   ]);
   const schedules = byEmployee(assignments);
   const absences = byEmployee(leaves);
@@ -73,6 +83,7 @@ export async function loadAttendancePeriod(
 
   return function forDate(date: string) {
     const day = new Date(date);
+    const holiday = holidays.has(date);
     const weekday = weekdayInTimeZone(date, timezone);
     const windows = new Map<string, ReturnType<typeof shiftWindow>>();
     return function forEmployee(id: string) {
@@ -95,7 +106,7 @@ export async function loadAttendancePeriod(
         absences.get(id)?.some((r) => r.startDate <= day && r.endDate >= day) ?? false;
       return {
         ...calculation,
-        status: statusWithLeave(calculation.status, onLeave),
+        status: settledStatus(calculation.status, { holiday, onLeave }),
         shiftEnd: window.end,
       };
     };

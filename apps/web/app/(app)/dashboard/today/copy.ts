@@ -1,0 +1,96 @@
+import type { Locale } from '@/lib/i18n/locales';
+
+const fr = {
+  questions: {
+    today: { here: 'Qui est là ?', missing: 'Qui manque ?', late: 'Qui est en retard ?' },
+    past: { here: 'Qui est venu ?', missing: 'Qui manquait ?', late: 'Qui était en retard ?' },
+  },
+  decide: 'Qu’est-ce qui attend ma décision ?',
+  noneMissing: { today: 'Personne ne manque pour le moment.', past: 'Personne ne manquait.' },
+  noneLate: { today: 'Personne n’est arrivé en retard.', past: 'Personne n’est arrivé en retard.' },
+  noneExpected: 'Personne n’est prévu ce jour-là dans les horaires.',
+  noDecision: 'Aucune demande n’attend votre décision.',
+  decisionsUnread: 'Certaines demandes n’ont pas pu être lues. Actualisez la page.',
+  expected: 'Prévus',
+  out: 'Sortis',
+  waiting: 'Prévus plus tard',
+  readAt: 'Lu à {time}',
+  rollCall: 'Faire l’appel',
+  seeRollCall: 'Voir l’appel de ce jour',
+  schedules: 'Voir les horaires',
+  requests: 'Voir les demandes',
+  log: 'Voir les heures d’arrivée',
+  future: 'Cette journée n’a pas encore commencé. Seuls les horaires prévus sont affichés plus bas.',
+  detail: 'Le détail de la journée',
+  charts: 'Graphiques : présence et heures des sept derniers jours',
+  emptyTitle: 'Il n’y a encore personne à suivre',
+  emptyText:
+    'Dès que vos {people} seront ajoutés avec leurs horaires, cette page dira qui est là, qui manque et qui est en retard.',
+  start: 'Commencer en 4 étapes',
+  add: 'Ajouter des personnes',
+  ask: 'Demandez à un administrateur d’ajouter les personnes.',
+};
+export type TodayCopy = typeof fr;
+
+const en: TodayCopy = {
+  questions: {
+    today: { here: 'Who is here?', missing: 'Who is missing?', late: 'Who is late?' },
+    past: { here: 'Who came?', missing: 'Who was missing?', late: 'Who was late?' },
+  },
+  decide: 'What waits for my decision?',
+  noneMissing: { today: 'Nobody is missing right now.', past: 'Nobody was missing.' },
+  noneLate: { today: 'Nobody arrived late.', past: 'Nobody arrived late.' },
+  noneExpected: 'Nobody is on the schedule for this day.',
+  noDecision: 'No request waits for your decision.',
+  decisionsUnread: 'Some requests could not be read. Refresh the page.',
+  expected: 'Expected',
+  out: 'Gone out',
+  waiting: 'Expected later',
+  readAt: 'Read at {time}',
+  rollCall: 'Take the roll call',
+  seeRollCall: 'See the roll call of this day',
+  schedules: 'See the schedules',
+  requests: 'See the requests',
+  log: 'See arrival times',
+  future: 'This day has not started yet. Only the planned schedules are shown below.',
+  detail: 'The day in detail',
+  charts: 'Charts: attendance, and hours of the last seven days',
+  emptyTitle: 'There is nobody to follow yet',
+  emptyText:
+    'Once your {people} are added with their schedules, this page will say who is here, who is missing and who is late.',
+  start: 'Start in 4 steps',
+  add: 'Add people',
+  ask: 'Ask an administrator to add the people.',
+};
+
+const ar: TodayCopy = {
+  questions: {
+    today: { here: 'من الحاضر؟', missing: 'من الغائب؟', late: 'من المتأخر؟' },
+    past: { here: 'من حضر؟', missing: 'من غاب؟', late: 'من تأخر؟' },
+  },
+  decide: 'ما الذي ينتظر قراري؟',
+  noneMissing: { today: 'لا أحد غائب حتى الآن.', past: 'لم يغب أحد.' },
+  noneLate: { today: 'لم يصل أحد متأخرًا.', past: 'لم يصل أحد متأخرًا.' },
+  noneExpected: 'لا أحد مبرمج في هذا اليوم حسب المواعيد.',
+  noDecision: 'لا يوجد طلب ينتظر قرارك.',
+  decisionsUnread: 'تعذرت قراءة بعض الطلبات. حدّث الصفحة.',
+  expected: 'المنتظرون',
+  out: 'خرجوا',
+  waiting: 'المنتظرون لاحقًا',
+  readAt: 'قُرئ على الساعة {time}',
+  rollCall: 'المناداة',
+  seeRollCall: 'عرض مناداة هذا اليوم',
+  schedules: 'عرض المواعيد',
+  requests: 'عرض الطلبات',
+  log: 'عرض أوقات الوصول',
+  future: 'لم يبدأ هذا اليوم بعد. تظهر أدناه المواعيد المبرمجة فقط.',
+  detail: 'تفاصيل اليوم',
+  charts: 'رسوم بيانية: الحضور وساعات الأيام السبعة الأخيرة',
+  emptyTitle: 'لا يوجد أحد لمتابعته بعد',
+  emptyText: 'بعد إضافة {people} ومواعيدهم، ستُظهر هذه الصفحة من الحاضر ومن الغائب ومن المتأخر.',
+  start: 'ابدأ في 4 خطوات',
+  add: 'إضافة أشخاص',
+  ask: 'اطلب من مسؤول إضافة الأشخاص.',
+};
+
+export const todayCopy: Record<Locale, TodayCopy> = { fr, en, ar };

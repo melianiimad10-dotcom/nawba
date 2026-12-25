@@ -1,5 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
+import type { PayrollRevisionView } from '@nawba/shared';
 import { apiFetch, ApiError } from '@/lib/api';
 import { getSessionToken } from '@/lib/session';
 
@@ -23,6 +24,7 @@ export async function submitPayroll(action: string, form: FormData) {
           advance: money('advance'),
           premium: Number(form.get('premium')),
           relief: form.get('relief') === 'on',
+          workRate: Number(form.get('workRate')),
         }
       : action === 'pay'
         ? { revision, reference: form.get('reference') }
@@ -42,4 +44,19 @@ export async function submitPayroll(action: string, form: FormData) {
   }
   revalidatePath('/payroll');
   return 'saved';
+}
+
+/** Loads the stored versions of one payslip, or null when it is refused. */
+export async function loadPayrollHistory(id: string) {
+  const token = await getSessionToken();
+  if (!token || !/^[a-f0-9-]{36}$/i.test(id)) return null;
+  try {
+    return await apiFetch<PayrollRevisionView[]>(
+      '/api/payroll/' + id + '/history',
+      {},
+      token,
+    );
+  } catch {
+    return null;
+  }
 }

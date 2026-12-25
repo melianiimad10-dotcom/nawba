@@ -1,0 +1,27 @@
+name: Règle de paie / قاعدة أجور / Payroll rule
+description: Un taux, un barème ou une règle à ajouter ou à corriger.
+labels: [payroll-rules]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Règle concernée
+      placeholder: IRG, CNAS, SNMG, heures supplémentaires...
+    validations: { required: true }
+  - type: input
+    id: effective
+    attributes:
+      label: Date d'effet
+      placeholder: 2027-01
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes:
+      label: Texte officiel
+      description: Référence de la loi ou du décret, article, et lien.
+    validations: { required: true }
+  - type: textarea
+    id: example
+    attributes:
+      label: Exemple calculé
+      description: Un salaire fictif, le résultat attendu et le détail du calcul.

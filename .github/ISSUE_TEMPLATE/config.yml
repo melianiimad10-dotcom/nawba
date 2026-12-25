@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Faille de sécurité / ثغرة أمنية / Security issue
+    url: https://github.com/melianiimad10-dotcom/nawba/security/advisories/new
+    about: Signalement privé. N'ouvrez pas de ticket public.

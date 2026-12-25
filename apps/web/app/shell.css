@@ -800,3 +800,16 @@
   .topbar-leading, .topbar-actions { gap: 4px; }
   .topbar-context { min-width: 0; }
 }
+
+.nav-more {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

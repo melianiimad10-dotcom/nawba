@@ -1,0 +1,216 @@
+/* Video wall. Colours and type come from ops.css. */
+.cam-room {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: calc(100dvh - var(--wos-topbar-height) - 40px);
+  padding: 14px;
+  border-radius: var(--ops-radius);
+}
+
+.cam-room:fullscreen {
+  height: 100dvh;
+  padding: 8px;
+  border-radius: 0;
+}
+
+.cam-room p,
+.cam-room h1,
+.cam-room h2 {
+  margin: 0;
+}
+
+.cam-head,
+.cam-toolbar,
+.cam-links,
+.cam-pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.cam-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.cam-title h1 {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.cam-toolbar {
+  margin-inline-start: auto;
+}
+
+.cam-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cam-filter select {
+  min-height: 36px;
+  max-width: 220px;
+  padding-inline: 10px;
+  border: 1px solid var(--ops-line-strong);
+  border-radius: var(--ops-radius);
+  background: var(--ops-raised);
+  color: var(--ops-text);
+  font: inherit;
+}
+
+.cam-layouts {
+  display: flex;
+  border: 1px solid var(--ops-line-strong);
+  border-radius: var(--ops-radius);
+  overflow: hidden;
+}
+
+.cam-layouts button {
+  min-width: 46px;
+  min-height: 34px;
+  padding-inline: 10px;
+  border: 0;
+  background: var(--ops-panel);
+  color: var(--ops-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cam-layouts button + button {
+  border-inline-start: 1px solid var(--ops-line-strong);
+}
+
+.cam-layouts button:hover {
+  color: var(--ops-text);
+}
+
+.cam-layouts button:focus-visible {
+  outline-offset: -2px;
+}
+
+.cam-layouts button[aria-pressed='true'] {
+  background: var(--ops-line-strong);
+  color: var(--ops-text);
+  font-weight: 600;
+}
+
+.cam-icon-button {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+[dir='rtl'] .cam-pager svg {
+  transform: scaleX(-1);
+}
+
+/* Grid */
+.cam-grid {
+  display: grid;
+  flex: 1 1 420px;
+  grid-template-columns: repeat(var(--cam-columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--cam-rows), minmax(0, 1fr));
+  gap: 4px;
+  min-height: 0;
+}
+
+.cam-grid[data-enlarged] {
+  grid-template-columns: minmax(0, 1fr) clamp(170px, 18vw, 280px);
+}
+
+.cam-grid[data-enlarged][data-alone] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cam-grid[data-enlarged] > .cam-tile {
+  grid-column: 2;
+}
+
+.cam-grid[data-enlarged] > .cam-tile[data-main] {
+  grid-row: 1 / -1;
+  grid-column: 1;
+}
+
+.cam-free {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--ops-line);
+  color: var(--ops-muted);
+  font-size: 12px;
+}
+
+.cam-empty {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  gap: 6px;
+  min-height: 320px;
+  padding: 24px;
+  text-align: center;
+}
+
+.cam-empty h2 {
+  font-size: 16px;
+}
+
+.cam-empty p,
+.cam-shortcuts {
+  color: var(--ops-muted);
+}
+
+.cam-shortcuts {
+  font-size: 12px;
+}
+
+.cam-room kbd {
+  padding: 0 5px;
+  border: 1px solid var(--ops-line-strong);
+  border-radius: 3px;
+  background: var(--ops-raised);
+  font-family: var(--ops-mono);
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .cam-room {
+    min-height: 0;
+    padding: 10px;
+  }
+
+  .cam-toolbar {
+    margin-inline-start: 0;
+  }
+
+  .cam-grid,
+  .cam-grid[data-enlarged] {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .cam-grid[data-enlarged] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cam-grid > .cam-tile {
+    aspect-ratio: 16 / 9;
+  }
+
+  .cam-grid[data-enlarged] > .cam-tile {
+    grid-column: auto;
+  }
+
+  .cam-grid[data-enlarged] > .cam-tile[data-main] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .cam-free,
+  .cam-shortcuts {
+    display: none;
+  }
+}

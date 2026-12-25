@@ -7,6 +7,8 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import type { AuthUser } from '../common/auth/auth-user';
+
 interface LoginBucket {
   count: number;
   resetAt: number;
@@ -15,6 +17,7 @@ interface LoginBucket {
 interface RequestLike {
   ip?: string;
   socket?: { remoteAddress?: string };
+  user?: AuthUser;
 }
 
 @Injectable()
@@ -39,10 +42,10 @@ export class LoginRateLimitGuard implements CanActivate {
     const request = context
       .switchToHttp()
       .getRequest<RequestLike>();
-    const key =
-      request.ip ??
-      request.socket?.remoteAddress ??
-      'unknown';
+    // A signed-in person uses their own counter, and cannot block sign-in.
+    const key = request.user
+      ? `account:${request.user.userId}`
+      : `address:${request.ip ?? request.socket?.remoteAddress ?? 'unknown'}`;
     const now = Date.now();
 
     this.pruneExpired(now);

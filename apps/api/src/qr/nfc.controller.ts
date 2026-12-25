@@ -6,6 +6,7 @@ import {
   type NfcScan,
   type NfcBranch,
 } from '@nawba/shared';
+import { punchDevice } from '../alerts/device-mark';
 import { AttendanceService } from '../attendance/attendance.service';
 import { AuditService, auditScope } from '../audit/audit.service';
 import {
@@ -127,6 +128,7 @@ export class NfcController {
           reason: 'NFC',
           deviceId,
           createdByUserId: user.userId,
+          ...punchDevice({ organizationId: current.organizationId, employeeId }),
         },
       });
       return { result: 'success', action: next.action, at: now } as const;

@@ -1,7 +1,8 @@
 import { getWriteMessages, validationError } from '@/lib/proxy';
 import { NextResponse } from 'next/server';
-import { loginSchema } from '@nawba/shared';
+import { loginSchema, MFA_INVALID, MFA_REQUIRED } from '@nawba/shared';
 import { apiFetch, ApiError } from '@/lib/api';
+import { clientAddress } from '@/lib/client-address';
 import { SESSION_COOKIE } from '@/lib/constants';
 
 /** Start the API while the user fills in the form. Never send credentials. */
@@ -40,6 +41,11 @@ export async function POST(request: Request) {
       };
     }>('/api/auth/login', {
       method: 'POST',
+      // Names the device in the person's own list of sessions.
+      headers: {
+        'User-Agent': request.headers.get('user-agent') ?? '',
+        ...clientAddress(request),
+      },
       signal: AbortSignal.timeout(12000),
       body: JSON.stringify(parsed.data),
     });
@@ -59,6 +65,15 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof Error && error.name === 'TimeoutError') {
       return NextResponse.json({ message: messages.login.connection }, { status: 504 });
+    }
+    if (
+      error instanceof ApiError &&
+      (error.message === MFA_REQUIRED || error.message === MFA_INVALID)
+    ) {
+      return NextResponse.json(
+        { code: error.message, message: messages.login.codeInvalid },
+        { status: 401, headers: { 'Cache-Control': 'no-store' } },
+      );
     }
     if (error instanceof ApiError) {
       return NextResponse.json(

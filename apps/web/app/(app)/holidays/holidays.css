@@ -1,0 +1,82 @@
+.holiday-year {
+  max-width: 220px;
+}
+.holiday-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.holiday-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 14px;
+}
+.holiday-list li + li {
+  border-top: 1px solid var(--border);
+}
+.holiday-list :is(strong, time),
+.holiday-proposal :is(strong, time) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.holiday-list time,
+.holiday-proposal time {
+  color: var(--muted);
+  font-size: var(--wos-text-sm);
+}
+.holiday-confirm {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.holiday-confirm p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.holiday-proposal {
+  display: grid;
+  gap: 8px;
+}
+.holiday-proposal label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.holiday-proposal input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--accent);
+}
+.holiday-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.holiday-form > .ui-button,
+.holiday-proposal > .ui-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.holiday-rules {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.holiday-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--wos-radius-xs);
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}

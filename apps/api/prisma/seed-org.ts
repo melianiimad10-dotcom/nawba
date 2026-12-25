@@ -1,17 +1,22 @@
 import { PrismaClient } from '@prisma/client';
 import {
+  ALGIERS_POSITION,
   BRANCH_ALGIERS_ID,
   BRANCH_ORAN_ID,
+  DEMO_CAMERAS,
   DEMO_SHIFT_START,
   DEPT_ADMIN_ID,
   DEPT_SALES_ID,
   DEPT_SUPPORT_ID,
+  ORAN_POSITION,
   ORGANIZATION_ID,
   SHIFT_EVENING_ID,
   SHIFT_MORNING_ID,
+  SHIFT_NIGHT_ID,
+  SHIFT_WEEKEND_ID,
 } from './seed-data';
 
-/** Upserts the organization, branches, departments, and default shifts. */
+/** Upserts the organization, branches, departments, shifts, and cameras. */
 export async function seedOrgStructure(
   prisma: PrismaClient,
   organizationName: string,
@@ -32,7 +37,22 @@ export async function seedOrgStructure(
     branchAlgiers.id,
     branchOran.id,
   );
+  await seedCameras(prisma, organization.id);
   return organization;
+}
+
+/** Creates the missing demo cameras; one changed since is left as it is. */
+async function seedCameras(prisma: PrismaClient, organizationId: string) {
+  await prisma.camera.createMany({
+    data: DEMO_CAMERAS.map((camera) => ({
+      ...camera,
+      organizationId,
+      source: 'device' as const,
+      noticePosted: true,
+      enabled: true,
+    })),
+    skipDuplicates: true,
+  });
 }
 
 async function upsertBranches(
@@ -42,22 +62,28 @@ async function upsertBranches(
   return Promise.all([
     prisma.branch.upsert({
       where: { id: BRANCH_ALGIERS_ID },
-      update: { name: 'فرع الجزائر العاصمة', address: 'الجزائر العاصمة' },
+      update: {
+        name: 'فرع الجزائر العاصمة',
+        address: 'الجزائر العاصمة',
+        ...ALGIERS_POSITION,
+      },
       create: {
         id: BRANCH_ALGIERS_ID,
         organizationId,
         name: 'فرع الجزائر العاصمة',
         address: 'الجزائر العاصمة',
+        ...ALGIERS_POSITION,
       },
     }),
     prisma.branch.upsert({
       where: { id: BRANCH_ORAN_ID },
-      update: { name: 'فرع وهران', address: 'وهران' },
+      update: { name: 'فرع وهران', address: 'وهران', ...ORAN_POSITION },
       create: {
         id: BRANCH_ORAN_ID,
         organizationId,
         name: 'فرع وهران',
         address: 'وهران',
+        ...ORAN_POSITION,
       },
     }),
   ]);
@@ -114,6 +140,22 @@ async function upsertDepartmentsAndShifts(
       endMinute: 22 * 60,
       breakMinutes: 30,
     }),
+    upsertShift(prisma, organizationId, algiersBranchId, {
+      id: SHIFT_NIGHT_ID,
+      name: 'وردية الليل',
+      startMinute: 22 * 60,
+      endMinute: 6 * 60,
+      breakMinutes: 30,
+      workingDays: [7, 1, 2, 3, 4],
+    }),
+    upsertShift(prisma, organizationId, algiersBranchId, {
+      id: SHIFT_WEEKEND_ID,
+      name: 'وردية نهاية الأسبوع',
+      startMinute: 9 * 60,
+      endMinute: 17 * 60,
+      breakMinutes: 60,
+      workingDays: [5, 6],
+    }),
   ]);
 }
 
@@ -127,6 +169,7 @@ function upsertShift(
     startMinute: number;
     endMinute: number;
     breakMinutes: number;
+    workingDays?: number[];
   },
 ) {
   return prisma.shift.upsert({
@@ -137,7 +180,7 @@ function upsertShift(
       endMinute: shift.endMinute,
       breakMinutes: shift.breakMinutes,
       graceMinutes: 10,
-      workingDays: [1, 2, 3, 4, 5],
+      workingDays: shift.workingDays ?? [1, 2, 3, 4, 5],
       overtimeEligible: true,
     },
     create: {
@@ -149,7 +192,7 @@ function upsertShift(
       endMinute: shift.endMinute,
       breakMinutes: shift.breakMinutes,
       graceMinutes: 10,
-      workingDays: [1, 2, 3, 4, 5],
+      workingDays: shift.workingDays ?? [1, 2, 3, 4, 5],
       overtimeEligible: true,
       effectiveFrom: DEMO_SHIFT_START,
     },

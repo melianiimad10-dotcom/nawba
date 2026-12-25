@@ -98,6 +98,15 @@ export const enSelf = {
     markAllRead: 'Mark all read',
     noNotifications: 'No unread notifications.',
     notificationKinds: {
+      'swap.requested': 'Shift swap requested',
+      'swap.accepted': 'Swap accepted by the colleague',
+      'swap.declined': 'Swap declined by the colleague',
+      'swap.waiting_manager': 'Swap to decide',
+      'swap.approved': 'Swap approved',
+      'swap.rejected': 'Swap rejected',
+      'swap.cancelled': 'Swap cancelled',
+      'account.password_reset_issued':
+        'An administrator created a link to change your password',
       'attendance.correction.requested':
         'Attendance correction requested',
       'attendance.correction.approved':

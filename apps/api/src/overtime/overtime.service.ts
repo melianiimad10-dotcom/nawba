@@ -166,18 +166,20 @@ export class OvertimeService {
       throw new BadRequestException('Request is not pending');
     }
 
-    const decidedAt = new Date();
-
     await this.prisma.$transaction(async (tx) => {
-      await tx.overtimeRequest.update({
-        where: { id },
+      // Claimed first: of two managers deciding together, only one succeeds.
+      const claimed = await tx.overtimeRequest.updateMany({
+        where: { id: id, status: 'pending' },
         data: {
           status: input.decision,
           decidedByUserId: user.userId,
           decisionNote: input.note,
-          decidedAt,
+          decidedAt: new Date(),
         },
       });
+      if (claimed.count !== 1) {
+        throw new BadRequestException('Request is not pending');
+      }
 
       await tx.auditLog.create({
         data: {

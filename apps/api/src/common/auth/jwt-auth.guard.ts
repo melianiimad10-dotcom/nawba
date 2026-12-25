@@ -11,6 +11,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { resolveAccessScope } from './access';
 import type { AuthUser, JwtPayload } from './auth-user';
 
+const SESSION_TOUCH_MS = 60_000;
+
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
@@ -53,6 +55,8 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Invalid session');
     }
 
+    if (payload.sid) await this.touchSession(payload.sid, dbUser.id);
+
     const roles = dbUser.userRoles
       .filter(
         (userRole) => userRole.organizationId === dbUser.organizationId,
@@ -76,11 +80,26 @@ export class JwtAuthGuard implements CanActivate {
       branchId: dbUser.branchId ?? undefined,
       employeeId: dbUser.employeeId ?? undefined,
       roles,
+      ...(payload.sid ? { sessionId: payload.sid } : {}),
     };
 
     // Deny unknown roles instead of guessing a scope for them.
     resolveAccessScope(request.user);
 
     return true;
+  }
+
+  /** Refuses a revoked device, and notes its activity at most once a minute. */
+  private async touchSession(id: string, userId: string): Promise<void> {
+    const session = await this.prisma.userSession.findUnique({ where: { id } });
+    if (!session || session.userId !== userId || session.revokedAt) {
+      throw new UnauthorizedException('Invalid session');
+    }
+    if (Date.now() - session.lastSeenAt.getTime() > SESSION_TOUCH_MS) {
+      await this.prisma.userSession.updateMany({
+        where: { id },
+        data: { lastSeenAt: new Date() },
+      });
+    }
   }
 }

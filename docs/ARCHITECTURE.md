@@ -51,6 +51,31 @@ backend, camera QR scanning, and authenticated UI implemented.
    accept a pasted token; both paths use the same scan endpoint and the
    same retry-safe client request id.
 
+## Attendance proof
+
+PostgreSQL appends a hash-chain entry for each attendance event, whichever
+module wrote it. The `ledger` API module recomputes the chain, compares each
+entry with the live event, and signs receipts with Ed25519. Receipts are
+verified without the server by `scripts/verify-receipt.mjs` or
+`apps/web/public/verify-receipt.html`. See
+[ATTENDANCE_LEDGER.md](ATTENDANCE_LEDGER.md).
+
+## Cameras
+
+Video never goes through the API or the web server. The browser exchanges WebRTC
+directly with MediaMTX, reached under `/media` through Caddy. The API issues the
+tokens, answers the video server's authorization requests, and keeps the register
+of viewings. An IP camera is only opened while somebody watches it. For local
+development, `MEDIA_DEV_ORIGIN` makes Next.js forward `/media`.
+
+## Payroll engine
+
+Rules are data in `packages/shared/src/payroll/rules`. The engine next to
+them is pure and shared: the API uses it to compute a payslip, and the browser
+uses it to explain and recompute the stored snapshot. A snapshot keeps the
+identifier of the rules that produced it and is never rewritten. See
+[PAYROLL_RULES.md](PAYROLL_RULES.md).
+
 ## Web
 
 - Server components call the API directly with the session token.

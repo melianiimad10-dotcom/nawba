@@ -1,0 +1,62 @@
+.witness-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: var(--wos-space-6, 2rem);
+}
+.witness-compare h3 {
+  margin: 0;
+  font-size: var(--wos-text-md);
+}
+.witness-qr {
+  width: min(100%, 260px);
+  height: auto;
+  border: 1px solid var(--wos-border);
+  border-radius: var(--wos-radius-md);
+}
+.witness-code {
+  color: var(--wos-ink);
+  font-size: var(--wos-text-lg);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+/* The code reads left to right but sits with the text around it. */
+[dir='rtl'] .witness-code {
+  text-align: right;
+}
+.witness-note,
+.witness-technical dt {
+  margin: 0;
+  color: var(--wos-muted);
+  font-size: var(--wos-text-sm);
+  font-weight: 400;
+}
+.witness-warning {
+  color: var(--wos-warning);
+  background: var(--wos-warning-soft);
+  border-color: var(--wos-warning-border);
+}
+.witness-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wos-space-3);
+  padding-block: var(--wos-space-3);
+}
+.witness-limits {
+  margin: var(--wos-space-3) 0 0;
+  padding-inline-start: 1.25rem;
+}
+.witness-limits li + li {
+  margin-top: var(--wos-space-2);
+}
+.witness-technical {
+  margin-top: var(--wos-space-3);
+}
+.witness-technical :is(dl, dd, p) {
+  margin: 0;
+}
+.witness-technical code {
+  overflow-wrap: anywhere;
+}

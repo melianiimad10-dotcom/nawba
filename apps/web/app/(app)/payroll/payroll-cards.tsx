@@ -1,29 +1,17 @@
 'use client';
 
-import type {
-  PayrollEmployee,
-  PayslipSnapshot,
-  PayslipRecord,
-} from '@nawba/shared';
+import type { PayslipRecord, PayslipSnapshot } from '@nawba/shared';
+import { completeSnapshot } from '@nawba/shared/dist/payroll';
+import type { Locale } from '@/lib/i18n/locales';
 import type { PayrollCopy } from './copy';
-
-const SLIP_LINES = [
-  'base',
-  'bonus',
-  'overtime',
-  'absence',
-  'gross',
-  'cnas',
-  'taxable',
-  'irg',
-  'advance',
-  'net',
-  'employerContribution',
-  'socialWorks',
-] as const;
+import { PayslipLines } from './payslip-lines';
+import { RevisionHistory } from './revision-history';
+import { VerifyPayslip } from './verify-payslip';
 
 const DIFF_KEYS = [
   'base',
+  'workRate',
+  'proratedBase',
   'bonus',
   'absence',
   'overtime',
@@ -62,152 +50,6 @@ export function downloadPayrollCsv(
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Manager draft-preparation card for one selected full-time employee. */
-export function PayrollDraftCard({
-  employees,
-  employee,
-  selected,
-  onSelect,
-  current,
-  previous,
-  month,
-  pending,
-  onSave,
-  money,
-  t,
-}: {
-  employees: PayrollEmployee[];
-  employee: PayrollEmployee;
-  selected: string;
-  onSelect: (id: string) => void;
-  current?: PayslipRecord;
-  previous?: PayslipSnapshot;
-  month: string;
-  pending: boolean;
-  onSave: (action: string, form: FormData) => void;
-  money: (cents: number) => string;
-  t: PayrollCopy;
-}) {
-  return (
-    <section className="ui-panel pay-card">
-      <h2>{t.prepare}</h2>
-      <label>
-        {t.employee}
-        <select value={selected} onChange={(e) => onSelect(e.target.value)}>
-          {employees.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.fullName} · {e.employeeNumber}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div>
-        {t.minutes} ·{' '}
-        {employee.overtimeRequests.reduce((sum, r) => sum + r.minutes, 0)}
-        {'\u3000'}
-        {t.issues} ·{' '}
-        {employee.attendanceIssues ?? employee._count.attendanceSessions}
-      </div>
-      {employee.leaveRequests.map((r, i) => (
-        <div key={i}>
-          {t.leave} · {r.leaveType.name} · {r.startDate.slice(0, 10)} —{' '}
-          {r.endDate.slice(0, 10)}
-        </div>
-      ))}
-      {previous && (
-        <p>
-          {t.previous} · {money(previous.net)}
-        </p>
-      )}
-      {(!current || current.status === 'draft') && (
-        <PayrollDraftForm
-          selected={selected}
-          month={month}
-          current={current}
-          previous={previous}
-          pending={pending}
-          onSave={onSave}
-          t={t}
-        />
-      )}
-    </section>
-  );
-}
-
-function PayrollDraftForm({
-  selected,
-  month,
-  current,
-  previous,
-  pending,
-  onSave,
-  t,
-}: {
-  selected: string;
-  month: string;
-  current?: PayslipRecord;
-  previous?: PayslipSnapshot;
-  pending: boolean;
-  onSave: (action: string, form: FormData) => void;
-  t: PayrollCopy;
-}) {
-  return (
-    <form
-      className="pay-fields"
-      key={`${selected}:${current?.revision}`}
-      action={(form) => onSave('draft', form)}
-    >
-      <input type="hidden" name="employeeId" value={selected} />
-      <input type="hidden" name="month" value={month} />
-      <input type="hidden" name="revision" value={current?.revision ?? 0} />
-      {(['base', 'bonus', 'absence', 'advance'] as const).map((k) => (
-        <label key={k}>
-          {t[k]}
-          <input
-            type="number"
-            name={k}
-            min={k === 'base' ? 24000 : 0}
-            max={10000000}
-            step=".01"
-            defaultValue={
-              current
-                ? current.snapshot[k] / 100
-                : k === 'base'
-                  ? previous
-                    ? previous.base / 100
-                    : ''
-                  : 0
-            }
-            required
-          />
-        </label>
-      ))}
-      <label>
-        {t.premium}
-        <input
-          type="number"
-          name="premium"
-          min="50"
-          max="500"
-          defaultValue={current?.snapshot.premium ?? previous?.premium ?? 50}
-          required
-        />
-      </label>
-      <label>
-        <span>
-          <input
-            type="checkbox"
-            name="relief"
-            defaultChecked={current?.snapshot.relief ?? previous?.relief}
-          />{' '}
-          {t.relief}
-        </span>
-      </label>
-      <button disabled={pending}>{t.save}</button>
-    </form>
-  );
-}
-
 /** Collapsible comparison with the previous payslip amounts. */
 function PayslipPreviousDiff({
   current,
@@ -220,17 +62,23 @@ function PayslipPreviousDiff({
   money: (cents: number) => string;
   t: PayrollCopy;
 }) {
+  const before = completeSnapshot(last);
+  const after = completeSnapshot(current);
+  const show = (key: (typeof DIFF_KEYS)[number], value: number) =>
+    key === 'workRate' ? value : money(value);
   return (
     <details>
       <summary>
         {t.previous} · {money(last.net)}
       </summary>
       <dl>
-        {DIFF_KEYS.filter((key) => current[key] !== last[key]).map((key) => (
+        {DIFF_KEYS.filter((key) => after[key] !== before[key]).map((key) => (
           <div key={key}>
             <dt>{t[key]}</dt>
             <dd>
-              {money(last[key])} → {money(current[key])}
+              <bdi>{show(key, before[key])}</bdi>{' '}
+              <span className="pay-arrow">→</span>{' '}
+              <bdi>{show(key, after[key])}</bdi>
             </dd>
           </div>
         ))}
@@ -253,7 +101,9 @@ function PayslipPaymentForm({
 }) {
   return (
     <form
-      action={(form) => onSave(row.status === 'draft' ? 'approve' : 'pay', form)}
+      action={(form) =>
+        onSave(row.status === 'draft' ? 'approve' : 'pay', form)
+      }
     >
       <input type="hidden" name="id" value={row.id} />
       <input type="hidden" name="revision" value={row.revision} />
@@ -281,6 +131,7 @@ export function PayslipCard({
   onSave,
   onPrint,
   money,
+  locale,
   t,
 }: {
   row: PayslipRecord;
@@ -292,6 +143,7 @@ export function PayslipCard({
   onSave: (action: string, form: FormData) => void;
   onPrint: (row: PayslipRecord) => void;
   money: (cents: number) => string;
+  locale: Locale;
   t: PayrollCopy;
 }) {
   const s = row.snapshot;
@@ -301,51 +153,50 @@ export function PayslipCard({
         <div>
           {s.employer} · {month} · {t[row.status]}
         </div>
-        <h2>{s.name} · {s.number}</h2>
+        <h2>
+          {s.name} · {s.number}
+        </h2>
         <div>
           {t.minutes} · {s.minutes}
           {'\u3000'}
           {t.premium} · {s.premium}
         </div>
-        <dl>
-          {SLIP_LINES.map((k) => (
-            <div key={k}>
-              <dt>{t[k]}</dt>
-              <dd>{money(s[k])}</dd>
-            </div>
-          ))}
-          {manage && (
+        <PayslipLines snapshot={s} locale={locale} />
+        {manage && (
+          <dl>
             <div>
               <dt>{t.cost}</dt>
               <dd>{money(s.gross + s.employerContribution + s.socialWorks)}</dd>
             </div>
-          )}
-        </dl>
+          </dl>
+        )}
         {row.reference && (
           <p>
             {t.reference} · {row.reference}
           </p>
         )}
       </div>
-      {manage && last && row.status === 'draft' ? (
-        <PayslipPreviousDiff
-          current={s}
-          last={last}
-          money={money}
-          t={t}
+      <VerifyPayslip
+        key={`verify-${row.revision}`}
+        snapshot={s}
+        locale={locale}
+      />
+      {manage && (
+        <RevisionHistory
+          key={`history-${row.revision}`}
+          id={row.id}
+          locale={locale}
         />
+      )}
+      {manage && last && row.status === 'draft' ? (
+        <PayslipPreviousDiff current={s} last={last} money={money} t={t} />
       ) : null}
       {row.status !== 'draft' && (
         <button onClick={() => onPrint(row)}>{t.print}</button>
       )}
-      {((approve && row.status === 'draft') ||
-        (manage && row.status === 'approved')) ? (
-        <PayslipPaymentForm
-          row={row}
-          pending={pending}
-          onSave={onSave}
-          t={t}
-        />
+      {(approve && row.status === 'draft') ||
+      (manage && row.status === 'approved') ? (
+        <PayslipPaymentForm row={row} pending={pending} onSave={onSave} t={t} />
       ) : null}
     </section>
   );

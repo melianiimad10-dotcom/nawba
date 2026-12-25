@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import {
   addDays,
@@ -63,6 +64,36 @@ export async function seedAttendanceDay(
   return counts.reduce((sum, count) => sum + count, 0);
 }
 
+/** Three people who arrive at the same minute, as if on one phone. Fictional. */
+const SHARED_PHONE = ['SM-001', 'SM-004', 'SM-007'];
+
+/** Gives their arrivals of one day the same device mark, for the alerts page. */
+async function seedSharedPhone(prisma: PrismaClient, date: string): Promise<void> {
+  const arrivals = await prisma.attendanceEvent.findMany({
+    where: {
+      organizationId: ORGANIZATION_ID,
+      type: 'check_in',
+      employee: { employeeNumber: { in: SHARED_PHONE } },
+      occurredAt: {
+        gte: new Date(`${date}T00:00:00.000Z`),
+        lt: new Date(`${addDays(date, 1)}T00:00:00.000Z`),
+      },
+      punchDevice: null,
+    },
+    select: { id: true, employeeId: true, occurredAt: true },
+  });
+  await prisma.punchDevice.createMany({
+    data: arrivals.map(({ id, employeeId, occurredAt }) => ({
+      eventId: id,
+      organizationId: ORGANIZATION_ID,
+      employeeId,
+      deviceMark: createHash('sha256').update('demo-shared-phone').digest('hex'),
+      createdAt: occurredAt,
+    })),
+    skipDuplicates: true,
+  });
+}
+
 /** Seeds today, yesterday, and the past working week of attendance events. */
 export async function seedRecentAttendance(
   prisma: PrismaClient,
@@ -84,6 +115,8 @@ export async function seedRecentAttendance(
       ),
     ),
   ]);
+
+  await seedSharedPhone(prisma, yesterday);
 
   return {
     yesterdayCount,

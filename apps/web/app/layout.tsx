@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { LanguageSelect } from '@/components/language-switcher';
+import { LiveTouch } from '@/components/live-touch';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
 import { getI18n } from '@/lib/i18n/server';
 import './globals.css';
@@ -17,6 +18,7 @@ import './admin.css';
 import './account.css';
 import './workday.css';
 import './nawba.css';
+import './ops.css';
 
 const inter = localFont({
   src: './fonts/inter-latin-variable.woff2',
@@ -91,6 +93,7 @@ export default async function RootLayout({
     >
       <body>
         <ServiceWorkerRegister />
+        <LiveTouch />
         {children}
         <LanguageSelect locale={locale} label={messages.language.label} />
       </body>

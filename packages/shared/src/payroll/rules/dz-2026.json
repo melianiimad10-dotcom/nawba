@@ -1,0 +1,89 @@
+{
+  "id": "DZ-2026-monthly-v2",
+  "compatibleWith": ["DZ-2026-monthly-v1"],
+  "country": "DZ",
+  "effectiveFrom": "2026-01",
+  "reviewedThrough": "2026-12",
+  "units": {
+    "money": "integer centimes (100 = 1 DA)",
+    "rate": "integer basis points (10000 = 100 %)"
+  },
+  "minimumWage": {
+    "monthly": 2400000,
+    "source": "SNMG 24 000 DA par mois : décret présidentiel n° 26-01 du 7 janvier 2026, effet au 1er janvier 2026",
+    "url": "https://www.cleiss.fr/docs/cotisations/algerie.html",
+    "status": "verified"
+  },
+  "legalMonthlyHours": {
+    "numerator": 17333,
+    "denominator": 100,
+    "source": "40 h légales par semaine × 52 semaines ÷ 12 mois = 173,33 h par mois",
+    "url": "https://www.tsa-algerie.com/algerie-le-salaire-minimum-passe-a-24-000-da-effet-retroactif-des-le-1er-janvier/",
+    "status": "verified"
+  },
+  "overtime": {
+    "minimumPremiumPercent": 50,
+    "source": "Loi n° 90-11 du 21 avril 1990, art. 32 : majoration d’au moins 50 % du salaire horaire normal",
+    "url": "https://www.wipo.int/wipolex/edocs/lexdocs/laws/fr/dz/dz039fr.html",
+    "status": "verified"
+  },
+  "partTime": {
+    "minimumPercent": 50,
+    "source": "Loi n° 90-11 du 21 avril 1990, art. 13 : jamais moins de la moitié de la durée légale. Salaire proportionnel au taux d’activité",
+    "url": "https://www.wipo.int/wipolex/edocs/lexdocs/laws/fr/dz/dz039fr.html",
+    "status": "verified"
+  },
+  "proration": {
+    "method": "calendar_days",
+    "source": "Convention de calcul : jours calendaires payés ÷ jours du mois. L’employeur peut devoir en appliquer une autre (30es, jours ouvrables, heures). À confirmer avec un comptable",
+    "url": null,
+    "status": "to_confirm"
+  },
+  "cnas": {
+    "employeeRate": 900,
+    "employerRate": 2500,
+    "socialWorksRate": 50,
+    "source": "Régime général des salariés : 9 % salarié, 25 % employeur, 0,5 % œuvres sociales. Tableau CLEISS au 1er janvier 2026",
+    "url": "https://www.cleiss.fr/docs/cotisations/algerie.html",
+    "status": "verified"
+  },
+  "irg": {
+    "exemptUpTo": 3000000,
+    "incomeStep": 1000,
+    "taxStep": 10,
+    "brackets": [
+      { "upTo": 2000000, "rate": 0 },
+      { "upTo": 4000000, "rate": 2300 },
+      { "upTo": 8000000, "rate": 2700 },
+      { "upTo": 16000000, "rate": 3000 },
+      { "upTo": 32000000, "rate": 3300 },
+      { "upTo": null, "rate": 3500 }
+    ],
+    "abatement": { "rate": 4000, "minimum": 100000, "maximum": 150000 },
+    "smoothing": {
+      "general": {
+        "below": 3500000,
+        "multiplier": { "numerator": 137, "denominator": 51 },
+        "subtractDinars": { "numerator": 27925, "denominator": 8 }
+      },
+      "relief": {
+        "below": 4250000,
+        "multiplier": { "numerator": 93, "denominator": 61 },
+        "subtractDinars": { "numerator": 81213, "denominator": 41 }
+      }
+    },
+    "source": "Code des impôts directs, art. 104, modifié par l’art. 31 de la loi de finances 2022 (Journal officiel n° 100 du 30 décembre 2021)",
+    "url": "https://www.sipri.org/sites/default/files/2023-05/20211230_mof_alg_loi_de_finance_2022.pdf",
+    "status": "verified"
+  },
+  "irgRounding": {
+    "source": "Revenu arrondi aux 10 DA inférieurs et impôt au dixième de dinar : pas constaté dans la table publiée par la DGI. À confirmer avec un comptable",
+    "url": null,
+    "status": "to_confirm"
+  },
+  "irgPartialMonth": {
+    "source": "Mois incomplet : le barème mensuel est appliqué au revenu imposable réel du mois. À confirmer avec un comptable",
+    "url": null,
+    "status": "to_confirm"
+  }
+}

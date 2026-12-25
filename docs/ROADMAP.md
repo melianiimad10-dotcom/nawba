@@ -47,4 +47,13 @@ QR attendance backend implemented.
    - [ ] Integration tests with a persistent CI database
    - [ ] Backup and restore drill
 9. Future expansion — pending
-   - Tasks, payroll, AI assistant, CCTV, business operations
+   - [x] Tamper-evident attendance with signed receipts
+   - [x] Open payroll rules, explained payslips, version history
+   - [x] Self-hosted distribution
+   - [x] Fair distribution of nights and weekends ([rules](FAIR_ROTA.md))
+   - [x] Shift exchange ([rules](SHIFT_SWAPS.md))
+   - [x] Absence simulation ([rules](STAFFING.md))
+   - [x] Public holidays ([rules](PUBLIC_HOLIDAYS.md))
+   - [x] Copy of one's own data ([content](MY_DATA.md))
+   - [x] Employees see who opened their file ([limits](FILE_ACCESS.md))
+   - Tasks, AI assistant, CCTV, business operations

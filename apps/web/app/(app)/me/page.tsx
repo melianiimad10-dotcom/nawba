@@ -17,6 +17,7 @@ import { apiFetch } from '@/lib/api';
 import { getI18n } from '@/lib/i18n/server';
 import type { Locale, Messages } from '@/lib/i18n/types';
 import { getSessionToken, requireUser } from '@/lib/session';
+import { HIDDEN_PAGES } from '@/lib/vocabulary';
 import { PaymentHistory, type HistorySlip } from '../payroll/payment-history';
 import {
   MeHistoryPanel,
@@ -232,7 +233,7 @@ function MeWorkspace({
           <>
             <ButtonLink
               href="/scan"
-              variant="primary"
+              variant="secondary"
               size="sm"
               leadingIcon={<ScanLine size={16} aria-hidden="true" />}
             >
@@ -255,7 +256,7 @@ function MeWorkspace({
       />
       <MeStatsGrid stats={data.stats} messages={messages} />
       <MeTabs tabs={tabs} ariaLabel={t.title} />
-      {data.payslips ? (
+      {HIDDEN_PAGES[user.organizationKind ?? 'company'].has('/payroll') ? null : data.payslips ? (
         <PaymentHistory slips={data.payslips} locale={locale} />
       ) : (
         <p role="alert">{messages.errors.generic}</p>

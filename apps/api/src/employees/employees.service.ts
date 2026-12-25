@@ -17,6 +17,10 @@ import {
   canViewEmployeeDirectory,
 } from '../common/auth/access';
 import type { AuthUser } from '../common/auth/auth-user';
+import {
+  FileViewRecorder,
+  type OpenedFile,
+} from '../file-views/file-view-recorder.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   buildEmployeeWhere,
@@ -26,12 +30,19 @@ import {
   resolveDirectoryBranchScope,
 } from './employees.helpers';
 
+type EmployeeRef = { id: string; organizationId: string };
+
+function profileOf({ id, organizationId }: EmployeeRef): OpenedFile {
+  return { organizationId, employeeId: id, section: 'profile' };
+}
+
 /** Manages employee directory queries, onboarding, transfers, and status changes. */
 @Injectable()
 export class EmployeesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly fileViews: FileViewRecorder,
   ) {}
 
   /** Creates an employee in an authorized branch and records an audit entry. */
@@ -85,6 +96,8 @@ export class EmployeesService {
         : {}),
     };
 
+    // The answer contains the whole profile: it counts as an opening.
+    await this.recordProfile(employee, user);
     const updated = await this.prisma.employee.update({ where: { id }, data });
     await this.audit.record({
       ...auditScope(user, employee.organizationId, employee.branchId),
@@ -144,6 +157,7 @@ export class EmployeesService {
       );
     }
 
+    await this.recordProfile(employee, user);
     const updated = await this.prisma.employee.update({
       where: { id },
       data: { branchId: targetBranch.id, departmentId },
@@ -192,6 +206,7 @@ export class EmployeesService {
         }
       }
 
+      await this.fileViews.recordWithin(tx, profileOf(employee), user);
       const updated = await tx.employee.update({
         where: { id },
         data: { status: input.status },
@@ -257,6 +272,12 @@ export class EmployeesService {
         updatedAt: true,
       },
     });
-    return readableEmployee(user, employee);
+    const readable = readableEmployee(user, employee);
+    await this.recordProfile(readable, user);
+    return readable;
+  }
+
+  private recordProfile(employee: EmployeeRef, user: AuthUser) {
+    return this.fileViews.record(profileOf(employee), user);
   }
 }

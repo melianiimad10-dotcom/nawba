@@ -99,6 +99,15 @@ export const frSelf = {
     markAllRead: 'Tout marquer comme lu',
     noNotifications: 'Aucune notification non lue.',
     notificationKinds: {
+      'swap.requested': 'Échange de postes demandé',
+      'swap.accepted': 'Échange accepté par le collègue',
+      'swap.declined': 'Échange refusé par le collègue',
+      'swap.waiting_manager': 'Échange à décider',
+      'swap.approved': 'Échange approuvé',
+      'swap.rejected': 'Échange refusé',
+      'swap.cancelled': 'Échange annulé',
+      'account.password_reset_issued':
+        'Un administrateur a créé un lien pour changer votre mot de passe',
       'attendance.correction.requested':
         'Correction de présence demandée',
       'attendance.correction.approved':

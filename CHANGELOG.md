@@ -3,6 +3,76 @@
 All notable, verified project changes should be recorded here.
 
 ## Unreleased
+- For schools, restaurants and factories (2026-12-25): the kind of establishment
+  changes words and menus; “Who is here?” calls the roll by class, team or
+  workshop, names the missing and keeps a coarse reason; a 3D presence screen can
+  be projected without showing pupils’ names; the dashboard answers four plain
+  questions; `/start` sets Nawba up in four steps. `demo-jour` also creates a
+  fictional school (docs/ROLL_CALL.md). Build tools updated after new npm advisories.
+  Verification: API 616 tests, web 400, integration 119 on PostgreSQL, npm audit
+  0; roll call, presence screen, dashboard and set-up used in a browser on the box,
+  in French and Arabic, at desktop size and 390 px.
+- Simpler for newcomers (2026-12-25): a public page, `/decouvrir`, lets anyone try
+  to cheat an example notebook and see why it shows, in three languages; the
+  menu lists everyday pages first and the others under “More options”.
+- Witness phones, alerts and replay (2026-12-24): each phone checks with a Merkle
+  consistency proof that the register was only extended, so that a complete
+  rewrite is detected; nine readable rules point at doubtful punches, with one
+  audited human conclusion; the control centre replays any recorded day on the
+  map. Added `demo-fraude --totale` to demonstrate a complete rewrite.
+  Verification: API 602 tests, web 327, integration 112 on PostgreSQL; the
+  complete rewrite was performed on the box and a browser that had seen the
+  register before raised the alarm.
+- Guide, holidays, absences, personal data (2026-12-24): an in-app guide of all
+  features in three languages, also produced as docs/FONCTIONNALITES.md; public
+  holidays, so that a planned person is off rather than absent; an absence
+  simulation that suggests replacements within the rest rules and writes nothing;
+  and a password-protected copy of one's own data (JSON, CSV).
+  Verification: API 546 tests, web 281, integration 94 on PostgreSQL; the four
+  pages were used in a browser on the box.
+- Shift swaps (2026-12-24): two colleagues exchange their shifts for one to seven
+  days, with the consent of both and a decision by a manager who takes no part.
+  Rest, days in a row and leave are checked again at approval
+  (docs/SHIFT_SWAPS.md).
+- Security review (2026-12-24): opposite decisions can no longer both succeed,
+  managers cannot approve their own overtime, typed punches are sealed as manual,
+  the lockout holds against parallel guesses, and the box API uses a limited
+  database account. Added pages to change a password and to use a reset link.
+  Verification: API 512 tests, web 242, integration 77 on PostgreSQL; swaps,
+  password change and reset were used in a browser on the box.
+- File access register (2026-12-24): each employee reads which role opened their
+  profile, HR history or payslips, and when. Lists are not recorded
+  (docs/FILE_ACCESS.md).
+- Fair rota (2026-12-23): nights and weekends counted from the punches, a
+  proposal for the next weeks that keeps totals close and respects rest and
+  leave, and an explicit decision written to the audit log. Employees see their
+  own share without any colleague's name.
+  Verification: API 479 tests, web 229, integration 52 on PostgreSQL.
+- Account and server security (2026-12-23): optional two-step sign-in with
+  recovery codes, a list of signed-in devices that can be signed out one by one,
+  a servers page for the platform owner, and one encrypted, verified backup a
+  day in the box. Signing out now ends the current device only.
+- Control centre (2026-12-23): full-screen live view with a 3D map of the
+  branches, an attendance feed, the state of the sealed register, and live
+  cameras. The dashboard shows a presence timeline built from the punches, and
+  payroll shows the flow from gross to net. Branches can be placed on the map by
+  wilaya. Live cameras are never recorded; every viewing is written in a register
+  that employees can read. Added `three` and `qrcode` (MIT) to the web
+  application. Fixed an endless redirect between the sign-in page and the
+  dashboard with an expired session.
+  Verification: API 439 tests, web 214, integration 42 on PostgreSQL; a phone
+  picture simulated in a browser was watched live through the box over HTTPS.
+- Verifiable Nawba (2026-12-22): attendance events are sealed in a hash chain
+  written by PostgreSQL, employees download signed receipts, and two standalone
+  verifiers check them without the server. Payroll rules moved to a readable
+  JSON file with sources; each payslip line shows its formula and can be
+  recomputed in the browser. Every payslip version is kept. Payroll now covers
+  part-time work, employees hired during the month, and months after 2026.
+  Added a Docker distribution for one computer, contribution files, and a
+  licence review. The licence now names the Nawba contributors.
+  Verification: API 363 tests, web 77, integration 28 on PostgreSQL, typecheck
+  and production build passed; tampering was exercised in a browser as
+  administrator and employee.
 - Audit remediation, Phases 3–4 (2026-12-04): split every flagged long
   file and function (i18n messages by domain, API services by
   responsibility, seed by stage, web pages into panels and hooks),

@@ -1,0 +1,135 @@
+/* Filming screen: one hand, one phone, outdoors. Large targets, few choices. */
+.pub {
+  display: grid;
+  gap: 12px;
+  max-width: 860px;
+  margin-inline: auto;
+  padding: 14px;
+  border-radius: var(--ops-radius);
+}
+
+.pub :is(h1, p, dl, dd) {
+  margin: 0;
+}
+
+.pub h1 {
+  font-size: 18px;
+}
+
+.pub-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pub-head p,
+.pub-hint,
+.pub-note,
+.pub dt {
+  color: var(--ops-muted);
+  font-size: 13px;
+}
+
+.pub-lenses {
+  display: flex;
+  gap: 6px;
+}
+
+.pub-lenses [aria-pressed='true'] {
+  border-color: var(--ops-text);
+}
+
+.pub-preview {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  max-height: 56dvh;
+  overflow: hidden;
+  place-items: center;
+}
+
+.pub-preview video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+}
+
+/* People expect a mirror. Only this preview is flipped, not what is sent. */
+.pub-preview video[data-mirrored] {
+  transform: scaleX(-1);
+}
+
+.pub-preview p {
+  z-index: 1;
+  padding: 16px;
+  color: var(--ops-muted);
+  text-align: center;
+}
+
+.pub-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: 74px;
+  padding: 12px 14px;
+}
+
+.pub-status .ops-status {
+  font-size: 17px;
+}
+
+.pub-status[data-state='live'] {
+  border-color: var(--ops-good);
+}
+
+.pub-status dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.pub-status dd {
+  font-size: 15px;
+  text-align: start;
+}
+
+[dir='rtl'] .pub-status dd[dir='ltr'] {
+  text-align: right;
+}
+
+.pub-alert {
+  padding: 10px 14px;
+  border: 1px solid var(--ops-warn);
+  border-radius: var(--ops-radius);
+  color: var(--ops-warn);
+}
+
+.pub-alert[data-tone='bad'] {
+  border-color: var(--ops-bad);
+  color: var(--ops-bad);
+}
+
+.pub-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.pub-controls .ops-button {
+  min-height: 52px;
+}
+
+.pub-controls .ops-button:first-child {
+  flex: 1;
+  font-size: 16px;
+}
+
+.pub-controls [data-stop] {
+  border-color: var(--ops-bad);
+  color: var(--ops-bad);
+}

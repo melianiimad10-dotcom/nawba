@@ -4,6 +4,8 @@ export interface AuthUser {
   branchId?: string;
   employeeId?: string;
   roles: string[];
+  /** Signed-in device. Absent on tokens issued before device sessions. */
+  sessionId?: string;
 }
 
 export interface JwtPayload {
@@ -13,4 +15,5 @@ export interface JwtPayload {
   employeeId?: string;
   roles: string[];
   tokenVersion?: number;
+  sid?: string;
 }

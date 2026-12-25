@@ -1,0 +1,23 @@
+.reset-page {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  width: min(100% - 32px, 480px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-block: 32px;
+}
+.reset-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.reset-page .password-form {
+  display: grid;
+  gap: 16px;
+}
+.reset-done {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}

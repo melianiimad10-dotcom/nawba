@@ -1,0 +1,187 @@
+# Nawba on one computer, for one local network. Use nawba.ps1 or nawba.sh: they
+# create the secrets in docker/.env.box and call this file. See docs/SELF_HOSTING.md.
+name: nawba-box
+
+x-service: &service
+  restart: unless-stopped
+  # Valid on any machine, and keeps the total low on a computer with few cores.
+  cpus: 1
+  security_opt: ['no-new-privileges:true']
+  logging:
+    driver: json-file
+    options: { max-size: '5m', max-file: '3' }
+
+x-app: &app
+  <<: *service
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: [/tmp]
+
+services:
+  postgres:
+    <<: *service
+    build: docker/postgres
+    image: nawba-box/postgres:16.16
+    environment:
+      POSTGRES_USER: nawba
+      POSTGRES_DB: nawba
+      POSTGRES_PASSWORD: ${NAWBA_DB_PASSWORD:?run nawba.ps1 start or nawba.sh start}
+      POSTGRES_INITDB_ARGS: --data-checksums
+      # Opens encrypted backups during a restore.
+      NAWBA_BACKUP_KEY: ${NAWBA_BACKUP_KEY:-}
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    volumes: ['db-data:/var/lib/postgresql/data']
+    networks: [inside]
+    mem_limit: 384m
+    stop_grace_period: 60s
+    healthcheck:
+      # Over TCP: the temporary server of the first start only has a socket.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, nawba, -d, nawba]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # One encrypted backup a day in backups/auto, read back before it counts.
+  backup:
+    <<: *service
+    image: nawba-box/postgres:16.16
+    entrypoint: [nawba-db, schedule]
+    init: true
+    environment:
+      POSTGRES_USER: nawba
+      POSTGRES_DB: nawba
+      PGHOST: postgres
+      PGPASSWORD: ${NAWBA_DB_PASSWORD:?}
+      NAWBA_BACKUP_KEY: ${NAWBA_BACKUP_KEY:-}
+      NAWBA_BACKUP_KEEP: ${NAWBA_BACKUP_KEEP:-14}
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes: ['./backups/auto:/backups', 'backup-status:/status']
+    networks: [inside]
+    mem_limit: 256m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Applies pending migrations, then exits. The API waits for it.
+  setup:
+    <<: *app
+    restart: 'no'
+    build: &app-build
+      context: .
+      dockerfile: docker/app.Dockerfile
+      target: tools
+      args: { BUILD_CPUS: '${NAWBA_BUILD_CPUS:-}' }
+    image: nawba-box/tools:local
+    environment:
+      DATABASE_URL: postgresql://nawba:${NAWBA_DB_PASSWORD:?}@postgres:5432/nawba?schema=public
+      APP_DB_PASSWORD: ${NAWBA_APP_DB_PASSWORD:-}
+    networks: [inside]
+    mem_limit: 512m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    build:
+      <<: *app-build
+      target: api
+    image: nawba-box/api:local
+    environment:
+      # A limited account, created by the setup step.
+      DATABASE_URL: postgresql://nawba_app:${NAWBA_APP_DB_PASSWORD:-}@postgres:5432/nawba?schema=public
+      JWT_SECRET: ${NAWBA_JWT_SECRET:?}
+      QR_TOKEN_SECRET: ${NAWBA_QR_TOKEN_SECRET:?}
+      LEDGER_SIGNING_KEY: ${NAWBA_LEDGER_SIGNING_KEY:?}
+      # Without these two secrets, cameras are unavailable and the rest works.
+      CAMERA_SECRET_KEY: ${NAWBA_CAMERA_SECRET_KEY:-}
+      MEDIA_INTERNAL_SECRET: ${NAWBA_MEDIA_SECRET:-}
+      MEDIA_API_URL: http://media:9997
+      BACKUP_STATUS_FILE: /status/backup.json
+      WEB_APP_URL: https://${NAWBA_HOST:?}:${NAWBA_HTTPS_PORT:?}
+      # Only the web container reaches the API. It passes on the address seen by
+      # Caddy, so sign-in is limited per device. Where Docker hides that address,
+      # everyone shares one counter: hence a limit for a whole company.
+      TRUST_PROXY: 'true'
+      LOGIN_RATE_LIMIT_MAX: '60'
+      NODE_OPTIONS: --max-old-space-size=256
+    volumes: ['backup-status:/status:ro']
+    networks: [inside, video]
+    mem_limit: 384m
+    depends_on:
+      postgres: { condition: service_healthy }
+      setup: { condition: service_completed_successfully }
+
+  web:
+    <<: *app
+    build:
+      <<: *app-build
+      target: web
+    image: nawba-box/web:local
+    environment:
+      API_URL: http://api:3001
+      NODE_OPTIONS: --max-old-space-size=256
+    tmpfs: [/tmp, '/app/apps/web/.next-package/cache:uid=1000,gid=1000,size=64m']
+    networks: [inside]
+    mem_limit: 384m
+    depends_on:
+      api: { condition: service_healthy }
+
+  # Live cameras. Nothing is recorded. It needs the local network to reach the
+  # cameras, so it is kept away from the database and from the web server.
+  media:
+    <<: *app
+    build: docker/media
+    image: nawba-box/media:1.22.1
+    environment:
+      MTX_AUTHHTTPADDRESS: http://media:${NAWBA_MEDIA_SECRET:-}@api:3001/api/internal/media/auth
+      # Browsers send the picture to this address: same port inside and outside.
+      MTX_WEBRTCADDITIONALHOSTS: ${NAWBA_HOST:?}
+      MTX_WEBRTCLOCALUDPADDRESS: ':${NAWBA_MEDIA_PORT:-8189}'
+      MTX_WEBRTCLOCALTCPADDRESS: ':${NAWBA_MEDIA_PORT:-8189}'
+    ports:
+      - '${NAWBA_MEDIA_PORT:-8189}:${NAWBA_MEDIA_PORT:-8189}/udp'
+      # Used when a firewall blocks UDP.
+      - '${NAWBA_MEDIA_PORT:-8189}:${NAWBA_MEDIA_PORT:-8189}/tcp'
+    networks: [video, lan]
+    mem_limit: 256m
+
+  # The only web address reachable from the network.
+  caddy:
+    <<: *app
+    build: docker/caddy
+    image: nawba-box/caddy:2.11.9
+    environment:
+      NAWBA_HOST: ${NAWBA_HOST:?}
+      NAWBA_SITES: ${NAWBA_SITES:?}
+      NAWBA_HTTPS_PORT: ${NAWBA_HTTPS_PORT:?}
+    ports:
+      - '${NAWBA_HTTPS_PORT:?}:8443'
+      - '${NAWBA_HTTP_PORT:?}:8080'
+    volumes: ['caddy-data:/data', 'caddy-config:/config']
+    networks: [inside, lan]
+    mem_limit: 128m
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/nawba-ca.crt']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    depends_on:
+      web: { condition: service_healthy }
+
+networks:
+  # No route to the outside: the application cannot call any external service.
+  inside: { internal: true }
+  # Only the API and the video server, for authorizations and control.
+  video: { internal: true }
+  lan: {}
+
+volumes:
+  db-data: {}
+  backup-status: {}
+  caddy-data: {}
+  caddy-config: {}

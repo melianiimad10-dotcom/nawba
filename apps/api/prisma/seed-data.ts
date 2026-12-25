@@ -1,4 +1,4 @@
-import { type AttendanceEventType } from '@prisma/client';
+import type { AttendanceEventType, CameraZone } from '@prisma/client';
 
 /** Fixed demo organization UUID used by repeatable local seed runs. */
 export const ORGANIZATION_ID = '00000000-0000-0000-0000-000000000001';
@@ -9,6 +9,11 @@ export const DEPT_SALES_ID = '00000000-0000-0000-0000-000000000202';
 export const DEPT_SUPPORT_ID = '00000000-0000-0000-0000-000000000203';
 export const SHIFT_MORNING_ID = '00000000-0000-0000-0000-000000000301';
 export const SHIFT_EVENING_ID = '00000000-0000-0000-0000-000000000302';
+export const SHIFT_NIGHT_ID = '00000000-0000-0000-0000-000000000303';
+export const SHIFT_WEEKEND_ID = '00000000-0000-0000-0000-000000000304';
+/** Approximate city centres, for the control-room map. */
+export const ALGIERS_POSITION = { latitude: 36.7538, longitude: 3.0588 };
+export const ORAN_POSITION = { latitude: 35.6971, longitude: -0.6308 };
 export const DEMO_EMPLOYEE_ID = '00000000-0000-0000-0000-000000000407';
 export const DEMO_ACCOUNT_EMAIL = 'employee.demo@example.test';
 export const DEMO_SHIFT_START = new Date('2026-01-01T00:00:00.000Z');
@@ -113,6 +118,39 @@ export const DEMO_EMPLOYEES: DemoEmployee[] = [
     startDate: '2025-01-06',
     shiftId: SHIFT_MORNING_ID,
     pattern: 'present',
+  },
+];
+
+/** Demo cameras: phones or computers that film, so no address is needed. */
+export const DEMO_CAMERAS: Array<{
+  id: string;
+  branchId: string;
+  name: string;
+  zone: CameraZone;
+}> = [
+  {
+    id: '00000000-0000-0000-0000-000000000601',
+    branchId: BRANCH_ALGIERS_ID,
+    name: 'Magasin',
+    zone: 'shop',
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000602',
+    branchId: BRANCH_ALGIERS_ID,
+    name: 'Entrée principale',
+    zone: 'entrance',
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000603',
+    branchId: BRANCH_ALGIERS_ID,
+    name: 'Dépôt',
+    zone: 'warehouse',
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000604',
+    branchId: BRANCH_ORAN_ID,
+    name: 'Caisse',
+    zone: 'checkout',
   },
 ];
 

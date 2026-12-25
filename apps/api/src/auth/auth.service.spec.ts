@@ -7,6 +7,8 @@ import { JwtService } from '@nestjs/jwt';
 import { hash } from 'bcryptjs';
 import type { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
+import type { LoginAttemptsService } from './login-attempts.service';
+import type { MfaService } from './mfa.service';
 
 const ORG_ID = '00000000-0000-0000-0000-000000000001';
 
@@ -21,14 +23,27 @@ const txUserUpdate = jest.fn();
 const txTokenClaim = jest.fn();
 const transaction = jest.fn();
 const signAsync = jest.fn().mockResolvedValue('signed-token');
+const decode = jest.fn(() => ({ exp: 2_000_000_000 }));
+const consume = jest.fn();
+const attempts = { reserve: jest.fn(), release: jest.fn(), succeed: jest.fn() };
+const txUserUpdateMany = jest.fn();
+const txAudit = jest.fn();
+const userSession = {
+  create: jest.fn(),
+  deleteMany: jest.fn(),
+  updateMany: jest.fn(),
+};
 
 const prisma = {
   user: { findUnique, update },
   passwordResetToken: { findUnique: resetFindUnique },
+  userSession,
   $transaction: transaction,
 } as unknown as PrismaService;
-const jwt = { signAsync } as unknown as JwtService;
-const service = new AuthService(prisma, jwt);
+const jwt = { signAsync, decode } as unknown as JwtService;
+const service = new AuthService(prisma, jwt, {
+  consume,
+} as unknown as MfaService, attempts as unknown as LoginAttemptsService);
 
 function userRecord(overrides: Record<string, unknown> = {}) {
   return {
@@ -58,13 +73,17 @@ describe('AuthService', () => {
     jest.clearAllMocks();
     signAsync.mockResolvedValue('signed-token');
     update.mockResolvedValue({});
+    attempts.reserve.mockResolvedValue(true);
+    txUserUpdateMany.mockResolvedValue({ count: 1 });
     txUserUpdate.mockResolvedValue({});
     txTokenClaim.mockResolvedValue({ count: 1 });
     transaction.mockImplementation(
-      async (callback: (tx: unknown) => Promise<unknown>) =>
-        callback({
+      async (work: unknown[] | ((tx: unknown) => Promise<unknown>)) =>
+        Array.isArray(work) ? work : work({
+          userSession,
           $queryRaw: jest.fn().mockResolvedValue([]),
-          user: { update: txUserUpdate },
+          user: { update: txUserUpdate, updateMany: txUserUpdateMany },
+          auditLog: { create: txAudit },
           passwordResetToken: { updateMany: txTokenClaim },
         }),
     );
@@ -84,15 +103,7 @@ describe('AuthService', () => {
     expect(signAsync).toHaveBeenCalledWith(
       expect.objectContaining({ tokenVersion: 0 }),
     );
-    expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          failedLoginAttempts: 0,
-          lockedUntil: null,
-          lastLoginAt: expect.any(Date),
-        }),
-      }),
-    );
+    expect(attempts.succeed).toHaveBeenCalledWith('user-1');
   });
 
   it('ignores role assignments from another organization', async () => {
@@ -137,65 +148,58 @@ describe('AuthService', () => {
     });
   });
 
-  it('rejects an invalid password and records the attempt', async () => {
+  it('keeps the attempt counted after a wrong password', async () => {
     const passwordHash = await hash(CORRECT_PASSWORD, 4);
     findUnique.mockResolvedValue(userRecord({ passwordHash }));
-
     await expect(
-      service.login({
-        email: 'admin@example.com',
-        password: WRONG_PASSWORD,
-      }),
+      service.login({ email: 'admin@example.com', password: WRONG_PASSWORD }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
-
-    expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ failedLoginAttempts: 1 }),
-      }),
-    );
+    expect(attempts.reserve).toHaveBeenCalledWith('user-1');
+    expect(attempts.release).not.toHaveBeenCalled();
+    expect(attempts.succeed).not.toHaveBeenCalled();
   });
 
-  it('locks an account after five failed attempts', async () => {
+  it('refuses the right password when no attempt is left', async () => {
+    const passwordHash = await hash(CORRECT_PASSWORD, 4);
+    findUnique.mockResolvedValue(userRecord({ passwordHash }));
+    attempts.reserve.mockResolvedValue(false);
+    await expect(
+      service.login({ email: 'admin@example.com', password: CORRECT_PASSWORD }),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(signAsync).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['no code', undefined, 'mfa_required', 1],
+    ['a wrong code', '000000', 'mfa_invalid', 0],
+  ])('refuses %s when the second factor is on', async (_, code, message, released) => {
     const passwordHash = await hash(CORRECT_PASSWORD, 4);
     findUnique.mockResolvedValue(
-      userRecord({ passwordHash, failedLoginAttempts: 4 }),
+      userRecord({ passwordHash, mfaEnabledAt: new Date() }),
     );
-
+    consume.mockResolvedValue(false);
     await expect(
-      service.login({
-        email: 'admin@example.com',
-        password: WRONG_PASSWORD,
-      }),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
-
-    expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          failedLoginAttempts: 5,
-          lockedUntil: expect.any(Date),
-        }),
-      }),
-    );
+      service.login({ email: 'admin@example.com', password: CORRECT_PASSWORD, code }),
+    ).rejects.toThrow(message);
+    expect(attempts.release).toHaveBeenCalledTimes(released);
+    expect(signAsync).not.toHaveBeenCalled();
   });
 
-  it('rejects a locked account without comparing the password', async () => {
-    findUnique.mockResolvedValue(
-      userRecord({
-        lockedUntil: new Date(Date.now() + 60_000),
-      }),
-    );
-
-    await expect(
-      service.login({
-        email: 'admin@example.com',
-        password: CORRECT_PASSWORD,
-      }),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
-
+  it('signs out only the current device', async () => {
+    await service.logout({
+      userId: 'user-1',
+      organizationId: ORG_ID,
+      roles: ['super_admin'],
+      sessionId: 'session-1',
+    });
+    expect(userSession.updateMany).toHaveBeenCalledWith({
+      where: { id: 'session-1', userId: 'user-1', revokedAt: null },
+      data: { revokedAt: expect.any(Date) },
+    });
     expect(update).not.toHaveBeenCalled();
   });
 
-  it('increments tokenVersion on logout', async () => {
+  it('increments tokenVersion on logout without a device session', async () => {
     await expect(
       service.logout({
         userId: 'user-1',
@@ -232,7 +236,7 @@ describe('AuthService', () => {
       ),
     ).resolves.toEqual({ ok: true });
 
-    expect(update).toHaveBeenCalledWith(
+    expect(txUserUpdateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
           tokenVersion: { increment: 1 },

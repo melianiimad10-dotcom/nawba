@@ -1,0 +1,44 @@
+# MediaMTX settings for Nawba. Every value left out keeps its default.
+# compose.yaml adds, through the environment: the address of the authorization
+# service (it contains a secret), and the address and port given to browsers.
+
+# "warn" because more detail would print the exchanges with cameras.
+logLevel: warn
+
+# Every action, control API included, is submitted to the Nawba API, which
+# refuses by default. Nothing is excluded.
+authMethod: http
+authHTTPExclude: []
+
+api: true
+apiAddress: :9997
+
+# Browsers only use WebRTC. Everything else stays closed.
+webrtc: true
+webrtcAddress: :8889
+# Pages of other sites may not connect.
+webrtcAllowOrigins: []
+# Addresses inside Docker mean nothing to a browser.
+webrtcIPsFromInterfaces: false
+webrtcICEServers2: []
+metrics: false
+pprof: false
+playback: false
+rtsp: false
+rtmp: false
+hls: false
+srt: false
+moq: false
+
+pathDefaults:
+  # Nothing is ever written to disk.
+  record: false
+  # UDP from a camera does not come back through the Docker network.
+  rtspTransport: tcp
+  sourceOnDemand: true
+  sourceOnDemandStartTimeout: 10s
+  sourceOnDemandCloseAfter: 5s
+  maxReaders: 20
+
+# The API adds one path per camera. An unknown path is refused.
+paths: {}

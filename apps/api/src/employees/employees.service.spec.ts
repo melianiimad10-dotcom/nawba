@@ -4,6 +4,7 @@ import {
 } from '@nestjs/common';
 import type { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../common/auth/auth-user';
+import type { FileViewRecorder } from '../file-views/file-view-recorder.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import { EmployeesService } from './employees.service';
 
@@ -85,7 +86,11 @@ describe('EmployeesService access control', () => {
     }),
   } as unknown as PrismaService;
   const audit = { record: auditRecord } as unknown as AuditService;
-  const service = new EmployeesService(prisma, audit);
+  const fileViews = {
+    record: jest.fn(),
+    recordWithin: jest.fn(),
+  } as unknown as FileViewRecorder;
+  const service = new EmployeesService(prisma, audit, fileViews);
 
   beforeEach(() => {
     jest.clearAllMocks();

@@ -3,9 +3,12 @@ import { Badge } from '@/components/ui/badge';
 import { Panel, PanelHeader } from '@/components/ui/panel';
 import { formatMinutes, formatTime, statusTones } from '@/lib/format';
 import type { Locale, Messages } from '@/lib/i18n/types';
+import { nowAnswer, nowQuestion } from './me-now';
+import { MeNowAnswer } from './me-now-answer';
 import { SelfAttendanceActions } from './self-attendance-actions';
+import './me-now.css';
 
-/** Displays today's shift metrics and self-service attendance action buttons. */
+/** One answer, one main button, then the times of the day. */
 export function MeTodayPanel({
   today,
   timezone,
@@ -23,8 +26,7 @@ export function MeTodayPanel({
   return (
     <Panel className="me-today">
       <PanelHeader
-        title={t.todayTitle}
-        description={today ? t.todayHint : undefined}
+        title={nowQuestion(locale)}
         actions={
           today && (
             <Badge tone={statusTones[today.status]} dot>
@@ -35,6 +37,14 @@ export function MeTodayPanel({
       />
       {today ? (
         <>
+          <MeNowAnswer
+            answer={nowAnswer(today, locale, (iso) => formatTime(iso, timezone, locale))}
+            date={today.date}
+            owner={owner}
+            timezone={timezone}
+            locale={locale}
+          />
+          <SelfAttendanceActions today={today} owner={owner} />
           <dl className="me-today-grid">
             <div className="me-metric">
               <dt>{t.checkIn}</dt>
@@ -53,7 +63,6 @@ export function MeTodayPanel({
               <dd>{formatMinutes(today.lateMinutes, messages.common)}</dd>
             </div>
           </dl>
-          <SelfAttendanceActions today={today} owner={owner} />
         </>
       ) : (
         <p className="alert alert-danger" role="alert">

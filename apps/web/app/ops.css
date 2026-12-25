@@ -1,0 +1,102 @@
+/* Control-room surfaces: live presence, cameras, map. Dark in every theme. */
+.ops {
+  color-scheme: dark;
+  --ops-bg: #060b0d;
+  --ops-panel: #0b1417;
+  --ops-raised: #101d21;
+  --ops-line: #1b2b30;
+  --ops-line-strong: #2c444b;
+  --ops-text: #e6efee;
+  --ops-muted: #8aa09f;
+  --ops-good: #2fd6a3;
+  --ops-warn: #f2a93b;
+  --ops-bad: #ff5a4e;
+  --ops-info: #5aa9e6;
+  --ops-radius: 6px;
+  --ops-mono: var(--font-plex-mono), ui-monospace, Consolas, monospace;
+  background: var(--ops-bg);
+  color: var(--ops-text);
+}
+
+.ops :is(h1, h2, h3) {
+  color: var(--ops-text);
+  letter-spacing: 0;
+}
+
+.ops :focus-visible {
+  outline: 2px solid var(--ops-info);
+  outline-offset: 2px;
+}
+
+.ops-panel {
+  border: 1px solid var(--ops-line);
+  border-radius: var(--ops-radius);
+  background: var(--ops-panel);
+}
+
+.ops-title {
+  margin: 0;
+  color: var(--ops-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ops-number {
+  font-family: var(--ops-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--ops-line-strong);
+  border-radius: var(--ops-radius);
+  background: var(--ops-raised);
+  color: var(--ops-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.ops-button:hover:not(:disabled) {
+  border-color: var(--ops-good);
+}
+
+.ops-button[data-primary] {
+  border-color: var(--ops-good);
+  background: var(--ops-good);
+  color: #04110d;
+}
+
+.ops-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* A status is a mark and a word, never a colour alone. */
+.ops-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--status, var(--ops-muted));
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ops-status::before {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  content: '';
+}
+
+.ops-status[data-tone='good'] { --status: var(--ops-good); }
+.ops-status[data-tone='warn'] { --status: var(--ops-warn); }
+.ops-status[data-tone='bad'] { --status: var(--ops-bad); }
+.ops-status[data-tone='info'] { --status: var(--ops-info); }

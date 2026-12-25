@@ -12,6 +12,8 @@ export interface EmployeeListItem {
 }
 
 export interface BranchListItem {
+  latitude?: number | null;
+  longitude?: number | null;
   id: string;
   name: string;
   address: string | null;

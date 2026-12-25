@@ -1,0 +1,24 @@
+# Allow-list: only what the images need enters the build context, so a local
+# .env, a backup or an archive can never end up in an image layer.
+*
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!apps
+!packages
+!prisma
+!scripts
+!docker
+
+**/node_modules
+**/dist
+**/.next
+**/.next-package
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+**/.env
+**/.env.*
+**/.vercel
+**/*.dump
+backups

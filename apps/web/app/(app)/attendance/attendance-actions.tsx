@@ -22,7 +22,7 @@ function useAttendanceEventForm(
   const submit = useJsonForm({
     path: '/api/attendance/events',
     method: 'POST',
-    payload: () => ({ employeeId, type, source: 'manual' }),
+    payload: () => ({ employeeId, type }),
     failure: t.error,
     network: t.connection,
     confirmation: t.success,

@@ -1,6 +1,8 @@
 import { canManageHR } from '@nawba/shared';
 import type { AuthenticatedUser } from '@nawba/shared';
+import type { Locale } from './i18n/locales';
 import type { Messages } from './i18n/messages';
+import { HIDDEN_PAGES, navLabel } from './vocabulary';
 import {
   canApproveRequests,
   canManageAttendance,
@@ -9,6 +11,8 @@ import {
   canManageUsers,
   canViewEmployeeDirectory,
   canViewReports,
+  canViewSystem,
+  canWatchCameras,
   isEmployeeOnly,
 } from './roles';
 
@@ -25,7 +29,43 @@ export type NavIconKey =
   | 'scan'
   | 'employees'
   | 'branches'
-  | 'users';
+  | 'users'
+  | 'ledger'
+  | 'cameras'
+  | 'cameraRegister'
+  | 'control'
+  | 'security'
+  | 'fairness'
+  | 'swaps'
+  | 'fileViews'
+  | 'holidays'
+  | 'staffing'
+  | 'myData'
+  | 'guide'
+  | 'rollCall'
+  | 'wall'
+  | 'start'
+  | 'witness'
+  | 'alerts'
+  | 'system';
+
+/** Pages people open every day. The menu shows the others on demand. */
+const EVERYDAY_PAGES = new Set([
+  '/roll-call',
+  '/dashboard',
+  '/control',
+  '/me',
+  '/requests',
+  '/attendance',
+  '/payroll',
+  '/shifts',
+  '/scan',
+  '/ledger',
+  '/employees',
+  '/guide',
+]);
+
+export const isEverydayPage = (href: string) => EVERYDAY_PAGES.has(href);
 
 export interface NavItem {
   href: string;
@@ -69,6 +109,30 @@ function overviewItems(
     });
   }
 
+  if (canManageAttendance(user)) {
+    items.push({
+      href: '/roll-call',
+      label: nav.rollCall,
+      hint: nav.rollCallHint,
+      icon: 'rollCall',
+      group: 'overview',
+    });
+    items.push({
+      href: '/wall',
+      label: nav.wall,
+      hint: nav.wallHint,
+      icon: 'wall',
+      group: 'overview',
+    });
+    items.push({
+      href: '/control',
+      label: nav.control,
+      hint: nav.controlHint,
+      icon: 'control',
+      group: 'overview',
+    });
+  }
+
   if (user.employeeId || employeeOnly) {
     items.push({
       href: '/me',
@@ -101,7 +165,26 @@ function overviewItems(
   return items;
 }
 
-/** Payroll, reports, attendance, shift, QR, and scan entries. */
+/** The live wall for those who may watch, the viewing register for everyone else. */
+function cameraItem(user: AuthenticatedUser, nav: Messages['nav']): NavItem {
+  return canWatchCameras(user)
+    ? {
+        href: '/cameras',
+        label: nav.cameras,
+        hint: nav.camerasHint,
+        icon: 'cameras',
+        group: 'operations',
+      }
+    : {
+        href: '/cameras/register',
+        label: nav.cameraRegister,
+        hint: nav.cameraRegisterHint,
+        icon: 'cameraRegister',
+        group: 'operations',
+      };
+}
+
+/** Payroll, reports, attendance, shift, QR, camera, proof, and scan entries. */
 function operationsItems(
   user: AuthenticatedUser,
   nav: Messages['nav'],
@@ -153,6 +236,51 @@ function operationsItems(
     });
   }
 
+  if (canManageShifts(user) || user.employeeId) {
+    items.push({
+      href: '/fairness',
+      label: nav.fairness,
+      hint: nav.fairnessHint,
+      icon: 'fairness',
+      group: 'operations',
+    });
+    items.push({
+      href: '/swaps',
+      label: nav.swaps,
+      hint: nav.swapsHint,
+      icon: 'swaps',
+      group: 'operations',
+    });
+  }
+
+  if (canManageShifts(user)) {
+    items.push({
+      href: '/staffing',
+      label: nav.staffing,
+      hint: nav.staffingHint,
+      icon: 'staffing',
+      group: 'operations',
+    });
+  }
+
+  if (canManageAttendance(user) || user.employeeId) {
+    items.push({
+      href: '/alerts',
+      label: nav.alerts,
+      hint: nav.alertsHint,
+      icon: 'alerts',
+      group: 'operations',
+    });
+  }
+
+  items.push({
+    href: '/witness',
+    label: nav.witness,
+    hint: nav.witnessHint,
+    icon: 'witness',
+    group: 'operations',
+  });
+
   if (canManageQr(user)) {
     items.push({
       href: '/qr',
@@ -162,6 +290,14 @@ function operationsItems(
       group: 'operations',
     });
   }
+
+  items.push(cameraItem(user, nav), {
+    href: '/ledger',
+    label: nav.ledger,
+    hint: nav.ledgerHint,
+    icon: 'ledger',
+    group: 'operations',
+  });
 
   if (user.employeeId) {
     items.push({
@@ -204,6 +340,13 @@ function organizationItems(
 
   if (canManageUsers(user)) {
     items.push({
+      href: '/start',
+      label: nav.start,
+      hint: nav.startHint,
+      icon: 'start',
+      group: 'organization',
+    });
+    items.push({
       href: '/users',
       label: nav.users,
       hint: nav.usersHint,
@@ -212,18 +355,72 @@ function organizationItems(
     });
   }
 
+  if (canViewSystem(user)) {
+    items.push({
+      href: '/system',
+      label: nav.system,
+      hint: nav.systemHint,
+      icon: 'system',
+      group: 'organization',
+    });
+  }
+
+  items.push({
+    href: '/holidays',
+    label: nav.holidays,
+    hint: nav.holidaysHint,
+    icon: 'holidays',
+    group: 'organization',
+  });
+
+  if (user.employeeId) {
+    items.push({
+      href: '/my-data',
+      label: nav.myData,
+      hint: nav.myDataHint,
+      icon: 'myData',
+      group: 'organization',
+    });
+    items.push({
+      href: '/file-views',
+      label: nav.fileViews,
+      hint: nav.fileViewsHint,
+      icon: 'fileViews',
+      group: 'organization',
+    });
+  }
+
+  items.push({
+    href: '/security',
+    label: nav.security,
+    hint: nav.securityHint,
+    icon: 'security',
+    group: 'organization',
+  });
+  items.push({
+    href: '/guide',
+    label: nav.guide,
+    hint: nav.guideHint,
+    icon: 'guide',
+    group: 'organization',
+  });
+
   return items;
 }
 
 export function buildNavItems(
   user: AuthenticatedUser,
   nav: Messages['nav'],
+  locale: Locale = 'fr',
 ): NavItem[] {
+  const kind = user.organizationKind ?? 'company';
   return [
     ...overviewItems(user, nav),
     ...operationsItems(user, nav),
     ...organizationItems(user, nav),
-  ];
+  ]
+    .filter(({ href }) => !HIDDEN_PAGES[kind].has(href))
+    .map((item) => ({ ...item, label: navLabel(item.href, kind, locale) ?? item.label }));
 }
 
 export function findCurrentNavItem(

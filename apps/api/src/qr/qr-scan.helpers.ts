@@ -1,5 +1,6 @@
 import { Prisma, type AttendanceEventType } from '@prisma/client';
 import type { QrScanAction, QrScanResponse } from '@nawba/shared';
+import { punchDevice } from '../alerts/device-mark';
 import type { AttendanceService } from '../attendance/attendance.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import {
@@ -271,6 +272,10 @@ export async function claimTokenAndRecordScan(
         deviceId: 'branch-qr',
         reason: 'Verified branch QR scan',
         createdByUserId: input.userId,
+        ...punchDevice({
+          organizationId: input.employee.organizationId,
+          employeeId: input.employee.id,
+        }),
       },
     });
     const scan = await tx.attendanceQrScan.create({
