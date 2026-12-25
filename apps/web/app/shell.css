@@ -813,3 +813,31 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Notifications: the figure sits on the bell. */
+.topbar-bell {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--wos-border);
+  border-radius: 999px;
+  background: white;
+  color: var(--wos-ink);
+}
+.topbar-bell span {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -4px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--wos-danger);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}

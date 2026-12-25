@@ -48,6 +48,8 @@ export type NavIconKey =
   | 'start'
   | 'witness'
   | 'alerts'
+  | 'notifications'
+  | 'audit'
   | 'system';
 
 /** What each role opens every day, in the order of the menu: seven pages at most. */
@@ -178,6 +180,14 @@ function overviewItems(
       group: 'overview',
     });
   }
+
+  items.push({
+    href: '/notifications',
+    label: nav.notifications,
+    hint: nav.notificationsHint,
+    icon: 'notifications',
+    group: 'overview',
+  });
 
   return items;
 }
@@ -369,6 +379,16 @@ function organizationItems(
       hint: nav.usersHint,
       icon: 'users',
       group: 'organization',
+    });
+  }
+
+  if (canManageUsers(user)) {
+    items.push({
+      href: '/audit',
+      label: nav.audit,
+      hint: nav.auditHint,
+      icon: 'audit',
+      group: 'trust',
     });
   }
 

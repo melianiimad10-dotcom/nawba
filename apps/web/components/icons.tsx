@@ -5,6 +5,7 @@ export {
   ArrowUpRight,
   BarChart3,
   Bell,
+  ScrollText,
   Building2,
   CalendarCheck2,
   CalendarDays,

@@ -1,6 +1,7 @@
 import type { LucideIcon } from '@/components/icons';
 import {
   BarChart3,
+  Bell,
   Building2,
   CalendarCheck2,
   CalendarDays,
@@ -16,6 +17,7 @@ import {
   UserCheck,
   UserMinus,
   FileSearch,
+  ScrollText,
   KeyRound,
   LayoutDashboard,
   Monitor,
@@ -61,6 +63,8 @@ const ICONS: Record<NavIconKey, LucideIcon> = {
   alerts: ShieldAlert,
   swaps: ArrowLeftRight,
   fileViews: FileSearch,
+  notifications: Bell,
+  audit: ScrollText,
   system: Server,
 };
 

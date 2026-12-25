@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   useCallback,
@@ -11,7 +12,7 @@ import {
 } from 'react';
 import type { AuthenticatedUser } from '@nawba/shared';
 import { CommandPalette } from '@/components/command-palette';
-import { Menu, Search } from '@/components/icons';
+import { Bell, Menu, Search } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { UserMenu } from '@/components/user-menu';
 import { useI18n } from '@/lib/i18n/client';
@@ -76,11 +77,13 @@ function TopbarLeading({
 function TopbarActions({
   user,
   roleName,
+  unread,
   onOpenPalette,
   messages,
 }: {
   user: AuthenticatedUser;
   roleName: string;
+  unread: number | null;
   onOpenPalette: () => void;
   messages: Messages;
 }) {
@@ -100,6 +103,14 @@ function TopbarActions({
         <kbd>{messages.commandPalette.shortcut}</kbd>
       </button>
 
+      <Link
+        href="/notifications"
+        className="topbar-bell"
+        aria-label={`${messages.nav.notifications}${unread ? ` (${unread})` : ''}`}
+      >
+        <Bell size={18} aria-hidden="true" />
+        {unread ? <span aria-hidden="true">{unread > 99 ? '99+' : unread}</span> : null}
+      </Link>
       <LanguageSwitcher variant="inline" />
       <UserMenu user={user} roleName={roleName} />
     </div>
@@ -109,11 +120,13 @@ function TopbarActions({
 export function Topbar({
   user,
   roleName,
+  unread,
   navOpen,
   onOpenNav,
 }: {
   user: AuthenticatedUser;
   roleName: string;
+  unread: number | null;
   navOpen: boolean;
   onOpenNav: (trigger: HTMLButtonElement) => void;
 }) {
@@ -143,6 +156,7 @@ export function Topbar({
         <TopbarActions
           user={user}
           roleName={roleName}
+          unread={unread}
           onOpenPalette={() => setPaletteOpen(true)}
           messages={messages}
         />

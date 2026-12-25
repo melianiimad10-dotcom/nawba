@@ -17,6 +17,8 @@ describe('AuditService', () => {
   const auditCreate = jest.fn();
   const auditFindMany = jest.fn();
   const auditCount = jest.fn();
+  const employeeFindMany = jest.fn();
+  const nobody = () => Promise.resolve([]);
 
   const prisma = {
     auditLog: {
@@ -24,6 +26,14 @@ describe('AuditService', () => {
       findMany: auditFindMany,
       count: auditCount,
     },
+    organization: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Algiers' }) },
+    employee: { findMany: employeeFindMany },
+    user: { findMany: nobody },
+    attendanceAdjustment: { findMany: nobody },
+    leaveRequest: { findMany: nobody },
+    overtimeRequest: { findMany: nobody },
+    branch: { findMany: nobody },
+    department: { findMany: nobody },
   } as unknown as PrismaService;
 
   const service = new AuditService(prisma);
@@ -33,6 +43,7 @@ describe('AuditService', () => {
     auditCreate.mockResolvedValue({});
     auditFindMany.mockResolvedValue([]);
     auditCount.mockResolvedValue(0);
+    employeeFindMany.mockResolvedValue([]);
   });
 
   it('records the supplied audit payload', async () => {
@@ -79,11 +90,11 @@ describe('AuditService', () => {
     );
   });
 
-  it('does not restrict global audit reads by organization', async () => {
-    await service.list({ page: 1, pageSize: 20 }, superAdmin);
+  it('keeps a global administrator to their own organization', async () => {
+    await service.list({ page: 1, pageSize: 20, area: 'leave' }, superAdmin);
 
     const where = auditFindMany.mock.calls[0][0].where;
-    expect(where.organizationId).toBeUndefined();
+    expect(where).toEqual({ organizationId: 'org-root', action: { startsWith: 'leave.' } });
   });
 
   it('applies action, entity, and date filters', async () => {
@@ -108,8 +119,9 @@ describe('AuditService', () => {
           entityType: 'leave_request',
           entityId: 'leave-1',
           createdAt: {
-            gte: new Date('2026-11-01T00:00:00.000Z'),
-            lte: new Date('2026-11-08T23:59:59.999Z'),
+            // Midnight in Algiers.
+            gte: new Date('2026-10-31T23:00:00.000Z'),
+            lt: new Date('2026-11-08T23:00:00.000Z'),
           },
         }),
         skip: 10,
@@ -125,10 +137,11 @@ describe('AuditService', () => {
         organizationId: ORG_ID,
         branchId: 'branch-1',
         actorUserId: 'user-1',
+        actor: { fullName: 'Manager One' },
         actorRole: 'branch_manager',
-        action: 'attendance.correction.approved',
-        entityType: 'attendance_adjustment',
-        entityId: 'adj-1',
+        action: 'employee.status.changed',
+        entityType: 'employee',
+        entityId: 'emp-1',
         reason: 'Forgot card',
         before: null,
         after: { status: 'approved' },
@@ -137,6 +150,7 @@ describe('AuditService', () => {
       },
     ]);
     auditCount.mockResolvedValue(1);
+    employeeFindMany.mockResolvedValue([{ id: 'emp-1', fullName: 'Employee One' }]);
 
     const result = await service.list({ page: 1, pageSize: 20 }, hrUser);
 
@@ -146,10 +160,12 @@ describe('AuditService', () => {
         organizationId: ORG_ID,
         branchId: 'branch-1',
         actorUserId: 'user-1',
+        actorName: 'Manager One',
         actorRole: 'branch_manager',
-        action: 'attendance.correction.approved',
-        entityType: 'attendance_adjustment',
-        entityId: 'adj-1',
+        action: 'employee.status.changed',
+        entityType: 'employee',
+        entityId: 'emp-1',
+        subject: 'Employee One',
         reason: 'Forgot card',
         before: null,
         after: { status: 'approved' },

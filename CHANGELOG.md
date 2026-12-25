@@ -3,6 +3,14 @@
 All notable, verified project changes should be recorded here.
 
 ## Unreleased
+- Reminders, action log and printable report (2026-12-25): Nawba itself reports an
+  exit that was never recorded and a contract or document about to end
+  (migration 0020); a bell and a `/notifications` page show them to every account,
+  including managers without an employee record, who saw none before; `/audit` shows
+  administrators who changed what; the attendance report prints or saves as PDF
+  with a heading, repeated columns and a place to sign.
+  Verification: API 623 tests, web 429, integration 126 on PostgreSQL; pages used in
+  a browser, and the report saved as real PDF files in French and Arabic.
 - Easier to understand (2026-12-25): each role sees at most seven pages, the rest
   under “More options”, with proofs and personal data in their own group; `/start`
   has five steps, schedules included, adds the first place on the spot and stays on

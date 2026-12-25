@@ -129,10 +129,13 @@ export interface AuditLogDto {
   organizationId: string;
   branchId: string | null;
   actorUserId: string | null;
+  actorName: string | null;
   actorRole: string | null;
   action: string;
   entityType: string;
   entityId: string | null;
+  /** Name of the person, branch or department concerned, when there is one. */
+  subject: string | null;
   reason: string | null;
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;

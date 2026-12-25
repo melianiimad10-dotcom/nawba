@@ -1,6 +1,6 @@
 # Toutes les fonctions de Nawba
 
-40 fonctions. Ce document est produit à partir de la page « Guide » de l'application
+42 fonctions. Ce document est produit à partir de la page « Guide » de l'application
 (`apps/web/lib/guide`) : modifiez les textes là-bas.
 
 ## Pointer et suivre
@@ -99,6 +99,18 @@ La journée en une frise : prévu, présent, pause, retard, absence.
 2. Toucher une personne pour le détail
 
 Pour : Super administrateur, Administrateur de l'entreprise, Responsable RH, Responsable d'agence, Comptable. Page `/dashboard`.
+
+### Notifications
+
+La cloche annonce les demandes, les réponses, une sortie non enregistrée, et un contrat ou un document à échéance.
+
+1. Appuyer sur la cloche
+2. Ouvrir la page concernée
+3. Tout marquer comme lu
+
+**À savoir :** Une sortie est signalée quatre heures après la fin de l’horaire, quand elle ne peut plus être pointée. Pas d’e-mail ni de SMS.
+
+Pour : tout le monde. Page `/notifications`.
 
 ### Centre de contrôle
 
@@ -348,6 +360,18 @@ Recalcule la chaîne entière et désigne le pointage modifié, avec les deux he
 **À savoir :** Une réécriture totale ne se voit qu’avec un reçu gardé dehors ou un téléphone témoin.
 
 Pour : Super administrateur, Administrateur de l'entreprise, Responsable RH, Comptable. Page `/ledger`.
+
+### Journal des actions
+
+Qui a changé quoi, et quand : comptes, rôles, décisions, horaires, lieux.
+
+1. Choisir un sujet et des dates
+2. Afficher
+3. Ouvrir Détails pour voir l’avant et l’après
+
+**À savoir :** Il se lit seulement. Les fiches de paie ont leur propre historique.
+
+Pour : Super administrateur, Administrateur de l'entreprise. Page `/audit`.
 
 ### Téléphones témoins
 

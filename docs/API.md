@@ -196,6 +196,19 @@ A day that is still running reads as `scheduled` before the shift starts and
 `working` until it ends. These two statuses are never stored: afterwards the same
 day is `absent` or `missing_checkout`.
 
+## Action log
+
+`GET /audit-logs?area=&action=&entityType=&entityId=&from=&to=&page=&pageSize=` —
+administrators, own organization only, newest first. Read-only. Dates are days in
+the time zone of the organization.
+
+## Reminders
+
+Every ten minutes the API writes, once per person: `attendance.missing_checkout`
+to the employee and `attendance.missing_checkouts` to the managers of the branch,
+four hours after the end of the shift; `hr.deadline.contract` and
+`hr.deadline.document` to HR and administrators, 30 days ahead.
+
 ## First steps
 
 `GET /organizations/setup` — administrators, own organization. Counts of places,
