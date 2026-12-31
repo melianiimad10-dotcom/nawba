@@ -1,13 +1,6 @@
 import { selfAttendanceEventSchema } from '@nawba/shared';
-import { proxyMutation } from '@/lib/proxy';
+import { proxyPunch } from '../../attendance/punch';
 
 export async function POST(request: Request) {
-  return proxyMutation(
-    request,
-    '/api/me/attendance/events',
-    'POST',
-    selfAttendanceEventSchema,
-    (messages) => messages.me.actionError,
-    201,
-  );
+  return proxyPunch(request, '/api/me/attendance/events', selfAttendanceEventSchema, (messages) => messages.me.actionError);
 }

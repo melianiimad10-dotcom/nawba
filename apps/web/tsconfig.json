@@ -44,6 +44,6 @@
   ],
   "exclude": [
     "node_modules",
-    "**/*.spec.ts"
+    "**/*.spec.ts", "lib/media/fake-peer.ts"
   ]
 }

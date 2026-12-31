@@ -16,10 +16,15 @@ import { Sidebar } from './sidebar';
 export function AppShell({
   user,
   roleName,
+  settingUp,
+  unread,
   children,
 }: {
   user: AuthenticatedUser;
   roleName: string;
+  settingUp: boolean;
+  /** null: the figure could not be read. */
+  unread: number | null;
   children: ReactNode;
 }) {
   const { messages } = useI18n();
@@ -57,6 +62,7 @@ export function AppShell({
       <Sidebar
         user={user}
         roleName={roleName}
+        settingUp={settingUp}
         open={navOpen}
         onClose={closeNav}
       />
@@ -66,6 +72,7 @@ export function AppShell({
         <Topbar
           user={user}
           roleName={roleName}
+          unread={unread}
           navOpen={navOpen}
           onOpenNav={openNav}
         />

@@ -24,6 +24,7 @@ import { StatCard } from '@/components/ui/stat-card';
 import { Table, TableWrap } from '@/components/ui/table';
 import { formatTime, statusTones } from '@/lib/format';
 import type { Locale, Messages } from '@/lib/i18n/types';
+import { PrintButton } from './print-button';
 
 function formatDuration(
   minutes: number,
@@ -112,6 +113,7 @@ function ReportExportActions({
 }) {
   return (
     <div className="form-actions report-actions">
+      <PrintButton label={t.print} />
       <Button
         type="submit"
         variant="primary"
@@ -163,7 +165,7 @@ export function ReportFiltersPanel({
   t: Messages['reports'];
 }) {
   return (
-    <Panel>
+    <Panel className="report-filters-panel">
       <PanelHeader title={t.filters} description={t.filtersHint} />
       <form method="get" className="form form-grid report-filters">
         <ReportDateFields from={from} to={to} t={t} />

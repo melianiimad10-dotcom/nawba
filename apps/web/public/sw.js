@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nawba-v7';
+const CACHE_NAME = 'nawba-v8';
 const PRECACHE = [
   '/offline',
   '/manifest.webmanifest',

@@ -1,0 +1,375 @@
+/* Live tile, purpose bar and strip, also used by the control room. */
+.cam-tile p {
+  margin: 0;
+}
+
+.cam-tile kbd {
+  padding: 0 5px;
+  border: 1px solid var(--ops-line-strong);
+  border-radius: 3px;
+  background: var(--ops-raised);
+  font-family: var(--ops-mono);
+  font-size: 11px;
+}
+
+.cam-muted {
+  color: var(--ops-muted, var(--wos-muted));
+}
+
+.cam-link {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--ops-line-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.cam-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Purpose */
+.cam-purpose {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 14px 16px;
+  border-color: var(--ops-line-strong);
+}
+
+.cam-purpose[data-chosen] {
+  gap: 4px 12px;
+  padding: 5px 12px;
+  border-color: var(--ops-line);
+  font-size: 13px;
+}
+
+.cam-purpose[data-chosen] .cam-link {
+  margin-inline-start: auto;
+}
+
+.cam-purpose-mark {
+  width: 7px;
+  height: 7px;
+  background: var(--ops-info);
+}
+
+.cam-purpose-text {
+  flex: 1 1 340px;
+}
+
+.cam-purpose-text h2 {
+  font-size: 16px;
+}
+
+.cam-purpose-text p {
+  max-width: 68ch;
+  color: var(--ops-muted);
+}
+
+.cam-purpose-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Tile */
+.cam-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--ops-line);
+  background: var(--ops-bg);
+  overflow: hidden;
+  container-type: size;
+}
+
+.cam-tile video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: contain;
+}
+
+.cam-tile[data-state='frozen'] {
+  border-color: var(--ops-warn);
+}
+
+/* An old picture is visibly old: no colour, and covered by its explanation. */
+.cam-tile[data-state='frozen'] video {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.cam-tile-top,
+.cam-tile-bottom {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 5px 9px;
+  background: rgb(6 11 13 / 82%);
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+  inset-inline: 0;
+}
+
+.cam-tile-top {
+  top: 0;
+}
+
+.cam-tile-bottom {
+  bottom: 0;
+}
+
+.cam-tile-top strong,
+.cam-place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cam-tile-top strong {
+  flex: 0 1 auto;
+  font-size: 13px;
+}
+
+.cam-place {
+  flex: 1 1 0;
+  color: var(--ops-muted);
+  text-align: end;
+}
+
+.cam-measure {
+  color: var(--ops-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cam-tile .ops-status {
+  white-space: nowrap;
+}
+
+.cam-clock {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.cam-select {
+  position: absolute;
+  z-index: 1;
+  border: 0;
+  background: none;
+  inset: 0;
+  cursor: pointer;
+}
+
+.cam-tile:has(.cam-select:hover) {
+  border-color: var(--ops-line-strong);
+}
+
+.cam-tile .cam-select:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Every state but "live" covers the picture. */
+.cam-notice {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 34px 14px 12px;
+  color: var(--ops-muted);
+  font-size: 12px;
+  text-align: center;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cam-tile:not([data-state='frozen']) .cam-notice {
+  background: repeating-linear-gradient(
+      135deg,
+      transparent 0 11px,
+      rgb(27 43 48 / 45%) 11px 12px
+    )
+    var(--ops-panel);
+}
+
+.cam-notice .ops-status {
+  font-size: 15px;
+}
+
+.cam-notice .cam-link {
+  color: var(--ops-text);
+  pointer-events: auto;
+}
+
+.cam-tile[data-state='frozen'] .cam-notice {
+  color: var(--ops-text);
+}
+
+.cam-notice-hint {
+  max-width: 44ch;
+}
+
+.cam-notice-detail {
+  color: var(--ops-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cam-progress {
+  position: absolute;
+  height: 2px;
+  background: var(--ops-info);
+  animation: cam-progress 1.4s linear infinite;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 30%;
+}
+
+@keyframes cam-progress {
+  from {
+    inset-inline-start: -30%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+
+/* The room a tile has decides what it shows, wherever it is placed. */
+@container (max-width: 460px) {
+  .cam-tile-top,
+  .cam-tile-bottom {
+    gap: 4px 8px;
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  .cam-tile .cam-tile-bottom .ops-status {
+    font-size: 11px;
+  }
+}
+
+@container (max-width: 300px) {
+  .cam-measure {
+    display: none;
+  }
+}
+
+@container (max-width: 220px) {
+  .cam-place {
+    display: none;
+  }
+}
+
+@container (max-width: 250px) or (max-height: 130px) {
+  .cam-clock,
+  .cam-measure,
+  .cam-notice-hint,
+  .cam-notice-detail {
+    display: none;
+  }
+
+  .cam-notice .ops-status {
+    font-size: 13px;
+  }
+}
+
+/* Side list: identity on one side, the whole picture on the other. */
+@container (max-height: 110px) {
+  .cam-tile video {
+    width: 52%;
+    inset-inline: auto 0;
+  }
+
+  .cam-tile-top,
+  .cam-tile-bottom {
+    background: none;
+    inset-inline-end: 52%;
+  }
+
+  .cam-place,
+  .cam-notice .cam-link {
+    display: none;
+  }
+}
+
+/* Low band at the foot of the control room (about 190 px). */
+.cam-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-height: 150px;
+}
+
+.cam-strip p,
+.cam-strip h2,
+.cam-strip-empty {
+  margin: 0;
+}
+
+.cam-strip-empty {
+  color: var(--ops-muted, var(--wos-muted));
+}
+
+.cam-strip .cam-purpose {
+  gap: 6px 16px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.cam-strip .cam-purpose[data-chosen] {
+  padding-block: 0;
+}
+
+.cam-strip .cam-purpose-text h2 {
+  font-size: 13px;
+}
+
+.cam-strip .cam-purpose .ops-button {
+  min-height: 30px;
+  padding-inline: 10px;
+}
+
+.cam-strip-tiles {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+@media (max-width: 760px) {
+  .cam-strip {
+    height: auto;
+  }
+
+  .cam-strip-tiles {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cam-strip .cam-tile {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cam-progress {
+    width: 100%;
+    animation: none;
+  }
+}

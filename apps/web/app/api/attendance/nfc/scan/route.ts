@@ -1,13 +1,6 @@
 import { nfcScanSchema } from '@nawba/shared';
-import { proxyMutation } from '@/lib/proxy';
+import { proxyPunch } from '../../punch';
 
 export async function POST(request: Request) {
-  return proxyMutation(
-    request,
-    '/api/attendance/nfc/scan',
-    'POST',
-    nfcScanSchema,
-    (m) => m.qr.scanError,
-    201,
-  );
+  return proxyPunch(request, '/api/attendance/nfc/scan', nfcScanSchema, (messages) => messages.qr.scanError);
 }

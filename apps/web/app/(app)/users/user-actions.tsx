@@ -45,7 +45,10 @@ function useUserActions(user: UserListItem, messages: Messages) {
         token?: unknown;
       };
       if (action === 'password-reset' && result.token) {
-        setResetToken(String(result.token));
+        // After the #, so the token never reaches a server log.
+        setResetToken(
+          `${window.location.origin}/reset-password#${String(result.token)}`,
+        );
         setCopied(false);
       } else if (action === 'roles') {
         setNotice(t.rolesSaved);

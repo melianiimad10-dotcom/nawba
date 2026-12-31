@@ -13,6 +13,24 @@ export async function getSessionToken(): Promise<string | undefined> {
   return store.get(SESSION_COOKIE)?.value;
 }
 
+/** Longest wait before the sign-in page is shown anyway. */
+const SESSION_CHECK_TIMEOUT_MS = 3000;
+
+/**
+ * Ask the API whether the stored session still works. An expired or revoked
+ * cookie must show the sign-in form: redirecting on its mere presence would
+ * bounce forever between the form and the protected pages.
+ */
+export async function hasActiveSession(): Promise<boolean> {
+  const token = await getSessionToken();
+  if (!token) return false;
+  const signal = AbortSignal.timeout(SESSION_CHECK_TIMEOUT_MS);
+  return apiFetch('/api/auth/me', { signal }, token).then(
+    () => true,
+    () => false,
+  );
+}
+
 /**
  * Resolve the current account through the API so revoked tokens do not
  * grant access to a protected layout. Propagate connectivity failures

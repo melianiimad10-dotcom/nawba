@@ -1,3 +1,16 @@
+import type { AttendanceEventType } from '@nawba/shared';
+import type { Messages } from '@/lib/i18n/types';
+
+/** Name of each kind of punch, in the order of a day. */
+export const punchLabels = (t: Messages['me']): Record<AttendanceEventType, string> => ({
+  check_in: t.checkIn,
+  break_start: t.breakStart,
+  break_end: t.breakEnd,
+  temporary_exit: t.temporaryExit,
+  return: t.return,
+  check_out: t.checkOut,
+});
+
 /** Labels used by the request status badges in the self-service panels. */
 export type RequestStatusLabels = {
   pending: string;

@@ -16,3 +16,15 @@ export const organizationSchema = createOrganizationSchema.extend({
 });
 
 export type Organization = z.infer<typeof organizationSchema>;
+
+/** What an organization already has, to tell its administrator what is left to do. */
+export interface OrganizationSetup {
+  places: number;
+  groups: number;
+  /** Active people, and how many of them have a schedule. */
+  people: number;
+  scheduled: number;
+  shifts: number;
+  /** Somebody has already checked in, in any way. */
+  arrived: boolean;
+}

@@ -17,7 +17,7 @@ import { interpolate } from '@/lib/i18n/interpolate';
 import type { Messages } from '@/lib/i18n/messages';
 import { getI18n } from '@/lib/i18n/server';
 import type { Locale } from '@/lib/i18n/types';
-import { canViewEmployeeDirectory } from '@/lib/roles';
+import { canViewEmployeeDirectory, hasAnyRole } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
 import { payrollCopy } from '../payroll/copy';
 import { CreateEmployeeDrawer } from './create-employee-drawer';
@@ -37,6 +37,7 @@ function EmployeeRow({
   branches,
   showHR,
   showPayments,
+  showViews,
   locale,
   messages,
 }: {
@@ -44,6 +45,7 @@ function EmployeeRow({
   branches: BranchListItem[];
   showHR: boolean;
   showPayments: boolean;
+  showViews: boolean;
   locale: Locale;
   messages: Messages;
 }) {
@@ -94,6 +96,11 @@ function EmployeeRow({
             {payrollCopy[locale].history}
           </Link>
         )}
+        {showViews && (
+          <Link href={`/file-views?employee=${employee.id}`}>
+            {messages.nav.fileViewsHint}
+          </Link>
+        )}
       </td>
     </tr>
   );
@@ -104,6 +111,7 @@ function EmployeesTable({
   branches,
   showHR,
   showPayments,
+  showViews,
   locale,
   messages,
 }: {
@@ -111,6 +119,7 @@ function EmployeesTable({
   branches: BranchListItem[];
   showHR: boolean;
   showPayments: boolean;
+  showViews: boolean;
   locale: Locale;
   messages: Messages;
 }) {
@@ -138,6 +147,7 @@ function EmployeesTable({
               branches={branches}
               showHR={showHR}
               showPayments={showPayments}
+              showViews={showViews}
               locale={locale}
               messages={messages}
             />
@@ -157,6 +167,8 @@ export default async function EmployeesPage() {
   const token = await getSessionToken();
   const { messages, locale } = await getI18n();
   const showHR = canManageHR(user);
+  // Same roles as the endpoint, which enforces them.
+  const showViews = hasAnyRole(user, ['super_admin', 'company_admin']);
   const showPayments = user.roles.some((role) =>
     ['company_admin', 'super_admin', 'accountant'].includes(role),
   );
@@ -215,6 +227,7 @@ export default async function EmployeesPage() {
             branches={branches}
             showHR={showHR}
             showPayments={showPayments}
+            showViews={showViews}
             locale={locale}
             messages={messages}
           />

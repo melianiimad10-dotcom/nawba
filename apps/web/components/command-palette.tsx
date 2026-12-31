@@ -15,7 +15,7 @@ import { Search, X } from '@/components/icons';
 import { NavIcon } from '@/components/nav-icon';
 import { cn } from '@/lib/cn';
 import { useI18n } from '@/lib/i18n/client';
-import type { Messages } from '@/lib/i18n/types';
+import type { Locale, Messages } from '@/lib/i18n/types';
 import { buildNavItems, type NavItem } from '@/lib/navigation';
 
 function CommandPaletteResults({
@@ -75,11 +75,12 @@ function CommandPaletteResults({
 function usePaletteResults(
   user: AuthenticatedUser,
   messages: Messages,
+  locale: Locale,
   query: string,
 ) {
   const items = useMemo(
-    () => buildNavItems(user, messages.nav),
-    [user, messages.nav],
+    () => buildNavItems(user, messages.nav, locale),
+    [user, messages.nav, locale],
   );
   return useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -289,7 +290,7 @@ export function CommandPalette({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const { messages } = useI18n();
+  const { messages, locale } = useI18n();
   const t = messages.commandPalette;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -297,7 +298,7 @@ export function CommandPalette({
   const listId = useId();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const results = usePaletteResults(user, messages, query);
+  const results = usePaletteResults(user, messages, locale, query);
 
   useDialogEffects(
     dialogRef,

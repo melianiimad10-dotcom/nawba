@@ -1,3 +1,4 @@
+import type { OrganizationKind } from '../schemas/roll-call';
 export interface AccountIdentity {
   id: string;
   email: string;
@@ -11,4 +12,6 @@ export interface AccountIdentity {
 /** The session endpoint additionally resolves the organization's time zone. */
 export interface AuthenticatedUser extends AccountIdentity {
   timezone: string;
+  /** Absent in answers of an older API: read as a company. */
+  organizationKind?: OrganizationKind;
 }

@@ -1,4 +1,5 @@
 import type { AttendanceEventType, AttendanceOwner } from '@nawba/shared';
+import { matchesReceipt } from './receipt';
 export const actionLabels = {
   check_in: 'checkIn',
   check_out: 'checkOut',
@@ -64,6 +65,9 @@ export function readQueue(owner: AttendanceOwner): QueuedAttendanceEvent[] {
       const item = JSON.parse(window.localStorage.getItem(key) ?? 'null');
       if (
         item &&
+        typeof item.id === 'string' &&
+        item.id.trim() &&
+        typeof item.occurredAt === 'string' &&
         key === namespace + item.id &&
         typeof item.type === 'string' &&
         Object.hasOwn(actionLabels, item.type) &&
@@ -130,14 +134,8 @@ export async function flushQueue(owner: AttendanceOwner, fetcher: typeof fetch =
         }),
       });
       if (response.ok) {
-        const { event } = await response.json();
-        if (
-          !event?.id ||
-          event.employeeId !== owner.employeeId ||
-          event.type !== item.type ||
-          Date.parse(event.occurredAt) !== Date.parse(item.occurredAt)
-        )
-          break;
+        const payload: unknown = await response.json();
+        if (!matchesReceipt(payload, owner.employeeId, item)) break;
         removeEvent(owner, item.id);
         synced++;
       } else if (response.status === 400) {

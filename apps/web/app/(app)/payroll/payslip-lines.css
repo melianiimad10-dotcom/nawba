@@ -1,0 +1,129 @@
+.pay-lines,
+.pay-versions,
+.pay-verify ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pay-lines > li {
+  border-block-end: 1px solid var(--wos-border);
+}
+.pay-lines summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-block: 0.55rem;
+  cursor: pointer;
+  list-style: none;
+}
+.pay-lines summary::-webkit-details-marker {
+  display: none;
+}
+.pay-lines summary::before {
+  content: '+';
+  inline-size: 0.8rem;
+  color: var(--wos-muted);
+}
+.pay-lines details[open] > summary::before {
+  content: '−';
+}
+.pay-lines summary > bdi {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pay-net > summary {
+  font-weight: 700;
+}
+.pay-how {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--wos-radius-xs);
+  background: var(--wos-surface-2);
+}
+.pay-how p {
+  margin: 0;
+}
+.pay-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.35rem 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.pay-term {
+  display: grid;
+}
+.pay-term small,
+.pay-source,
+.pay-verify small {
+  color: var(--wos-muted);
+  font-size: var(--wos-text-xs);
+}
+.pay-source a {
+  color: inherit;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.pay-result {
+  white-space: nowrap;
+}
+.pay-steps {
+  margin: 0;
+}
+.pay-steps > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.3rem;
+}
+.pay-steps dd {
+  margin: 0;
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pay-warning {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--wos-warning-border);
+  border-radius: var(--wos-radius-xs);
+  background: var(--wos-warning-soft);
+  color: var(--wos-warning);
+}
+.pay-verify {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.pay-verify [role='status'] {
+  display: grid;
+  gap: 0.5rem;
+}
+.pay-versions {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+.pay-versions > li {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--wos-border-strong);
+}
+.pay-arrow {
+  display: inline-block;
+}
+[dir='rtl'] .pay-arrow {
+  transform: scaleX(-1);
+}
+@media print {
+  .pay-how,
+  .pay-verify {
+    display: none !important;
+  }
+  .pay-lines summary::before {
+    content: none !important;
+  }
+}

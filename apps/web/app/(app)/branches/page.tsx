@@ -15,7 +15,7 @@ import {
   canViewEmployeeDirectory,
 } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
-import { BranchEditForm } from './branch-edit-form';
+import { BranchCreateForm, BranchEditForm } from './branch-edit-form';
 import { DepartmentManager } from './department-manager';
 
 interface DepartmentItem {
@@ -126,6 +126,11 @@ export default async function BranchesPage() {
             {branches.length}
           </Badge>
         }
+        actions={
+          canManageBranches(user) ? (
+            <BranchCreateForm organizationId={user.organizationId} />
+          ) : undefined
+        }
       />
 
       {error ? (
@@ -134,7 +139,7 @@ export default async function BranchesPage() {
         </div>
       ) : null}
 
-      {branches.length === 0 ? (
+      {error ? null : branches.length === 0 ? (
         <EmptyState title={t.emptyTitle} hint={t.emptyHint} />
       ) : (
         <section className="card-grid">

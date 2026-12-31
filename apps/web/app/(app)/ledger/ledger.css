@@ -1,0 +1,106 @@
+.ledger-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wos-space-4);
+}
+.ledger-actions,
+.ledger-badges,
+.ledger-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wos-space-2);
+}
+.ledger-note,
+.ledger-verdict p {
+  margin: 0;
+}
+.ledger-verdict {
+  display: flex;
+  gap: var(--wos-space-3);
+  padding: var(--wos-space-4);
+  border: 1px solid;
+  border-radius: var(--wos-radius-md);
+}
+.ledger-verdict > svg {
+  flex: none;
+}
+.ledger-verdict strong {
+  font-size: var(--wos-text-md);
+}
+.ledger-verdict-success {
+  color: var(--wos-success);
+  background: var(--wos-success-soft);
+  border-color: var(--wos-success-border);
+}
+.ledger-verdict-warning {
+  color: var(--wos-warning);
+  background: var(--wos-warning-soft);
+  border-color: var(--wos-warning-border);
+}
+.ledger-verdict-danger {
+  color: var(--wos-danger);
+  background: var(--wos-danger-soft);
+  border-color: var(--wos-danger-border);
+}
+.ledger-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--wos-space-4);
+  margin: 0;
+}
+.ledger-facts dt,
+.ledger-key > .muted {
+  color: var(--wos-muted);
+  font-size: var(--wos-text-xs);
+}
+.ledger-facts dd {
+  margin: 0;
+  font-weight: 650;
+}
+.ledger-list,
+.ledger-changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ledger-list > li {
+  padding-block: var(--wos-space-3);
+  border-block-start: 1px solid var(--wos-border);
+  overflow-wrap: anywhere;
+}
+.ledger-list > li > .muted,
+.ledger-proof > div > .muted {
+  display: block;
+}
+.ledger-proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wos-space-3);
+}
+.ledger-proof > div {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.ledger-badges {
+  margin-block-start: var(--wos-space-1);
+}
+.ledger-copy code {
+  overflow-wrap: anywhere;
+}
+.ledger-chain {
+  height: clamp(240px, 34vw, 350px);
+  margin-inline: var(--wos-space-4);
+  border: 1px solid var(--ops-line);
+  border-radius: var(--ops-radius);
+  background: radial-gradient(ellipse at 50% 45%, #0f242a, #060b0d 75%);
+}
+/* The text follows the light that runs along the chain. */
+.ledger-report {
+  animation: wos-rise 420ms var(--wos-ease-out) 900ms both;
+}
+.ledger-chain + .ledger-body {
+  padding-block-start: var(--wos-space-4);
+}

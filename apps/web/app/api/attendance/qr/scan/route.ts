@@ -1,13 +1,6 @@
 import { qrScanSchema } from '@nawba/shared';
-import { proxyMutation } from '@/lib/proxy';
+import { proxyPunch } from '../../punch';
 
 export async function POST(request: Request) {
-  return proxyMutation(
-    request,
-    '/api/attendance/qr/scan',
-    'POST',
-    qrScanSchema,
-    (messages) => messages.qr.scanError,
-    201,
-  );
+  return proxyPunch(request, '/api/attendance/qr/scan', qrScanSchema, (messages) => messages.qr.scanError);
 }

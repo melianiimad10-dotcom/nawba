@@ -1,15 +1,15 @@
 /** @type {import('next').NextConfig} */
 const path = require('node:path');
-const isDevelopment = process.env.NODE_ENV !== 'production';
 const isPackageBuild = process.env.WOS_PACKAGE_BUILD === '1';
 
-const contentSecurityPolicy = [
+// Standalone files only. Pages get a stricter policy from middleware.ts.
+const filePolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
+  "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  isDevelopment ? "connect-src 'self' ws: wss:" : "connect-src 'self'",
+  "connect-src 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -30,15 +30,23 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // In the box, Caddy sends /media to the video server. Without it, for
+  // development only, Next.js can do the same.
+  ...(process.env.MEDIA_DEV_ORIGIN && {
+    async rewrites() {
+      return [
+        {
+          source: '/media/:path*',
+          destination: `${process.env.MEDIA_DEV_ORIGIN}/:path*`,
+        },
+      ];
+    },
+  }),
   async headers() {
     return [
       {
         source: '/(.*)',
         headers: [
-          {
-            key: 'Content-Security-Policy',
-            value: contentSecurityPolicy,
-          },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           {
@@ -54,6 +62,10 @@ const nextConfig = {
             value: 'max-age=63072000; includeSubDomains; preload',
           },
         ],
+      },
+      {
+        source: '/:file(.*\\.html)',
+        headers: [{ key: 'Content-Security-Policy', value: filePolicy }],
       },
       {
         source: '/api/:path*',

@@ -1,0 +1,122 @@
+.start {
+  max-width: 920px;
+}
+.start-steps,
+.start-ways,
+.start-figures {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.start-steps {
+  display: grid;
+  gap: var(--wos-space-4);
+  counter-reset: step;
+}
+.start-steps > li {
+  counter-increment: step;
+}
+.start-steps h2::before {
+  content: counter(step) '. ';
+}
+.start-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--wos-space-3);
+  font-size: var(--wos-text-md);
+}
+.start-step p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--wos-ink-2);
+}
+.start-step h2 {
+  margin: 0;
+  color: var(--wos-ink);
+  font-size: var(--wos-text-xl);
+}
+.start-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wos-space-2);
+  width: 100%;
+}
+.start-step .ui-badge {
+  font-size: var(--wos-text-sm);
+}
+.start-step form,
+.start-ways {
+  width: 100%;
+}
+.start-step .ui-button {
+  min-height: 44px;
+  font-size: var(--wos-text-md);
+}
+.start-finished {
+  margin: 0;
+  font-size: var(--wos-text-md);
+}
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wos-space-3);
+}
+.start-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--wos-space-5);
+  color: var(--wos-ink);
+  font-weight: 600;
+}
+.start-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--wos-space-3);
+  min-width: 0;
+  margin: 0 0 var(--wos-space-4);
+  padding: 0;
+  border: 0;
+}
+.start-kinds label {
+  display: flex;
+  align-items: center;
+  gap: var(--wos-space-3);
+  min-height: 64px;
+  padding: var(--wos-space-3) var(--wos-space-4);
+  border: 1px solid var(--wos-border-strong);
+  border-radius: var(--wos-radius-md);
+  color: var(--wos-ink-2);
+  cursor: pointer;
+}
+.start-kinds label:has(:checked) {
+  border-color: var(--wos-brand-500);
+  background: var(--wos-brand-50);
+}
+.start-kinds input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--wos-brand-500);
+}
+.start-kinds strong {
+  display: block;
+  color: var(--wos-ink);
+  font-size: var(--wos-text-lg);
+}
+.start-ways > li {
+  display: grid;
+  justify-items: start;
+  gap: var(--wos-space-2);
+  padding-block: var(--wos-space-4);
+  border-top: 1px solid var(--wos-border);
+}
+.start-ways h3 {
+  margin: 0;
+  color: var(--wos-ink);
+  font-size: var(--wos-text-lg);
+}

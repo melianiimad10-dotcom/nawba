@@ -9,6 +9,8 @@ import { roleNameSchema } from './role';
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(8).max(128),
+  /** Six digits from the authenticator, or a recovery code. */
+  code: z.string().trim().min(6).max(16).optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

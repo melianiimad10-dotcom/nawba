@@ -72,6 +72,8 @@ export const statusTones: Record<
   on_leave: 'neutral',
   absent: 'danger',
   missing_checkout: 'danger',
+  scheduled: 'neutral',
+  working: 'success',
   incomplete: 'neutral',
   off: 'neutral',
 };

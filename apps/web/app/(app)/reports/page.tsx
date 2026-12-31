@@ -9,11 +9,15 @@ import { apiFetch } from '@/lib/api';
 import { getI18n } from '@/lib/i18n/server';
 import { canViewEmployeeDirectory, canViewReports } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
+import { formatDate, formatDateTime } from '@/lib/format';
+import { interpolate } from '@/lib/i18n/interpolate';
+import { HolidayNote } from '../holidays/holiday-note';
 import {
   ReportFiltersPanel,
   ReportTablePanel,
   ReportTotalsGrid,
 } from './reports-panels';
+import './reports.css';
 
 function isDate(value: string | undefined): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -27,14 +31,11 @@ type ReportSearchParams = {
 };
 
 /** Resolves the report date range and scope filters from the query string. */
-function resolveReportScope(params: ReportSearchParams) {
-  const now = new Date();
-  const defaultFrom = `${now.getUTCFullYear()}-${String(
-    now.getUTCMonth() + 1,
-  ).padStart(2, '0')}-01`;
+function resolveReportScope(params: ReportSearchParams, timeZone: string) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
   return {
-    from: isDate(params.from) ? params.from : defaultFrom,
-    to: isDate(params.to) ? params.to : now.toISOString().slice(0, 10),
+    from: isDate(params.from) ? params.from : `${today.slice(0, 7)}-01`,
+    to: isDate(params.to) ? params.to : today,
     branchId: typeof params.branchId === 'string' ? params.branchId : '',
     employeeId:
       typeof params.employeeId === 'string' ? params.employeeId : '',
@@ -61,12 +62,15 @@ async function loadReportData(
     page: 1,
     pageSize: 100,
   };
-  const [report, branches, employees] = await Promise.all([
+  const [report, organization, branches, employees] = await Promise.all([
     apiFetch<AttendanceReport>(
       `/api/reports/attendance?${query.toString()}`,
       {},
       token,
     ).catch(() => null),
+    apiFetch<{ name: string }>(`/api/organizations/${user.organizationId}`, {}, token).catch(
+      () => null,
+    ),
     apiFetch<BranchListItem[]>('/api/branches', {}, token).catch(() => []),
     canViewEmployeeDirectory(user)
       ? apiFetch<EmployeeListResponse>(
@@ -76,7 +80,7 @@ async function loadReportData(
         ).catch(() => emptyEmployees)
       : Promise.resolve(emptyEmployees),
   ]);
-  return { report, branches, employees };
+  return { report, organization, branches, employees };
 }
 
 /** Attendance reporting page with date/branch/employee filters and CSV/Excel exports. */
@@ -93,20 +97,41 @@ export default async function ReportsPage({
   const token = await getSessionToken();
   const { messages, locale } = await getI18n();
   const t = messages.reports;
-  const scope = resolveReportScope(await searchParams);
+  const scope = resolveReportScope(await searchParams, user.timezone);
   const query = buildReportQuery(scope);
   const csvQuery = new URLSearchParams(query);
   csvQuery.set('format', 'csv');
   const xlsQuery = new URLSearchParams(query);
   xlsQuery.set('format', 'xls');
-  const { report, branches, employees } = await loadReportData(
+  const { report, organization, branches, employees } = await loadReportData(
     user,
     token,
     query,
   );
 
+  const filteredOn = [
+    branches.find(({ id }) => id === scope.branchId)?.name,
+    employees.items.find(({ id }) => id === scope.employeeId)?.fullName,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
-    <div className="stack">
+    <div className="stack report-page">
+      <header className="report-paper">
+        <div>
+          <p>{organization?.name}</p>
+          <h1>{t.title}</h1>
+          <p>
+            {interpolate(t.period, {
+              from: formatDate(scope.from, 'UTC', locale),
+              to: formatDate(scope.to, 'UTC', locale),
+            })}
+          </p>
+          {filteredOn ? <p>{filteredOn}</p> : null}
+        </div>
+        <p>Nawba</p>
+      </header>
       <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.subtitle} />
       <ReportFiltersPanel
         from={scope.from}
@@ -125,6 +150,7 @@ export default async function ReportsPage({
         </div>
       ) : (
         <>
+          <HolidayNote from={report.from} to={report.to} locale={locale} />
           <ReportTotalsGrid totals={report.totals} messages={messages} />
           <ReportTablePanel
             report={report}
@@ -132,6 +158,15 @@ export default async function ReportsPage({
             locale={locale}
             messages={messages}
           />
+          <footer className="report-paper report-sign">
+            <p>
+              {interpolate(t.issued, {
+                date: formatDateTime(new Date().toISOString(), user.timezone, locale),
+                name: user.fullName,
+              })}
+            </p>
+            <p>{t.signature}</p>
+          </footer>
         </>
       )}
     </div>

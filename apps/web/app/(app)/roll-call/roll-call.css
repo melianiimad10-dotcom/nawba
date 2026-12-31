@@ -1,0 +1,299 @@
+.roll-page {
+  max-width: 960px;
+}
+.roll {
+  display: grid;
+  gap: var(--wos-space-5);
+}
+.roll-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--wos-space-3);
+}
+.roll-day label {
+  display: grid;
+  flex: 1 1 150px;
+  max-width: 280px;
+  gap: var(--wos-space-1);
+  font-size: var(--wos-text-sm);
+}
+.roll-selector {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.roll-search {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--wos-space-2);
+}
+.roll-search label {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 165px;
+  gap: var(--wos-space-1);
+  font-weight: 600;
+}
+.roll-search input {
+  min-width: 0;
+  width: 100%;
+}
+.roll-search button {
+  min-height: 48px;
+}
+.roll-search span {
+  flex-basis: 100%;
+  color: var(--wos-muted);
+}
+.roll-search span:empty {
+  position: absolute;
+}
+.roll-day :is(input, select),
+.roll-search input {
+  min-height: 48px;
+  padding-inline: var(--wos-space-3);
+  border: 1px solid var(--wos-border-strong);
+  border-radius: var(--wos-radius-sm);
+  background: var(--wos-surface-1);
+  color: var(--wos-ink);
+  font-size: var(--wos-text-md);
+}
+.roll-headline p {
+  margin: 0;
+  color: var(--wos-muted);
+}
+.roll-headline .roll-sentence {
+  margin-block: var(--wos-space-2);
+  color: var(--wos-ink);
+  font-size: clamp(1.75rem, 6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.roll-sentence strong {
+  color: var(--wos-danger);
+}
+.roll-sentence [data-ok='true'] {
+  color: var(--wos-success);
+}
+.roll-headline [data-stale] {
+  color: var(--wos-danger);
+}
+.roll-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--wos-space-3);
+}
+.roll-chip {
+  display: grid;
+  gap: 2px;
+  min-height: 88px;
+  padding: var(--wos-space-3) var(--wos-space-4);
+  border: 1px solid var(--wos-border-strong);
+  border-radius: var(--wos-radius-md);
+  background: var(--wos-surface-1);
+  color: var(--wos-ink);
+  text-align: start;
+  cursor: pointer;
+}
+.roll-chip strong {
+  overflow-wrap: anywhere;
+  font-size: var(--wos-text-lg);
+}
+.roll-chip small {
+  color: var(--wos-muted);
+  font-size: var(--wos-text-sm);
+}
+.roll-chip [data-missing] {
+  color: var(--wos-danger);
+  font-weight: 600;
+}
+.roll-chip-count {
+  font-size: var(--wos-text-xl);
+  font-variant-numeric: tabular-nums;
+}
+.roll-chip[aria-pressed='true'] {
+  border-color: var(--wos-brand-600);
+  background: var(--wos-brand-50);
+  box-shadow: inset 0 0 0 1px var(--wos-brand-600);
+}
+.roll-missing,
+.roll-list ul {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--wos-border);
+  border-radius: var(--wos-radius-md);
+  background: var(--wos-surface-1);
+  list-style: none;
+}
+.roll-row,
+.roll-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wos-space-3);
+  padding: var(--wos-space-4);
+}
+.roll-row + .roll-row,
+.roll-list li + li {
+  border-top: 1px solid var(--wos-border);
+}
+.roll-row[data-held] {
+  background: var(--wos-success-soft);
+}
+.roll-name {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.roll-name strong {
+  font-size: var(--wos-text-xl);
+}
+.roll-list .roll-name strong {
+  font-size: var(--wos-text-md);
+}
+.roll-name span,
+.roll-state {
+  color: var(--wos-muted);
+  font-size: var(--wos-text-sm);
+}
+.roll-name .roll-reason {
+  color: var(--wos-warning);
+  font-weight: 600;
+}
+.roll-note {
+  display: block;
+  color: var(--wos-ink-2);
+  font-weight: 400;
+}
+.roll-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wos-space-3);
+}
+.roll-page .ui-button-lg {
+  min-height: 52px;
+  font-size: var(--wos-text-lg);
+}
+.roll-form {
+  display: grid;
+  flex: 1 0 100%;
+  gap: var(--wos-space-4);
+}
+.roll-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.roll-form legend {
+  margin-bottom: var(--wos-space-2);
+  font-weight: 600;
+}
+.roll-reasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--wos-space-2);
+}
+.roll-reasons label,
+.roll-check {
+  display: flex;
+  align-items: center;
+  gap: var(--wos-space-2);
+  min-height: 48px;
+  padding-inline: var(--wos-space-3);
+  border: 1px solid var(--wos-border-strong);
+  border-radius: var(--wos-radius-sm);
+  background: var(--wos-surface-1);
+  cursor: pointer;
+}
+.roll-reasons label:has(:checked) {
+  border-color: var(--wos-brand-600);
+  background: var(--wos-brand-50);
+}
+.roll-reasons input,
+.roll-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--wos-brand-600);
+}
+.roll-confirm {
+  padding: var(--wos-space-4);
+  border: 1px solid var(--wos-warning-border);
+  border-radius: var(--wos-radius-md);
+  background: var(--wos-warning-soft);
+}
+.roll-confirm p {
+  margin: 0 0 var(--wos-space-3);
+}
+.roll-list summary {
+  min-height: 48px;
+  padding-block: var(--wos-space-3);
+  font-size: var(--wos-text-lg);
+  font-weight: 600;
+  cursor: pointer;
+}
+.roll-list [data-state='late'] .roll-state {
+  color: var(--wos-warning);
+  font-weight: 600;
+}
+.roll-timetable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--wos-space-3);
+}
+.roll-timetable :is(.ui-field, select, button) {
+  min-width: 0;
+  max-width: 100%;
+}
+.roll-timetable button {
+  white-space: normal;
+  height: auto;
+  min-height: 48px;
+}
+.roll-timetable .roll-confirm {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.roll-timetable .ui-field {
+  flex: 1 1 240px;
+}
+@media (max-width: 560px) {
+  .roll-row .roll-actions {
+    flex: 1 0 100%;
+  }
+  .roll-row .roll-actions .ui-button {
+    flex: 1 1 0;
+  }
+}
+@media print {
+  .sidebar,
+  .topbar,
+  .roll-no-print,
+  .roll-chips,
+  .roll-fresh,
+  .roll-note,
+  .roll-form,
+  .roll-confirm,
+  .roll-page .ui-button {
+    display: none !important;
+  }
+  .app-shell {
+    display: block !important;
+  }
+  .roll-list::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+  .roll-row,
+  .roll-list li {
+    padding-block: var(--wos-space-2);
+    break-inside: avoid;
+  }
+}

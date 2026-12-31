@@ -1,89 +1,90 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import type { BranchListItem } from '@nawba/shared';
 import { Pencil } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { Drawer } from '@/components/ui/drawer';
+import { ActionDrawer } from '@/components/ui/action-drawer';
 import { Field } from '@/components/ui/field';
-import { FormFeedback } from '@/components/ui/form-feedback';
-import { resolveApiErrorMessage } from '@/lib/api-error';
+import { SubmitActions } from '@/components/ui/submit-actions';
+import { WILAYAS, wilayaAt } from '@/lib/geo/wilayas';
 import { useI18n } from '@/lib/i18n/client';
 import type { Messages } from '@/lib/i18n/types';
+import { useJsonForm } from '@/lib/use-json-form';
 
-/** Draft state and submit handler for editing a branch. */
-function useBranchEditForm(branch: BranchListItem, messages: Messages) {
-  const router = useRouter();
-  const t = messages.branches;
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [name, setName] = useState(branch.name);
-  const [address, setAddress] = useState(branch.address ?? '');
+/** Keep a position that is not in the list as it is. */
+const KEEP = 'keep';
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      const response = await fetch(`/api/branches/${branch.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          address: address.trim() || null,
-        }),
-      });
-
-      if (!response.ok) {
-        setError(resolveApiErrorMessage(response.status, messages.errors, t.updateError));
-        return;
-      }
-
-      setSuccess(t.branchUpdated);
-      router.refresh();
-    } catch {
-      setError(t.updateError);
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return {
-    pending,
-    error,
-    success,
-    name,
-    setName,
-    address,
-    setAddress,
-    onSubmit,
-  };
+function initialPlace({ latitude, longitude }: BranchListItem): string {
+  if (latitude == null) return '';
+  return String(wilayaAt(latitude, longitude) ?? KEEP);
 }
 
-/** Drawer body with the branch edit fields and submit state. */
-function BranchEditBody({
+/** Position to send for a chosen wilaya; nothing when it did not change. */
+function positionOf(place: string) {
+  if (place === KEEP) return {};
+  const wilaya = WILAYAS.find(([code]) => String(code) === place);
+  return { latitude: wilaya?.[3] ?? null, longitude: wilaya?.[4] ?? null };
+}
+
+const EMPTY = { name: '', address: '', place: '' };
+
+/** Draft and submission, for a branch that exists or a new one. */
+function useBranchForm(
+  messages: Messages,
+  target: { branch: BranchListItem } | { organizationId: string },
+) {
+  const t = messages.branches;
+  const branch = 'branch' in target ? target.branch : null;
+  const saved = branch
+    ? { name: branch.name, address: branch.address ?? '', place: initialPlace(branch) }
+    : EMPTY;
+  const [draft, setDraft] = useState(saved);
+  const address = draft.address.trim();
+  const submit = useJsonForm({
+    path: branch ? `/api/branches/${branch.id}` : '/api/branches',
+    method: branch ? 'PATCH' : 'POST',
+    payload: () => ({
+      ...('organizationId' in target ? { organizationId: target.organizationId } : {}),
+      name: draft.name.trim(),
+      ...(branch || address ? { address: address || null } : {}),
+      ...(draft.place === saved.place ? {} : positionOf(draft.place)),
+    }),
+    failure: branch ? t.updateError : t.createError,
+    network: messages.errors.network,
+    confirmation: branch ? t.branchUpdated : t.branchCreated,
+    reset: branch ? undefined : () => setDraft(EMPTY),
+  });
+  const change = (values: Partial<typeof EMPTY>) =>
+    setDraft((current) => ({ ...current, ...values }));
+  return { ...draft, change, submit };
+}
+
+/** Fields of a branch and the button that saves them. */
+function BranchFields({
   form,
+  arabic,
+  name,
+  label,
   t,
 }: {
-  form: ReturnType<typeof useBranchEditForm>;
+  form: ReturnType<typeof useBranchForm>;
+  arabic: boolean;
+  name: string;
+  label: string;
   t: Messages['branches'];
 }) {
   return (
-    <form className="form" onSubmit={form.onSubmit}>
-      <Field id="branch-name" label={t.name}>
+    <form className="form" onSubmit={form.submit.onSubmit}>
+      <Field id="branch-name" label={name}>
         {(props) => (
           <input
             {...props}
             value={form.name}
-            onChange={(event) => form.setName(event.target.value)}
+            onChange={(event) => form.change({ name: event.target.value })}
             required
             minLength={2}
             maxLength={120}
-            disabled={form.pending}
+            disabled={form.submit.pending}
           />
         )}
       </Field>
@@ -93,57 +94,89 @@ function BranchEditBody({
           <input
             {...props}
             value={form.address}
-            onChange={(event) => form.setAddress(event.target.value)}
+            onChange={(event) => form.change({ address: event.target.value })}
             maxLength={255}
-            disabled={form.pending}
+            disabled={form.submit.pending}
           />
         )}
       </Field>
 
-      <div className="form-actions">
-        <Button
-          type="submit"
-          variant="primary"
-          size="sm"
-          loading={form.pending}
-          disabled={form.pending}
-        >
-          {form.pending ? t.saving : t.saveBranch}
-        </Button>
-      </div>
+      <Field id="branch-place" label={t.mapPosition}>
+        {(props) => (
+          <select
+            {...props}
+            value={form.place}
+            onChange={(event) => form.change({ place: event.target.value })}
+            disabled={form.submit.pending}
+          >
+            <option value="">{t.mapPositionNone}</option>
+            {form.place === KEEP ? <option value={KEEP}>{t.mapPositionKeep}</option> : null}
+            {WILAYAS.map(([code, french, name]) => (
+              <option key={code} value={code}>
+                {String(code).padStart(2, '0')} · {arabic ? name : french}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
 
-      <FormFeedback error={form.error} success={form.success} />
+      <SubmitActions submit={form.submit} saving={t.saving} label={label} />
     </form>
   );
 }
 
+/** Drawer to change a branch. */
 export function BranchEditForm({ branch }: { branch: BranchListItem }) {
-  const { messages } = useI18n();
+  const { messages, locale } = useI18n();
   const t = messages.branches;
-  const [open, setOpen] = useState(false);
-  const form = useBranchEditForm(branch, messages);
-
+  const form = useBranchForm(messages, { branch });
   return (
-    <>
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        leadingIcon={<Pencil size={16} aria-hidden="true" />}
-        onClick={() => setOpen(true)}
-      >
-        {t.editTitle}
-      </Button>
+    <ActionDrawer
+      trigger={
+        <>
+          <Pencil size={16} aria-hidden="true" /> {t.editTitle}
+        </>
+      }
+      title={t.editTitle}
+      description={branch.name}
+      closeLabel={messages.common.close}
+    >
+      <BranchFields
+        form={form}
+        arabic={locale === 'ar'}
+        name={t.name}
+        label={t.saveBranch}
+        t={t}
+      />
+    </ActionDrawer>
+  );
+}
 
-      <Drawer
-        open={open}
-        onClose={() => setOpen(false)}
-        title={t.editTitle}
-        description={branch.name}
-        closeLabel={messages.common.close}
-      >
-        <BranchEditBody form={form} t={t} />
-      </Drawer>
-    </>
+/** Drawer to add a branch. The API checks that it is the caller's organization. */
+export function BranchCreateForm({
+  organizationId,
+  main = false,
+}: {
+  organizationId: string;
+  main?: boolean;
+}) {
+  const { messages, locale } = useI18n();
+  const t = messages.branches;
+  const form = useBranchForm(messages, { organizationId });
+  return (
+    <ActionDrawer
+      trigger={t.createTitle}
+      main={main}
+      title={t.createTitle}
+      closeLabel={messages.common.close}
+    >
+      <BranchFields
+        form={form}
+        arabic={locale === 'ar'}
+        name={t.placeName}
+        label={t.createBranch}
+        t={t}
+      />
+    </ActionDrawer>
   );
 }

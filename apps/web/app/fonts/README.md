@@ -22,8 +22,8 @@ builds never fetch fonts from Google at build or runtime.
 
 All four families are licensed under the SIL Open Font License 1.1.
 The licence texts are vendored next to the binaries as
-`OFL-space-grotesk.txt` and `OFL-ibm-plex-mono.txt`; Inter and Noto Sans
-Arabic are covered by the same OFL 1.1 terms.
+`OFL-inter.txt`, `OFL-noto-sans-arabic.txt`, `OFL-space-grotesk.txt` and
+`OFL-ibm-plex-mono.txt`.
 
 Arabic text never uses Space Grotesk or IBM Plex Mono glyphs: the
 `--wos-font-display` and `--wos-font-mono` stacks fall back to Noto Sans

@@ -1,0 +1,188 @@
+.guide-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+.guide-tools .ui-field {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.guide-tools p {
+  margin: 0 0 10px;
+}
+.guide-group h2 {
+  margin: 12px 0;
+  font-size: 22px;
+}
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.guide-card h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.guide-card p {
+  margin: 0;
+}
+.guide-card ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.guide-limit {
+  font-size: 14px;
+}
+.guide-card footer {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: auto;
+  font-size: 13px;
+}
+
+.guide-explorer .guide-tools {
+  align-items: center;
+  padding: clamp(14px, 2vw, 24px);
+  background: linear-gradient(115deg, var(--surface-muted), var(--wos-surface-3));
+  border-radius: 20px;
+}
+.guide-explorer .guide-tools p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.guide-explorer .ui-field,
+.guide-explorer input {
+  min-width: 0;
+  max-width: 100%;
+}
+.guide-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-categories button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--wos-surface-4);
+  border-radius: 30px;
+  padding: 8px 13px;
+  background: var(--surface);
+  color: var(--ink);
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.guide-categories b,
+.guide-group h2 small {
+  border-radius: 30px;
+  padding: 2px 8px;
+  font-size: 13px;
+  background: var(--wos-surface-3);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.guide-categories button:hover {
+  border-color: var(--accent);
+}
+.guide-categories button[aria-pressed='true'] {
+  color: #fff;
+  background: #005850;
+  border-color: #005850;
+}
+.guide-categories button[aria-pressed='true'] b {
+  background: #ffffff25;
+  color: #fff;
+}
+.guide-categories button.guide-clear {
+  text-decoration: underline;
+  border-color: transparent;
+}
+.guide-explorer :is(button, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.guide-group h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.015em;
+}
+.guide-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: 18px;
+  line-height: 1.55;
+}
+.guide-card:has(details[open]) {
+  border-color: var(--accent);
+}
+.guide-card footer {
+  color: var(--muted);
+}
+.guide-steps summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 650;
+  cursor: pointer;
+  color: var(--ink);
+  list-style: none;
+  border-block-start: 1px solid var(--wos-surface-4);
+}
+.guide-steps summary::-webkit-details-marker {
+  display: none;
+}
+.guide-steps summary::after {
+  content: '+';
+  font-size: 21px;
+}
+.guide-steps[open] summary::after {
+  content: '−';
+}
+.guide-steps li {
+  margin-block: 6px;
+}
+.guide-steps li::marker {
+  font-weight: 700;
+}
+.guide-steps .guide-limit,
+.guide-empty {
+  background: var(--surface-muted);
+  padding: 12px;
+  border-radius: 12px;
+  margin-block-start: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-categories button,
+  .guide-card {
+    transition:
+      background-color 0.18s,
+      border-color 0.18s;
+  }
+}
+@media (max-width: 540px) {
+  .guide-categories button {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .guide-explorer .guide-tools {
+    gap: 10px;
+  }
+  .guide-card {
+    padding: 16px;
+  }
+}

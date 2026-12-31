@@ -1,0 +1,74 @@
+/* Camera management and viewing register, in the light workspace theme. */
+.cam-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.cam-count,
+.cam-when {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cam-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 10px;
+}
+
+.cam-check input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--wos-brand-400);
+}
+
+.cam-check label {
+  color: var(--wos-ink);
+  font-weight: 600;
+}
+
+.cam-check p {
+  grid-column: 2;
+  margin: 0;
+  color: var(--wos-muted);
+  font-size: 13px;
+}
+
+.cam-qr {
+  justify-self: center;
+  border: 1px solid var(--wos-border);
+}
+
+.cam-address {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--wos-border-strong);
+  border-radius: var(--wos-radius-xs);
+  background: var(--wos-surface-2);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.cam-explain {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--wos-border);
+  border-radius: var(--wos-radius-xs);
+  background: var(--wos-surface-2);
+}
+
+.cam-explain p {
+  max-width: 90ch;
+  margin: 0;
+}
+
+.cam-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+}

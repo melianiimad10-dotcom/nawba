@@ -166,3 +166,19 @@
 .offline-card .ui-icon-chip {
   margin-bottom: var(--wos-space-1);
 }
+
+.audit-details p,
+.audit-details ul {
+  margin: 0;
+}
+.audit-details summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+.audit-details ul {
+  padding-inline-start: 18px;
+}
+.audit-details ins {
+  font-weight: 600;
+  text-decoration: none;
+}

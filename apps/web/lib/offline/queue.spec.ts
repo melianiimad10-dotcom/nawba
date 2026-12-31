@@ -95,3 +95,22 @@ it('retains the event after a network failure or an incomplete receipt', async (
   await flushQueue(owner, async () => receipt());
   expect(readQueue(owner)).toHaveLength(0);
 });
+
+it('keeps a valid queue readable beside an entry with a non-string timestamp', () => {
+  const first = enqueueAttendanceEvent(owner, punch);
+  const key = window.localStorage.key(0)!;
+  const bad = { ...punch, id: 'broken', occurredAt: 2026 };
+  window.localStorage.setItem(key.slice(0, -first.id.length) + bad.id, JSON.stringify(bad));
+  expect(readQueue(owner)).toEqual([first]);
+});
+
+it('does not remove or skip past an event with a malformed acknowledgment', async () => {
+  const first = enqueueAttendanceEvent(owner, punch);
+  const next = enqueueAttendanceEvent(owner, { ...punch, occurredAt: '2026-03-02T08:00:00Z' });
+  const send = jest.fn(async () =>
+    Response.json({ event: { ...punch, id: {}, employeeId: owner.employeeId } }),
+  );
+  await expect(flushQueue(owner, send)).resolves.toEqual({ synced: 0, remaining: 2 });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(readQueue(owner)).toEqual([first, next]);
+});

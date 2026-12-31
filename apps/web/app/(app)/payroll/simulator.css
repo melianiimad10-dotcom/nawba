@@ -1,0 +1,210 @@
+.pay-sim {
+  --part-net: var(--wos-chart-1);
+  --part-irg: var(--wos-chart-4);
+  --part-cnas: var(--wos-chart-3);
+  --part-employer: var(--wos-chart-6);
+  --part-works: var(--wos-chart-5);
+  --part-step: var(--wos-neutral);
+}
+
+.pay-sim [data-part='net'] { --part: var(--part-net); }
+.pay-sim [data-part='irg'] { --part: var(--part-irg); }
+.pay-sim [data-part='cnas'] { --part: var(--part-cnas); }
+.pay-sim [data-part='employerContribution'] { --part: var(--part-employer); }
+.pay-sim [data-part='socialWorks'] { --part: var(--part-works); }
+.pay-sim :is([data-part='cost'], [data-part='gross'], [data-part='taxable'], [data-part='slice']) { --part: var(--part-step); }
+
+.payroll .pay-mode {
+  display: flex;
+}
+
+.payroll .pay-mode button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--wos-control-border);
+  border-radius: 0;
+  background: var(--wos-surface-1);
+  color: var(--wos-ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.payroll .pay-mode button:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+
+.payroll .pay-mode button:last-child {
+  border-inline-start: 0;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+}
+
+.payroll .pay-mode button[aria-pressed='true'] {
+  background: var(--wos-brand-100);
+  color: var(--wos-brand-900);
+  box-shadow: inset 0 -2px var(--wos-brand-500);
+}
+
+.pay-sim-diagram {
+  min-height: 330px;
+  margin-inline: var(--wos-space-4);
+}
+
+.pay-flow {
+  display: block;
+  overflow: visible;
+}
+
+.pay-flow-band {
+  fill: color-mix(in srgb, var(--part) 24%, var(--wos-surface-1));
+  cursor: pointer;
+}
+
+.pay-flow-band,
+.pay-flow-part { transition: opacity 150ms ease-out; }
+.pay-flow-band[data-dim] { opacity: 0.25; }
+.pay-flow-part[data-dim] { opacity: 0.45; }
+.pay-flow-band[data-part='slice'],
+.pay-flow-band[data-part='taxable'],
+.pay-flow-band[data-part='gross'] { fill: color-mix(in srgb, var(--part) 12%, var(--wos-surface-1)); }
+
+.pay-flow-part { cursor: pointer; outline: none; }
+.pay-flow-target { fill: transparent; }
+.pay-flow-node { fill: var(--part); }
+
+.pay-flow-part:focus-visible .pay-flow-target,
+.pay-flow-part[aria-pressed='true'] .pay-flow-target {
+  stroke: var(--wos-brand-500);
+  stroke-width: 2;
+}
+
+.pay-flow-leader { fill: none; stroke: var(--wos-border-strong); }
+.pay-flow text { fill: var(--wos-ink); font-size: 12.5px; pointer-events: none; }
+.pay-flow .pay-flow-name { fill: var(--wos-muted); }
+.pay-flow .pay-flow-value { font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 650; }
+
+.pay-sim-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--wos-space-6);
+  margin-top: var(--wos-space-4);
+  padding: var(--wos-space-4);
+  border-top: 1px solid var(--wos-border);
+}
+
+.pay-sim-salary {
+  display: grid;
+  align-content: start;
+  gap: var(--wos-space-4);
+  min-width: 0;
+}
+
+.payroll .pay-salary > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.payroll .pay-salary input {
+  width: 9.5em;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-salary small { color: var(--wos-muted); font-weight: 400; }
+
+.pay-curve { margin: 0; }
+
+.pay-curve figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-bottom: 6px;
+  color: var(--wos-ink-2);
+  font-size: 13px;
+}
+
+.pay-curve svg { display: block; overflow: visible; }
+.pay-curve line { stroke: var(--wos-border); }
+.pay-curve text { fill: var(--wos-muted); font-size: 11px; }
+.pay-curve-line { fill: none; stroke: var(--wos-brand-500); stroke-width: 2; }
+.pay-curve-stem { stroke: var(--wos-brand-500); stroke-dasharray: 3 3; }
+.pay-curve circle { fill: var(--wos-brand-500); stroke: var(--wos-surface-1); stroke-width: 2; }
+
+.payroll .pay-sim input.pay-slider {
+  --track: var(--wos-brand-500) var(--filled), var(--wos-surface-4) var(--filled);
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.pay-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(to right, var(--track));
+}
+
+[dir='rtl'] .pay-slider::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--track)); }
+.pay-slider::-moz-range-track { height: 4px; background: var(--wos-surface-4); }
+.pay-slider::-moz-range-progress { height: 4px; background: var(--wos-brand-500); }
+
+.pay-slider::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border: 2px solid var(--wos-surface-1);
+  border-radius: 4px;
+  background: var(--wos-brand-500);
+  box-shadow: 0 0 0 1px var(--wos-brand-500);
+  appearance: none;
+}
+
+.pay-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--wos-surface-1);
+  border-radius: 4px;
+  background: var(--wos-brand-500);
+}
+
+.pay-part {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 230px;
+  color: var(--wos-ink-2);
+  font-size: 13px;
+}
+
+.pay-part h3 { margin: 0; font-size: 15px; }
+.pay-part p { display: grid; gap: 2px; margin: 0; }
+.pay-part p > span { color: var(--wos-muted); }
+.pay-part .pay-part-amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.pay-part-amount strong { color: var(--wos-ink); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.pay-part-formula { color: var(--wos-ink); font-size: 14px; font-variant-numeric: tabular-nums; text-align: start; }
+[dir='rtl'] .pay-part-formula { text-align: end; }
+.pay-part-source { overflow-wrap: anywhere; font-size: 12px; }
+
+@media (max-width: 860px) {
+  .pay-sim-lower { grid-template-columns: minmax(0, 1fr); }
+  .pay-part { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-flow-band,
+  .pay-flow-part { transition: none; }
+}
+
+@media print {
+  .pay-sim { display: none; }
+}
