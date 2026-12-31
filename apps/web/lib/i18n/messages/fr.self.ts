@@ -63,6 +63,7 @@ export const frSelf = {
     temporaryExit: 'Sortie temporaire',
     return: 'Retour',
     working: 'Enregistrement…',
+    actionUnconfirmed: 'Pointage non confirmé. Vérifiez votre historique avant de réessayer.',
     actionSuccess: 'Présence mise à jour.',
     actionError: "Impossible d'enregistrer l'action.",
     historyTitle: 'Présence récente',

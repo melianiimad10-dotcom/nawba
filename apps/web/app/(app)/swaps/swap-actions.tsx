@@ -25,7 +25,14 @@ function actionsFor(swap: SwapDto, note: string, t: SwapsCopy): Action[] {
   if (swap.canAnswer) {
     const path = 'answer';
     actions.push(
-      { key: 'accept', label: t.accept, path, body: { answer: 'accepted' }, variant: 'primary', blocked },
+      {
+        key: 'accept',
+        label: t.accept,
+        path,
+        body: { answer: 'accepted' },
+        variant: 'primary',
+        blocked,
+      },
       { key: 'decline', label: t.decline, path, body: { answer: 'declined' }, variant: 'danger' },
     );
   }
@@ -33,12 +40,31 @@ function actionsFor(swap: SwapDto, note: string, t: SwapsCopy): Action[] {
     const path = 'decision';
     const more = note.trim() ? { note: note.trim() } : {};
     actions.push(
-      { key: 'approve', label: t.approve, path, body: { decision: 'approved', ...more }, variant: 'primary', blocked },
-      { key: 'reject', label: t.reject, path, body: { decision: 'rejected', ...more }, variant: 'danger' },
+      {
+        key: 'approve',
+        label: t.approve,
+        path,
+        body: { decision: 'approved', ...more },
+        variant: 'primary',
+        blocked,
+      },
+      {
+        key: 'reject',
+        label: t.reject,
+        path,
+        body: { decision: 'rejected', ...more },
+        variant: 'danger',
+      },
     );
   }
   if (swap.canCancel) {
-    actions.push({ key: 'cancel', label: t.cancel, path: 'cancel', body: {}, variant: 'secondary' });
+    actions.push({
+      key: 'cancel',
+      label: t.cancel,
+      path: 'cancel',
+      body: {},
+      variant: 'secondary',
+    });
   }
   return actions;
 }
@@ -56,7 +82,10 @@ export function SwapActions({ swap, t }: { swap: SwapDto; t: SwapsCopy }) {
     setError(null);
     const result = await swapRequest<SwapDto>(`/${swap.id}/${path}`, body);
     if ('failure' in result) {
-      setError(result.failure === 'failed' ? t.failed : t.conflict);
+      const issue = result.failure;
+      setError(
+        issue === 'invalid' ? t.invalidAction : issue === 'failed' ? t.unconfirmed : t[issue],
+      );
     }
     setPending(null);
     router.refresh();
@@ -69,6 +98,7 @@ export function SwapActions({ swap, t }: { swap: SwapDto; t: SwapsCopy }) {
           {(props) => (
             <input
               {...props}
+              disabled={pending !== null}
               maxLength={300}
               value={note}
               onChange={(event) => setNote(event.target.value)}

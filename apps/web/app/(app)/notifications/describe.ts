@@ -22,6 +22,14 @@ const COPY = {
 const fill = (text: string, values: Record<string, unknown>) =>
   text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? '—'));
 
+function calendarDay(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value
+    ? value
+    : undefined;
+}
+
 /** Where to act on a notification, and what it is about in one line. */
 export function describe(
   { kind, data }: Pick<NotificationDto, 'kind' | 'data'>,
@@ -30,16 +38,17 @@ export function describe(
 ): { detail: string | null; href: string | null } {
   const values = data ?? {};
   const t = COPY[locale];
-  const date = values.date ?? values.due;
+  const date = calendarDay(values.date ?? values.due);
   const named = {
     ...values,
-    date: typeof date === 'string' && date ? day(date) : undefined,
+    date: date ? day(date) : undefined,
     branch: values.branchName,
     name: values.employeeName,
   };
   if (kind === 'attendance.missing_checkout')
     return { detail: fill(t.missing_checkout, named), href: '/me' };
   if (kind === 'attendance.missing_checkouts') {
+    if (!date) return { detail: fill(t.missing_checkouts, named), href: '/reports' };
     const period = new URLSearchParams({ from: String(date), to: String(date) });
     return { detail: fill(t.missing_checkouts, named), href: `/reports?${period}` };
   }

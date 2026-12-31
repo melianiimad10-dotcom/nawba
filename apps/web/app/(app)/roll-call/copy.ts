@@ -42,11 +42,16 @@ const fr = {
   justified: 'Absence justifiée',
   unjustified: 'non justifiée',
   note: 'Précision (facultatif)',
-  noteHint: 'Vu par les responsables seulement. N’écrivez jamais de diagnostic ni de détail médical.',
+  noteHint:
+    'Vu par les responsables seulement. N’écrivez jamais de diagnostic ni de détail médical.',
   save: 'Enregistrer',
   close: 'Fermer',
   arrived: 'arrivée à {time}',
   unexpected: 'venu sans être attendu, à {time}',
+  findPerson: 'Nom ou numéro',
+  clearQuery: 'Effacer',
+  matches: 'Résultats affichés · {n}',
+  noMatch: 'Aucun résultat dans cette sélection.',
   print: 'Imprimer',
   export: 'Exporter (CSV)',
   yes: 'oui',
@@ -77,6 +82,10 @@ const fr = {
     justified: 'Justifiée',
   },
   timetable: {
+    blocked:
+      'Impossible de donner un horaire uniquement aux personnes sans groupe. Rattachez-les d’abord à un groupe.',
+    whole: 'Tout l’établissement',
+    review: 'Vérifier avant attribution',
     title: 'Sans horaire : {people}',
     text: 'Sans horaire, une personne n’est jamais attendue, donc jamais comptée absente.',
     shift: 'Horaire à donner',
@@ -88,7 +97,8 @@ const fr = {
   kind: {
     title: 'Type d’établissement',
     text: 'Change les mots et les pages du menu. Aucune donnée n’est modifiée.',
-    school: 'Pour une école, le menu cache la paie, les caméras, les échanges, l’équité des nuits, les effectifs et les RH.',
+    school:
+      'Pour une école, le menu cache la paie, les caméras, les échanges, l’équité des nuits, les effectifs et les RH.',
     saved: 'Type enregistré.',
   },
 };
@@ -141,6 +151,10 @@ const en: RollCallCopy = {
   close: 'Close',
   arrived: 'arrived at {time}',
   unexpected: 'came without being expected, at {time}',
+  findPerson: 'Name or number',
+  clearQuery: 'Clear',
+  matches: 'Results shown · {n}',
+  noMatch: 'No matches in this selection.',
   print: 'Print',
   export: 'Export (CSV)',
   yes: 'yes',
@@ -171,6 +185,9 @@ const en: RollCallCopy = {
     justified: 'Justified',
   },
   timetable: {
+    blocked: 'Hours cannot be assigned to ungrouped people alone. Add them to a group first.',
+    whole: 'Entire location',
+    review: 'Review assignment',
     title: 'Without hours: {people}',
     text: 'Without hours, a person is never expected, so never counted missing.',
     shift: 'Hours to give',
@@ -234,6 +251,10 @@ const ar: RollCallCopy = {
   close: 'إغلاق',
   arrived: 'وصل على الساعة {time}',
   unexpected: 'جاء دون أن يكون منتظرًا، على الساعة {time}',
+  findPerson: 'الاسم أو الرقم',
+  clearQuery: 'مسح',
+  matches: 'عدد النتائج المعروضة · {n}',
+  noMatch: 'لا توجد نتائج ضمن هذه المجموعة.',
   print: 'طباعة',
   export: 'تصدير (CSV)',
   yes: 'نعم',
@@ -264,6 +285,9 @@ const ar: RollCallCopy = {
     justified: 'مبرَّر',
   },
   timetable: {
+    blocked: 'لا يمكن تخصيص توقيت لغير المنتمين إلى مجموعة وحدهم. أضفهم إلى مجموعة أولًا.',
+    whole: 'المؤسسة بأكملها',
+    review: 'مراجعة التوقيت',
     title: 'بدون توقيت: {people}',
     text: 'من ليس له توقيت لا يُنتظر أبدًا، فلا يُحسب غائبًا.',
     shift: 'التوقيت المطلوب',
@@ -275,7 +299,8 @@ const ar: RollCallCopy = {
   kind: {
     title: 'نوع المؤسسة',
     text: 'يغيّر الكلمات وصفحات القائمة. لا تتغيّر أي بيانات.',
-    school: 'في المدرسة تُخفي القائمة الأجور والكاميرات والتبديل وعدل الليالي والتوظيف والموارد البشرية.',
+    school:
+      'في المدرسة تُخفي القائمة الأجور والكاميرات والتبديل وعدل الليالي والتوظيف والموارد البشرية.',
     saved: 'حُفظ النوع.',
   },
 };

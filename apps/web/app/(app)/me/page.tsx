@@ -151,7 +151,7 @@ function buildMeTabs(
       content: data.notifications && (
         <MeNotificationsPanel
           notifications={data.notifications}
-          timezone={user.timezone}
+          user={user}
           locale={locale}
           messages={messages}
         />

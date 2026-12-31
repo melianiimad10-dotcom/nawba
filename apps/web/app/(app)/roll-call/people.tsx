@@ -101,10 +101,12 @@ export function MissingRow(props: MissingRowProps) {
 
 /** A closed list: present, expected later, or not expected. */
 export function PeopleList({
+  expanded = false,
   title,
   people,
   context,
 }: {
+  expanded?: boolean;
   title: string;
   people: RollCallPerson[];
   context: PersonContext;
@@ -113,11 +115,12 @@ export function PeopleList({
   if (people.length === 0) return null;
   const stateOf = ({ state, arrivedAt }: RollCallPerson) => {
     if (!arrivedAt) return t.states[state];
-    if (state === 'off' || state === 'on_leave') return fill(t.unexpected, { time: time(arrivedAt) });
+    if (state === 'off' || state === 'on_leave')
+      return fill(t.unexpected, { time: time(arrivedAt) });
     return `${t.states[state]}, ${fill(t.arrived, { time: time(arrivedAt) })}`;
   };
   return (
-    <details className="roll-list">
+    <details className="roll-list" open={expanded}>
       <summary>
         {title} <b>{people.length}</b>
       </summary>

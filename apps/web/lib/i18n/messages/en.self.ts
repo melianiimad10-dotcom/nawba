@@ -62,6 +62,7 @@ export const enSelf = {
     temporaryExit: 'Temporary exit',
     return: 'Return',
     working: 'Working…',
+    actionUnconfirmed: 'Punch not confirmed. Check your attendance history before trying again.',
     actionSuccess: 'Attendance updated.',
     actionError: 'Could not record the attendance action.',
     historyTitle: 'Recent attendance',

@@ -17,6 +17,9 @@ export const guideCopy: Record<
   {
     title: string;
     intro: string;
+    categories: string;
+    clear: string;
+    steps: string;
     search: string;
     mine: string;
     all: string;
@@ -29,6 +32,9 @@ export const guideCopy: Record<
   }
 > = {
   fr: {
+    categories: 'Toutes les rubriques',
+    clear: 'Réinitialiser',
+    steps: 'Mode d’emploi',
     title: 'Guide de Nawba',
     intro: 'Chaque fonction : à quoi elle sert, comment s’en servir, et ce qu’elle ne fait pas.',
     search: 'Chercher une fonction',
@@ -51,6 +57,9 @@ export const guideCopy: Record<
     },
   },
   en: {
+    categories: 'All topics',
+    clear: 'Reset filters',
+    steps: 'How it works',
     title: 'Nawba guide',
     intro: 'Every feature: what it is for, how to use it, and what it does not do.',
     search: 'Search a feature',
@@ -73,6 +82,9 @@ export const guideCopy: Record<
     },
   },
   ar: {
+    categories: 'كلّ الأقسام',
+    clear: 'إلغاء التصفية',
+    steps: 'طريقة الاستعمال',
     title: 'دليل نوبة',
     intro: 'كل وظيفة: فائدتها وكيفية استعمالها وما لا تفعله.',
     search: 'ابحث عن وظيفة',
@@ -102,4 +114,9 @@ export function plain(text: string): string {
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
+}
+
+/** A hidden section also hides its subpages in the personal guide. */
+export function hiddenInGuide(href: string | null, unused: readonly string[]): boolean {
+  return href !== null && unused.some((path) => href === path || href.startsWith(path + '/'));
 }

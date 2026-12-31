@@ -1,11 +1,22 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { FEATURE_GROUPS, FEATURES, guideTexts, plain } from '.';
+import { HIDDEN_PAGES } from '../vocabulary';
+import { hiddenInGuide, FEATURE_GROUPS, FEATURES, guideTexts, plain } from '.';
 import { featuresMarkdown } from './markdown';
 
 const WEB = resolve(__dirname, '../..');
 
 describe('guide', () => {
+  it('applies school exclusions to nested routes, keeping unrelated pages available', () => {
+    const school = [...HIDDEN_PAGES.school];
+    expect(hiddenInGuide('/cameras/manage', school)).toBe(true);
+    expect(hiddenInGuide('/payroll', school)).toBe(true);
+    expect(hiddenInGuide('/roll-call', school)).toBe(false);
+    expect(hiddenInGuide('/cameras-extra', school)).toBe(false);
+    expect(hiddenInGuide(null, school)).toBe(false);
+    expect(hiddenInGuide('/cameras/manage', [...HIDDEN_PAGES.company])).toBe(false);
+  });
+
   it('describes every feature completely in the three languages', () => {
     for (const texts of Object.values(guideTexts)) {
       expect(Object.keys(texts)).toHaveLength(FEATURES.length);

@@ -18,7 +18,41 @@
   gap: var(--wos-space-1);
   font-size: var(--wos-text-sm);
 }
-.roll-day :is(input, select) {
+.roll-selector {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.roll-search {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--wos-space-2);
+}
+.roll-search label {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 165px;
+  gap: var(--wos-space-1);
+  font-weight: 600;
+}
+.roll-search input {
+  min-width: 0;
+  width: 100%;
+}
+.roll-search button {
+  min-height: 48px;
+}
+.roll-search span {
+  flex-basis: 100%;
+  color: var(--wos-muted);
+}
+.roll-search span:empty {
+  position: absolute;
+}
+.roll-day :is(input, select),
+.roll-search input {
   min-height: 48px;
   padding-inline: var(--wos-space-3);
   border: 1px solid var(--wos-border-strong);
@@ -213,6 +247,19 @@
   flex-wrap: wrap;
   align-items: end;
   gap: var(--wos-space-3);
+}
+.roll-timetable :is(.ui-field, select, button) {
+  min-width: 0;
+  max-width: 100%;
+}
+.roll-timetable button {
+  white-space: normal;
+  height: auto;
+  min-height: 48px;
+}
+.roll-timetable .roll-confirm {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
 }
 .roll-timetable .ui-field {
   flex: 1 1 240px;

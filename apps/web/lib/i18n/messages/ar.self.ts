@@ -62,6 +62,7 @@ export const arSelf = {
     temporaryExit: 'خروج مؤقت',
     return: 'عودة',
     working: 'جارٍ التسجيل…',
+    actionUnconfirmed: 'لم يتأكد تسجيل الحضور. راجع سجلّك قبل إعادة المحاولة.',
     actionSuccess: 'تم تحديث الحضور.',
     actionError: 'تعذر تسجيل إجراء الحضور.',
     historyTitle: 'الحضور الأخير',

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { searchRoll } from './search';
+import { useRef, useState } from 'react';
 import type { OrganizationKind, RollCallDto, RollCallPerson } from '@nawba/shared';
 import { Button } from '@/components/ui/button';
 import { formatDate, formatTime } from '@/lib/format';
@@ -170,7 +171,14 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
   const [editing, setEditing] = useState<string | null>(null);
   const { roll, problem } = controls;
   const chips = chipsOf(roll.groups);
-  const view = viewOf(roll, group, editing);
+  const [query, setQuery] = useState('');
+  const field = useRef<HTMLInputElement>(null);
+  const filtered = query.trim().length > 0;
+  const [applying, setApplying] = useState(false);
+  const locked =
+    applying || editing !== null || controls.held.size > 0 || controls.sending.size > 0;
+  const full = viewOf(roll, group, editing);
+  const view = searchRoll(full, query);
   const names = new Map(roll.groups.map(({ id, name }) => [id, name]));
   const context: PersonContext = {
     t,
@@ -188,20 +196,52 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
 
   return (
     <div className="roll">
-      <Headline view={view} controls={controls} kind={kind} locale={locale} t={t} />
+      <Headline view={full} controls={controls} kind={kind} locale={locale} t={t} />
       {chips.length > 1 ? (
-        <GroupChips
-          chips={chips}
-          totals={roll.totals}
-          selected={group}
-          severalPlaces={new Set(roll.groups.map((item) => item.branchId)).size > 1}
-          labels={placeLabels(kind, locale, t)}
-          t={t}
-          onSelect={(key) => {
-            setGroup(key);
-            setEditing(null);
-          }}
-        />
+        <fieldset disabled={locked} className="roll-selector">
+          <GroupChips
+            chips={chips}
+            totals={roll.totals}
+            selected={group}
+            severalPlaces={new Set(roll.groups.map((item) => item.branchId)).size > 1}
+            labels={placeLabels(kind, locale, t)}
+            t={t}
+            onSelect={(key) => {
+              setGroup(key);
+              setEditing(null);
+            }}
+          />
+        </fieldset>
+      ) : null}
+      {roll.people.length > 0 || query ? (
+        <div className={filtered ? 'roll-search' : 'roll-search roll-no-print'}>
+          <label>
+            {t.findPerson}
+            <input
+              type="search"
+              ref={field}
+              autoComplete="off"
+              dir="auto"
+              disabled={locked}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          {query && (
+            <Button
+              disabled={locked}
+              onClick={() => {
+                setQuery('');
+                field.current?.focus();
+              }}
+            >
+              {t.clearQuery}
+            </Button>
+          )}
+          <span role="status">
+            {filtered ? (people.length ? fill(t.matches, { n: people.length }) : t.noMatch) : null}
+          </span>
+        </div>
       ) : null}
       {problem ? (
         <p className="alert alert-danger" role="alert">
@@ -216,7 +256,7 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
         onEdit={setEditing}
       />
       {roll.people.length === 0 ? <p>{t.nobody}</p> : null}
-      {roll.open ? (
+      {roll.open && !filtered ? (
         <MarkRest
           people={rest}
           total={view.missing.length}
@@ -226,11 +266,15 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
           t={t}
         />
       ) : null}
-      <PeopleList title={t.here} people={view.here} context={context} />
-      <PeopleList title={t.waiting} people={view.waiting} context={context} />
-      <PeopleList title={t.others} people={view.others} context={context} />
-      {timetable && branchId ? (
+      <PeopleList expanded={filtered} title={t.here} people={view.here} context={context} />
+      <PeopleList expanded={filtered} title={t.waiting} people={view.waiting} context={context} />
+      <PeopleList expanded={filtered} title={t.others} people={view.others} context={context} />
+      {!filtered && timetable && branchId ? (
         <TimetablePanel
+          key={group ?? 'all'}
+          groupName={group ? (names.get(group) ?? null) : null}
+          pending={applying}
+          setPending={setApplying}
           timetable={timetable}
           branchId={branchId}
           group={group}
@@ -240,14 +284,18 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
           onApplied={controls.refresh}
         />
       ) : null}
-      <div className="roll-actions roll-no-print">
-        <Button onClick={() => window.print()}>{t.print}</Button>
-        <Button
-          onClick={() => download(rollCallCsv(roll, people, kind, locale, t), `Nawba-${roll.date}.csv`)}
-        >
-          {t.export}
-        </Button>
-      </div>
+      {!filtered && (
+        <div className="roll-actions roll-no-print">
+          <Button onClick={() => window.print()}>{t.print}</Button>
+          <Button
+            onClick={() =>
+              download(rollCallCsv(roll, people, kind, locale, t), `Nawba-${roll.date}.csv`)
+            }
+          >
+            {t.export}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { matchesReceipt } from '@/lib/offline/receipt';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type {
@@ -85,13 +86,15 @@ function useRecordAttendance(
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  const [queuedId, setQueuedId] = useState<string | null>(null);
+
   function queueOffline(event: {
     type: AttendanceEventType;
     occurredAt: string;
   }) {
     try {
-      enqueueAttendanceEvent(owner, { ...event, attendanceDate: today.date });
-      setSuccess(offline.queued);
+      const saved = enqueueAttendanceEvent(owner, { ...event, attendanceDate: today.date });
+      setQueuedId(saved.id);
     } catch {
       setError(offline.storageError);
     }
@@ -99,6 +102,7 @@ function useRecordAttendance(
 
   async function record(type: AttendanceEventType) {
     const event = { type, occurredAt: new Date().toISOString() };
+    setQueuedId(null);
     setPending(type);
     setError(null);
     setSuccess(null);
@@ -127,6 +131,12 @@ function useRecordAttendance(
         );
         return;
       }
+      const payload: unknown = await response.json().catch(() => null);
+      if (!matchesReceipt(payload, owner.employeeId, event)) {
+        setError(t.actionUnconfirmed);
+        router.refresh();
+        return;
+      }
       setSuccess(t.actionSuccess);
       router.refresh();
     } catch {
@@ -136,7 +146,8 @@ function useRecordAttendance(
     }
   }
 
-  return { pending, error, success, record };
+  const queued = queuedId && localEvents.some((item) => item.id === queuedId);
+  return { pending, error, success: queued ? offline.queued : success, record };
 }
 
 /** Self-service check-in, break, exit, and check-out buttons with offline queueing. */

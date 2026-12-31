@@ -33,10 +33,12 @@ function useSwapDraft(firstDay: string, t: SwapsCopy) {
   const [reason, setReason] = useState('');
   const [pending, setPending] = useState<'search' | 'preview' | 'send' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retryPreview, setRetryPreview] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
 
   async function call<T>(step: NonNullable<typeof pending>, path: string, body?: object) {
     const turn = (latest.current += 1);
+    setRetryPreview(false);
     setPending(step);
     setError(null);
     setSuccess(null);
@@ -44,11 +46,17 @@ function useSwapDraft(firstDay: string, t: SwapsCopy) {
     if (turn !== latest.current) return null;
     setPending(null);
     if ('data' in result) return result.data;
-    setError(result.failure === 'conflict' ? t.refused : t[result.failure]);
+    const issue = result.failure;
+    setRetryPreview(step === 'preview' && issue === 'failed');
+    if (issue === 'conflict') setError(t.refused);
+    else if (issue === 'invalid' && step !== 'search') setError(t.invalidAction);
+    else if (issue === 'failed' && step === 'send') setError(t.unconfirmed);
+    else setError(t[issue]);
     return null;
   }
 
   function clear() {
+    setRetryPreview(false);
     latest.current += 1;
     setPending(null);
     setColleagues(null);
@@ -58,6 +66,7 @@ function useSwapDraft(firstDay: string, t: SwapsCopy) {
 
   return {
     period,
+    retryPreview,
     colleagues,
     chosen,
     preview,
@@ -74,6 +83,7 @@ function useSwapDraft(firstDay: string, t: SwapsCopy) {
     },
     async search(event: FormEvent) {
       event.preventDefault();
+      if (pending === 'send') return;
       clear();
       const query = new URLSearchParams(period);
       setColleagues(await call<SwapColleagueDto[]>('search', `/colleagues?${query}`));
@@ -87,7 +97,11 @@ function useSwapDraft(firstDay: string, t: SwapsCopy) {
     },
     async send(event: FormEvent) {
       event.preventDefault();
-      if (!chosen || pending) return;
+      if (!chosen || pending || !preview || preview.problems.length) return;
+      if (reason.trim().length < 3) {
+        setError(t.invalidReason);
+        return;
+      }
       const body = { ...period, colleagueId: chosen.id, reason };
       if (!(await call<SwapDto>('send', '', body))) return;
       clear();
@@ -108,6 +122,7 @@ function DatesForm({ draft, firstDay, t }: { draft: Draft; firstDay: string; t: 
           <input
             {...props}
             type="date"
+            disabled={draft.pending === 'send'}
             required
             min={firstDay}
             max={addRotaDays(firstDay, SWAP_MAX_DAYS_AHEAD - 1)}
@@ -121,6 +136,7 @@ function DatesForm({ draft, firstDay, t }: { draft: Draft; firstDay: string; t: 
           <input
             {...props}
             type="date"
+            disabled={draft.pending === 'send'}
             required
             min={from}
             max={from ? addRotaDays(from, SWAP_MAX_DAYS - 1) : undefined}
@@ -129,7 +145,11 @@ function DatesForm({ draft, firstDay, t }: { draft: Draft; firstDay: string; t: 
           />
         )}
       </Field>
-      <Button type="submit" loading={draft.pending === 'search'}>
+      <Button
+        type="submit"
+        disabled={draft.pending === 'send'}
+        loading={draft.pending === 'search'}
+      >
         {t.search}
       </Button>
     </form>
@@ -183,7 +203,13 @@ export function SwapForm({
         {chosen && preview ? (
           <>
             {preview.days.length > 0 ? (
-              <SwapDays days={preview.days} names={names} mySide="requester" locale={locale} t={t} />
+              <SwapDays
+                days={preview.days}
+                names={names}
+                mySide="requester"
+                locale={locale}
+                t={t}
+              />
             ) : null}
             <SwapProblems problems={preview.problems} names={names} locale={locale} t={t} />
             {preview.problems.length === 0 ? (
@@ -195,6 +221,7 @@ export function SwapForm({
                       required
                       minLength={3}
                       maxLength={300}
+                      disabled={draft.pending === 'send'}
                       value={draft.reason}
                       onChange={(event) => draft.setReason(event.target.value)}
                     />
@@ -208,6 +235,9 @@ export function SwapForm({
           </>
         ) : null}
         <FormFeedback error={draft.error} success={draft.success} />
+        {chosen && !preview && !draft.pending && draft.retryPreview ? (
+          <Button onClick={() => draft.choose(chosen)}>{t.retryPreview}</Button>
+        ) : null}
       </PanelBody>
     </Panel>
   );

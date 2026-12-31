@@ -54,11 +54,24 @@
   color: var(--ops-text);
   font: inherit;
 }
+.discover input[aria-invalid='true'] {
+  border-color: var(--ops-bad);
+}
+.discover-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ops-bad);
+  font-size: 15px;
+}
 .discover-code {
   color: var(--ops-good);
   font-size: 24px;
   font-weight: 600;
-  transition: color 200ms ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .discover-code {
+    transition: color 200ms ease-out;
+  }
 }
 .discover-word {
   color: var(--ops-good);
@@ -95,6 +108,9 @@
 .discover-verdict {
   min-height: 190px;
 }
+.discover-verdict h2:focus:not(:focus-visible) {
+  outline: none;
+}
 .discover-verdict h2 {
   margin: 0 0 8px;
   color: var(--ops-good);
@@ -107,7 +123,7 @@
   color: var(--ops-warn);
 }
 .discover-actions,
-.discover-verdict div {
+.discover-verdict-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
