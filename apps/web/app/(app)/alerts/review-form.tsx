@@ -14,7 +14,7 @@ const OUTDATED = [404, 409];
 const NOTE_MIN = 3;
 
 /** One conclusion with its note. The server checks the rights again. */
-export function ReviewForm({
+function useReviewFormState({
   alertKey,
   period,
   t,
@@ -56,6 +56,12 @@ export function ReviewForm({
     }
   }
 
+  return { saved, t, submit, id, verdict, setVerdict, note, setNote, pending, error };
+}
+
+export function ReviewForm(props: Parameters<typeof useReviewFormState>[0]) {
+  const model = useReviewFormState(props);
+  const { saved, t, submit, id, verdict, setVerdict, note, setNote, pending, error } = model;
   if (saved) return <FormFeedback success={t.saved} />;
   return (
     <form className="alert-review" onSubmit={submit}>

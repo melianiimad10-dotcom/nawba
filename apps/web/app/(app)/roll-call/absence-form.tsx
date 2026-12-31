@@ -10,7 +10,7 @@ import { send } from './use-roll-call';
 const NOTE_LENGTH = 200;
 
 /** Why somebody is missing. What is typed here survives every refresh. */
-export function AbsenceForm({
+function useAbsenceFormState({
   person,
   date,
   t,
@@ -42,6 +42,40 @@ export function AbsenceForm({
     else setRefused(true);
   }
 
+  return {
+    save,
+    t,
+    person,
+    reason,
+    setReason,
+    justified,
+    setJustified,
+    note,
+    setNote,
+    arrived,
+    refused,
+    pending,
+    onClose,
+  };
+}
+
+export function AbsenceForm(props: Parameters<typeof useAbsenceFormState>[0]) {
+  const model = useAbsenceFormState(props);
+  const {
+    save,
+    t,
+    person,
+    reason,
+    setReason,
+    justified,
+    setJustified,
+    note,
+    setNote,
+    arrived,
+    refused,
+    pending,
+    onClose,
+  } = model;
   return (
     <form className="roll-form" onSubmit={save}>
       <fieldset>
@@ -62,11 +96,7 @@ export function AbsenceForm({
         </div>
       </fieldset>
       <label className="roll-check">
-        <input
-          type="checkbox"
-          checked={justified}
-          onChange={(event) => setJustified(event.target.checked)}
-        />
+        <input type="checkbox" checked={justified} onChange={(event) => setJustified(event.target.checked)} />
         {t.justified}
       </label>
       <Field id={`note-${person.id}`} label={t.note} hint={t.noteHint}>

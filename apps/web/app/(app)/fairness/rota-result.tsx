@@ -7,7 +7,7 @@ import { fill, type FairnessCopy } from './copy';
 import { showDate } from './dates';
 import { planSpread } from './model';
 
-export function RotaResult({
+function rotaSummary({
   preview,
   shifts,
   pending,
@@ -33,6 +33,12 @@ export function RotaResult({
     ),
   );
   const anyone = plan.weeks.some(({ assignments }) => assignments.length > 0);
+  return { t, gap, used, plan, locale, names, excluded, pending, anyone, onApply };
+}
+
+export function RotaResult(props: Parameters<typeof rotaSummary>[0]) {
+  const model = rotaSummary(props);
+  const { t, gap, used, plan, locale, names, excluded, pending, anyone, onApply } = model;
   return (
     <section className="rota-result" aria-live="polite">
       <h3>{t.result}</h3>
@@ -72,9 +78,7 @@ export function RotaResult({
                           </span>
                         ))}
                       {missing ? (
-                        <span className="rota-missing">
-                          {fill(t.missing, { n: missing.staff })}
-                        </span>
+                        <span className="rota-missing">{fill(t.missing, { n: missing.staff })}</span>
                       ) : null}
                     </td>
                   );

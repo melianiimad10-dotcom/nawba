@@ -17,9 +17,7 @@ function usePayrollState(data: PayrollMonthView, t: PayrollCopy) {
 
   const employee = data.employees.find((row) => row.id === selected);
   const current = data.slips.find((row) => row.employeeId === selected);
-  const previous = data.previous.find(
-    (row) => row.employeeId === selected,
-  )?.snapshot;
+  const previous = data.previous.find((row) => row.employeeId === selected)?.snapshot;
 
   const save = (action: string, form: FormData) =>
     start(async () => {
@@ -53,7 +51,7 @@ function printPayslip(row: PayslipRecord) {
 }
 
 /** Interactive monthly payroll preparation, approval, payment, and export workspace. */
-export function PayrollWorkspace({
+function usePayrollWorkspaceState({
   data,
   month,
   manage,
@@ -72,24 +70,24 @@ export function PayrollWorkspace({
   const state = usePayrollState(data, t);
   const unpaid = data.slips.filter((row) => row.status === 'approved');
 
+  return { data, t, manage, money, unpaid, month, state, approve, locale };
+}
+
+export function PayrollWorkspace(props: Parameters<typeof usePayrollWorkspaceState>[0]) {
+  const model = usePayrollWorkspaceState(props);
+  const { data, t, manage, money, unpaid, month, state, approve, locale } = model;
   return (
     <>
       {!data.rules.confirmed && (
         <p className="pay-warning" role="note">
-          {t.rulesUnconfirmed}{' '}
-          <bdi dir="ltr">({data.rules.reviewedThrough})</bdi>
+          {t.rulesUnconfirmed} <bdi dir="ltr">({data.rules.reviewedThrough})</bdi>
         </p>
       )}
       {manage && (
         <section className="ui-panel pay-card">
           <h2>{t.due}</h2>
-          <strong>
-            {money(unpaid.reduce((sum, row) => sum + row.snapshot.net, 0))}
-          </strong>
-          <button
-            disabled={!unpaid.length}
-            onClick={() => downloadPayrollCsv(unpaid, month, t)}
-          >
+          <strong>{money(unpaid.reduce((sum, row) => sum + row.snapshot.net, 0))}</strong>
+          <button disabled={!unpaid.length} onClick={() => downloadPayrollCsv(unpaid, month, t)}>
             {t.list}
           </button>
         </section>
@@ -119,10 +117,7 @@ export function PayrollWorkspace({
         <PayslipCard
           key={row.id}
           row={row}
-          last={
-            data.previous.find((entry) => entry.employeeId === row.employeeId)
-              ?.snapshot
-          }
+          last={data.previous.find((entry) => entry.employeeId === row.employeeId)?.snapshot}
           month={month}
           manage={manage}
           approve={approve}

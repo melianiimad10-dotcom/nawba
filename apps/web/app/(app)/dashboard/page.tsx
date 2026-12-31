@@ -18,10 +18,7 @@ import {
   isEmployeeOnly,
 } from '@/lib/roles';
 import { getSessionToken, requireUser } from '@/lib/session';
-import {
-  DashboardDataPanels,
-  DashboardKpiGrid,
-} from './dashboard-sections';
+import { DashboardDataPanels, DashboardKpiGrid } from './dashboard-sections';
 import { DatePicker } from './date-picker';
 import { PresenceTimeline } from './presence/timeline';
 import { RefreshButton } from './refresh-button';
@@ -38,9 +35,7 @@ function addDays(date: string, days: number): string {
   return value.toISOString().slice(0, 10);
 }
 
-async function loadApprovalCounts(
-  token: string | undefined,
-): Promise<ApprovalCounts> {
+async function loadApprovalCounts(token: string | undefined): Promise<ApprovalCounts> {
   const count = (path: string) =>
     apiFetch<{ total: number }>(`${path}?status=pending&pageSize=1`, {}, token).then(
       ({ total }) => total,
@@ -75,10 +70,7 @@ async function loadTrendPoints(
   });
   const minutesByDate = new Map<string, number>();
   for (const row of report.rows) {
-    minutesByDate.set(
-      row.date,
-      (minutesByDate.get(row.date) ?? 0) + row.workedMinutes,
-    );
+    minutesByDate.set(row.date, (minutesByDate.get(row.date) ?? 0) + row.workedMinutes);
   }
   return Array.from({ length: 7 }, (_, index) => {
     const day = addDays(from, index);
@@ -151,11 +143,7 @@ async function DayDetail({
 }
 
 /** Manager and administrator operational dashboard displaying attendance KPIs and charts. */
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ date?: string }>;
-}) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const user = await requireUser();
   if (isEmployeeOnly(user)) {
     redirect('/me');
@@ -167,33 +155,9 @@ export default async function DashboardPage({
   const date = (await searchParams).date;
   const query = date ? `?date=${encodeURIComponent(date)}` : '';
 
-  const [dashboard, presence, approvals, rollCall] = await Promise.all([
-    apiFetch<AttendanceDashboard>(
-      `/api/attendance/dashboard${query}`,
-      {},
-      token,
-    ).catch(() => null),
-    apiFetch<PresenceDay>(
-      `/api/attendance/presence${query}`,
-      {},
-      token,
-    ).catch(() => null),
-    canApproveRequests(user) ? loadApprovalCounts(token) : null,
-    canManageAttendance(user)
-      ? apiFetch<RollCallDto>(`/api/roll-call${query}`, {}, token).catch(() => null)
-      : null,
-  ]);
+  const [dashboard, presence, approvals, rollCall] = await loadDashboard(user, token, query);
 
-  if (!dashboard) {
-    return (
-      <div className="stack dashboard-page">
-        <PageHeader title={t.title} description={t.dateUnavailable} actions={<RefreshButton />} />
-        <div className="alert alert-danger" role="alert">
-          {t.error}
-        </div>
-      </div>
-    );
-  }
+  if (!dashboard) return <UnavailableDashboard t={t} />;
   const words = todayCopy[locale];
   const today = companyToday(user.timezone);
   const isToday = dashboard.date === today;
@@ -205,11 +169,7 @@ export default async function DashboardPage({
       <PageHeader
         title={t.title}
         description={formatDate(dashboard.date, user.timezone, locale)}
-        meta={
-          isToday && readAt ? (
-            <ReadAt at={readAt} timezone={user.timezone} locale={locale} />
-          ) : undefined
-        }
+        meta={isToday && readAt ? <ReadAt at={readAt} timezone={user.timezone} locale={locale} /> : undefined}
         actions={
           <>
             <DatePicker value={dashboard.date} />
@@ -245,6 +205,32 @@ export default async function DashboardPage({
           />
         </>
       )}
+    </div>
+  );
+}
+
+function loadDashboard(
+  user: AuthenticatedUser,
+  token: Awaited<ReturnType<typeof getSessionToken>>,
+  query: string,
+) {
+  return Promise.all([
+    apiFetch<AttendanceDashboard>(`/api/attendance/dashboard${query}`, {}, token).catch(() => null),
+    apiFetch<PresenceDay>(`/api/attendance/presence${query}`, {}, token).catch(() => null),
+    canApproveRequests(user) ? loadApprovalCounts(token) : null,
+    canManageAttendance(user)
+      ? apiFetch<RollCallDto>(`/api/roll-call${query}`, {}, token).catch(() => null)
+      : null,
+  ]);
+}
+
+function UnavailableDashboard({ t }: { t: Messages['dashboard'] }) {
+  return (
+    <div className="stack dashboard-page">
+      <PageHeader title={t.title} description={t.dateUnavailable} actions={<RefreshButton />} />
+      <div className="alert alert-danger" role="alert">
+        {t.error}
+      </div>
     </div>
   );
 }

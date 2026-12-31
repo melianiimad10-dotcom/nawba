@@ -6,6 +6,7 @@ import { Field } from '@/components/ui/field';
 import { FormFeedback } from '@/components/ui/form-feedback';
 import type { PasswordCopy } from './copy';
 
+const completion = { current: 'current-password', replacement: 'new-password' } as const;
 const MIN_LENGTH = 12;
 
 function PasswordField({
@@ -28,7 +29,7 @@ function PasswordField({
           {...props}
           type="password"
           dir="ltr"
-          autoComplete={current ? 'current-password' : 'new-password'}
+          autoComplete={current ? completion.current : completion.replacement}
           minLength={current ? 8 : MIN_LENGTH}
           maxLength={128}
           required

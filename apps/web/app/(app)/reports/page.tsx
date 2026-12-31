@@ -1,8 +1,4 @@
-import type {
-  AttendanceReport,
-  BranchListItem,
-  EmployeeListResponse,
-} from '@nawba/shared';
+import type { AttendanceReport, BranchListItem, EmployeeListResponse } from '@nawba/shared';
 import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/ui/page-header';
 import { apiFetch } from '@/lib/api';
@@ -12,11 +8,7 @@ import { getSessionToken, requireUser } from '@/lib/session';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { interpolate } from '@/lib/i18n/interpolate';
 import { HolidayNote } from '../holidays/holiday-note';
-import {
-  ReportFiltersPanel,
-  ReportTablePanel,
-  ReportTotalsGrid,
-} from './reports-panels';
+import { ReportFiltersPanel, ReportTablePanel, ReportTotalsGrid } from './reports-panels';
 import './reports.css';
 
 function isDate(value: string | undefined): value is string {
@@ -37,8 +29,7 @@ function resolveReportScope(params: ReportSearchParams, timeZone: string) {
     from: isDate(params.from) ? params.from : `${today.slice(0, 7)}-01`,
     to: isDate(params.to) ? params.to : today,
     branchId: typeof params.branchId === 'string' ? params.branchId : '',
-    employeeId:
-      typeof params.employeeId === 'string' ? params.employeeId : '',
+    employeeId: typeof params.employeeId === 'string' ? params.employeeId : '',
   };
 }
 
@@ -63,32 +54,20 @@ async function loadReportData(
     pageSize: 100,
   };
   const [report, organization, branches, employees] = await Promise.all([
-    apiFetch<AttendanceReport>(
-      `/api/reports/attendance?${query.toString()}`,
-      {},
-      token,
-    ).catch(() => null),
-    apiFetch<{ name: string }>(`/api/organizations/${user.organizationId}`, {}, token).catch(
-      () => null,
-    ),
+    apiFetch<AttendanceReport>(`/api/reports/attendance?${query.toString()}`, {}, token).catch(() => null),
+    apiFetch<{ name: string }>(`/api/organizations/${user.organizationId}`, {}, token).catch(() => null),
     apiFetch<BranchListItem[]>('/api/branches', {}, token).catch(() => []),
     canViewEmployeeDirectory(user)
-      ? apiFetch<EmployeeListResponse>(
-          '/api/employees?page=1&pageSize=100',
-          {},
-          token,
-        ).catch(() => emptyEmployees)
+      ? apiFetch<EmployeeListResponse>('/api/employees?page=1&pageSize=100', {}, token).catch(
+          () => emptyEmployees,
+        )
       : Promise.resolve(emptyEmployees),
   ]);
   return { report, organization, branches, employees };
 }
 
 /** Attendance reporting page with date/branch/employee filters and CSV/Excel exports. */
-export default async function ReportsPage({
-  searchParams,
-}: {
-  searchParams: Promise<ReportSearchParams>;
-}) {
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<ReportSearchParams> }) {
   const user = await requireUser();
   if (!canViewReports(user)) {
     redirect('/dashboard');
@@ -98,15 +77,10 @@ export default async function ReportsPage({
   const { messages, locale } = await getI18n();
   const t = messages.reports;
   const scope = resolveReportScope(await searchParams, user.timezone);
-  const query = buildReportQuery(scope);
-  const csvQuery = new URLSearchParams(query);
-  csvQuery.set('format', 'csv');
-  const xlsQuery = new URLSearchParams(query);
-  xlsQuery.set('format', 'xls');
-  const { report, organization, branches, employees } = await loadReportData(
+  const { report, organization, branches, employees, csvQuery, xlsQuery } = await reportWithExports(
     user,
     token,
-    query,
+    scope,
   );
 
   const filteredOn = [
@@ -152,12 +126,7 @@ export default async function ReportsPage({
         <>
           <HolidayNote from={report.from} to={report.to} locale={locale} />
           <ReportTotalsGrid totals={report.totals} messages={messages} />
-          <ReportTablePanel
-            report={report}
-            timezone={user.timezone}
-            locale={locale}
-            messages={messages}
-          />
+          <ReportTablePanel report={report} timezone={user.timezone} locale={locale} messages={messages} />
           <footer className="report-paper report-sign">
             <p>
               {interpolate(t.issued, {
@@ -171,4 +140,18 @@ export default async function ReportsPage({
       )}
     </div>
   );
+}
+
+async function reportWithExports(
+  user: Parameters<typeof loadReportData>[0],
+  token: Parameters<typeof loadReportData>[1],
+  scope: ReturnType<typeof resolveReportScope>,
+) {
+  const query = buildReportQuery(scope);
+  const csvQuery = new URLSearchParams(query);
+  csvQuery.set('format', 'csv');
+  const xlsQuery = new URLSearchParams(query);
+  xlsQuery.set('format', 'xls');
+  const { report, organization, branches, employees } = await loadReportData(user, token, query);
+  return { report, organization, branches, employees, csvQuery, xlsQuery };
 }

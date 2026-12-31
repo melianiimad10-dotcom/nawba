@@ -19,7 +19,7 @@ import type { Messages } from '@/lib/i18n/types';
 
 type Copy = (typeof guideCopy)['fr'];
 
-export function GuideBrowser({
+function useGuideBrowserState({
   roles,
   reachable,
   unused,
@@ -61,13 +61,42 @@ export function GuideBrowser({
     setGroupFilter(null);
     document.getElementById('guide-search')?.focus();
   }
+  return {
+    t,
+    about,
+    query,
+    setQuery,
+    setGroupFilter,
+    scope,
+    setScope,
+    shown,
+    groupFilter,
+    matches,
+    counts,
+    clearFilters,
+    roles,
+    texts,
+    roleNames,
+    reachable,
+    unused,
+  };
+}
+
+function GuideFilters({
+  t,
+  query,
+  setQuery,
+  setGroupFilter,
+  scope,
+  setScope,
+  shown,
+  groupFilter,
+  matches,
+  counts,
+  clearFilters,
+}: ReturnType<typeof useGuideBrowserState>) {
   return (
-    <div className="stack guide-explorer">
-      <PageHeader
-        title={t.title}
-        description={t.intro}
-        actions={<ButtonLink href="/nawba">{about}</ButtonLink>}
-      />
+    <>
       <div className="guide-tools">
         <Field id="guide-search" label={t.search}>
           {(props) => (
@@ -118,6 +147,21 @@ export function GuideBrowser({
           </button>
         ) : null}
       </div>
+    </>
+  );
+}
+
+export function GuideBrowser(props: Parameters<typeof useGuideBrowserState>[0]) {
+  const model = useGuideBrowserState(props);
+  const { t, about, shown, roles, texts, roleNames, reachable, unused } = model;
+  return (
+    <div className="stack guide-explorer">
+      <PageHeader
+        title={t.title}
+        description={t.intro}
+        actions={<ButtonLink href="/nawba">{about}</ButtonLink>}
+      />
+      <GuideFilters {...model} />
       {shown.length === 0 ? (
         <p role="status" className="guide-empty">
           {t.none}
@@ -157,8 +201,7 @@ export function GuideBrowser({
                           {t.reserved} : {allowed.map((role) => roleNames[role]).join(' · ')}
                         </p>
                       ) : null}
-                      {href &&
-                      canOpenFeature({ href, roles: allowed }, roles, reachable, unused) ? (
+                      {href && canOpenFeature({ href, roles: allowed }, roles, reachable, unused) ? (
                         <ButtonLink href={href} size="sm">
                           {t.open}
                         </ButtonLink>

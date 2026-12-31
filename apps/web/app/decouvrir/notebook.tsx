@@ -13,7 +13,7 @@ const TRY = { name: 'Sara', time: '08:20' } as const;
 const FIRST_DRAFTS: readonly string[] = EXAMPLE.map(({ time }) => time);
 const NO_ERRORS: ReadonlySet<number> = new Set();
 
-export function Notebook({ t }: { t: DiscoverCopy }) {
+function useNotebookState({ t }: { t: DiscoverCopy }) {
   const [lines, setLines] = useState(EXAMPLE);
   const [codes, setCodes] = useState(FIRST_CODES);
   /** What each field shows. A time reaches the notebook only once it can be read. */
@@ -50,9 +50,7 @@ export function Notebook({ t }: { t: DiscoverCopy }) {
   }
 
   function setTime(index: number, time: string) {
-    setLines((current) =>
-      current.map((line, position) => (position === index ? { ...line, time } : line)),
-    );
+    setLines((current) => current.map((line, position) => (position === index ? { ...line, time } : line)));
   }
 
   /** An unreadable time never reaches the notebook, so no code is made from it. */
@@ -71,6 +69,98 @@ export function Notebook({ t }: { t: DiscoverCopy }) {
     else setDraft(index, time);
   }
 
+  return {
+    lines,
+    firstWrong,
+    errors,
+    ids,
+    t,
+    drafts,
+    type,
+    leave,
+    codes,
+    agrees,
+    situation,
+    verdict,
+    act,
+    setTime,
+    setDraft,
+    markError,
+    setCodes,
+    pending,
+    setLines,
+    setDrafts,
+    setErrors,
+  };
+}
+
+function NotebookVerdict({
+  situation,
+  verdict,
+  t,
+  act,
+  lines,
+  setTime,
+  setDraft,
+  markError,
+  setCodes,
+  pending,
+  setLines,
+  setDrafts,
+  setErrors,
+}: ReturnType<typeof useNotebookState>) {
+  return (
+    <>
+      <section className="discover-verdict" data-situation={situation}>
+        <div aria-live="polite">
+          <h2 ref={verdict} tabIndex={-1}>
+            {t[situation]}
+          </h2>
+          <p>{t[`${situation}Text`]}</p>
+        </div>
+        <div className="discover-verdict-buttons">
+          {situation === 'intact' ? (
+            <button
+              type="button"
+              className="ops-button"
+              onClick={act(() => {
+                const index = lines.findIndex((line) => line.name === TRY.name);
+                setTime(index, TRY.time);
+                setDraft(index, TRY.time);
+                markError(index, false);
+              })}
+            >
+              {t.trySara}
+            </button>
+          ) : null}
+          {situation === 'changed' ? (
+            <button type="button" className="ops-button" onClick={act(() => setCodes(codesOf(lines)))}>
+              {t.redo}
+            </button>
+          ) : null}
+          {situation === 'intact' && !pending ? null : (
+            <button
+              type="button"
+              className="ops-button"
+              onClick={act(() => {
+                setLines(EXAMPLE);
+                setCodes(FIRST_CODES);
+                setDrafts(FIRST_DRAFTS);
+                setErrors(NO_ERRORS);
+              })}
+            >
+              {t.reset}
+            </button>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function Notebook(props: Parameters<typeof useNotebookState>[0]) {
+  const model = useNotebookState(props);
+  const { lines, firstWrong, errors, ids, t, drafts, type, leave, codes, agrees } = model;
   return (
     <>
       <div className="discover-board">
@@ -118,53 +208,7 @@ export function Notebook({ t }: { t: DiscoverCopy }) {
         </div>
       </div>
       <p className="discover-rule">{t.rule}</p>
-      <section className="discover-verdict" data-situation={situation}>
-        <div aria-live="polite">
-          <h2 ref={verdict} tabIndex={-1}>
-            {t[situation]}
-          </h2>
-          <p>{t[`${situation}Text`]}</p>
-        </div>
-        <div className="discover-verdict-buttons">
-          {situation === 'intact' ? (
-            <button
-              type="button"
-              className="ops-button"
-              onClick={act(() => {
-                const index = lines.findIndex((line) => line.name === TRY.name);
-                setTime(index, TRY.time);
-                setDraft(index, TRY.time);
-                markError(index, false);
-              })}
-            >
-              {t.trySara}
-            </button>
-          ) : null}
-          {situation === 'changed' ? (
-            <button
-              type="button"
-              className="ops-button"
-              onClick={act(() => setCodes(codesOf(lines)))}
-            >
-              {t.redo}
-            </button>
-          ) : null}
-          {situation === 'intact' && !pending ? null : (
-            <button
-              type="button"
-              className="ops-button"
-              onClick={act(() => {
-                setLines(EXAMPLE);
-                setCodes(FIRST_CODES);
-                setDrafts(FIRST_DRAFTS);
-                setErrors(NO_ERRORS);
-              })}
-            >
-              {t.reset}
-            </button>
-          )}
-        </div>
-      </section>
+      <NotebookVerdict {...model} />
     </>
   );
 }

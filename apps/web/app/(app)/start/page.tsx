@@ -26,12 +26,8 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const main = (yes: boolean) => (yes ? 'primary' : 'secondary');
 
 /** First visit of an administrator: five steps, checked against real data. */
-export default async function StartPage() {
-  const [user, token, { locale }] = await Promise.all([
-    requireUser(),
-    getSessionToken(),
-    getI18n(),
-  ]);
+async function loadStartPage() {
+  const [user, token, { locale }] = await Promise.all([requireUser(), getSessionToken(), getI18n()]);
   if (!canManageBranches(user)) redirect('/dashboard');
   const t = startCopy[locale];
   const kind = user.organizationKind ?? 'company';
@@ -40,6 +36,11 @@ export default async function StartPage() {
   const steps = startSteps(setup);
   const next = nextStep(steps);
   const badge = (state: StepState) => ({ state: t.states[state], tone: TONES[state] });
+  return { user, locale, t, kind, words, setup, ways, steps, next, badge };
+}
+
+export default async function StartPage() {
+  const { user, locale, t, kind, words, setup, ways, steps, next, badge } = await loadStartPage();
   return (
     <div className="stack start">
       <PageHeader title={t.title} description={t.intro} />

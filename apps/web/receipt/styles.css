@@ -1,0 +1,144 @@
+
+:root {
+  color-scheme: light;
+  --bg: #faf9f3;
+  --surface: #fff;
+  --ink: #102f2d;
+  --muted: #526b66;
+  --border: #dce5df;
+  --control: #7f978f;
+  --brand: #005850;
+  --good: #07664b;
+  --good-bg: #e4f6ea;
+  --warn: #8d480b;
+  --warn-bg: #fff1d9;
+  --bad: #aa352c;
+  --bad-bg: #fff0eb;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    1rem/1.65 'Segoe UI',
+    'Noto Sans Arabic',
+    Tahoma,
+    Arial,
+    sans-serif;
+}
+main {
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem 3rem;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+p {
+  margin: 0.5rem 0;
+}
+.card {
+  margin-block-start: 1rem;
+  padding: 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin-block: 0.9rem 0.3rem;
+}
+label:first-child {
+  margin-block-start: 0;
+}
+textarea,
+input,
+select {
+  width: 100%;
+  padding: 0.6rem;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 11px;
+}
+textarea,
+#key {
+  font-family: Consolas, monospace;
+  font-size: 0.85rem;
+  direction: ltr;
+  text-align: start;
+}
+select {
+  width: auto;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+button {
+  margin-block-start: 1rem;
+  padding: 0.65rem 1.3rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--brand);
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+#result {
+  border-inline-start: 6px solid var(--tone);
+  background: var(--tone-bg);
+}
+#result h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--tone);
+}
+.good {
+  --tone: var(--good);
+  --tone-bg: var(--good-bg);
+}
+.warn {
+  --tone: var(--warn);
+  --tone-bg: var(--warn-bg);
+}
+.bad {
+  --tone: var(--bad);
+  --tone-bg: var(--bad-bg);
+}
+dl {
+  margin: 0.9rem 0 0;
+}
+dl div {
+  padding: 0.4rem 0;
+  border-block-start: 1px solid var(--border);
+}
+dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none;
+}

@@ -24,19 +24,7 @@ export function usePublisher(cameraId: string) {
   const filming = !STOPPED.includes(snapshot.state);
   const awake = useWakeLock(filming);
 
-  const start = useCallback(() => {
-    setInterrupted(false);
-    setStartedAt(Date.now());
-    linkRef.current?.restart();
-  }, []);
-  const stop = useCallback(() => {
-    linkRef.current?.stop();
-    setStartedAt(null);
-  }, []);
-  const release = useCallback(() => {
-    stop();
-    close();
-  }, [stop, close]);
+  const { start, stop, release } = usePublishControls(linkRef, close, setInterrupted, setStartedAt);
 
   /** Change lens; a running link continues with the new picture. */
   const switchLens = useCallback(
@@ -101,4 +89,26 @@ export function usePublisher(cameraId: string) {
     release,
     switchLens,
   };
+}
+
+function usePublishControls(
+  linkRef: { current: MediaLink | null },
+  close: () => void,
+  setInterrupted: (value: boolean) => void,
+  setStartedAt: (value: number | null) => void,
+) {
+  const start = useCallback(() => {
+    setInterrupted(false);
+    setStartedAt(Date.now());
+    linkRef.current?.restart();
+  }, []);
+  const stop = useCallback(() => {
+    linkRef.current?.stop();
+    setStartedAt(null);
+  }, []);
+  const release = useCallback(() => {
+    stop();
+    close();
+  }, [stop, close]);
+  return { start, stop, release };
 }

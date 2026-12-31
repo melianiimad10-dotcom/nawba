@@ -18,7 +18,7 @@ const clock = (minute: number) =>
   `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 
 /** People nobody expects because they have no hours, and the way to give them some. */
-export function TimetablePanel({
+function useTimetablePanelState({
   timetable,
   branchId,
   group,
@@ -51,7 +51,6 @@ export function TimetablePanel({
   const scope = group === null ? t.timetable.whole : groupName;
   const snapshot = JSON.stringify([branchId, group, scope, shift, count]);
   const reviewing = review === snapshot;
-  if (count === 0 && !message.success) return null;
 
   async function apply() {
     if (!assignment || !shift || !scope || pending || !reviewing) return;
@@ -76,6 +75,60 @@ export function TimetablePanel({
     }
   }
 
+  return {
+    count,
+    message,
+    t,
+    kind,
+    locale,
+    assignment,
+    scope,
+    shift,
+    pending,
+    reviewing,
+    setShiftId,
+    shifts,
+    setReview,
+    apply,
+    setMessage,
+    snapshot,
+  };
+}
+
+function ShiftPicker({
+  t,
+  pending,
+  reviewing,
+  shift,
+  setShiftId,
+  shifts,
+}: ReturnType<typeof useTimetablePanelState>) {
+  return (
+    <>
+      <Field id="roll-shift" label={t.timetable.shift}>
+        {(props) => (
+          <select
+            {...props}
+            disabled={pending || reviewing}
+            value={shift?.id}
+            onChange={(event) => setShiftId(event.target.value)}
+          >
+            {shifts.map(({ id, name, startMinute, endMinute }) => (
+              <option key={id} value={id}>
+                {name} ({clock(startMinute)} – {clock(endMinute)})
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+    </>
+  );
+}
+
+export function TimetablePanel(props: Parameters<typeof useTimetablePanelState>[0]) {
+  const model = useTimetablePanelState(props);
+  const { count, message, t, kind, locale, assignment, scope, shift } = model;
+  if (count === 0 && !message.success) return null;
   return (
     <Panel className="roll-no-print">
       {count > 0 && !message.success ? (
@@ -89,57 +142,8 @@ export function TimetablePanel({
           <p>{t.timetable.blocked}</p>
         ) : shift ? (
           <div className="roll-timetable">
-            <Field id="roll-shift" label={t.timetable.shift}>
-              {(props) => (
-                <select
-                  {...props}
-                  disabled={pending || reviewing}
-                  value={shift.id}
-                  onChange={(event) => setShiftId(event.target.value)}
-                >
-                  {shifts.map(({ id, name, startMinute, endMinute }) => (
-                    <option key={id} value={id}>
-                      {name} ({clock(startMinute)} – {clock(endMinute)})
-                    </option>
-                  ))}
-                </select>
-              )}
-            </Field>
-            {reviewing ? (
-              <div className="roll-confirm" role="group" aria-label={t.timetable.review}>
-                <p>
-                  <strong>
-                    <bdi>{scope}</bdi>
-                  </strong>{' '}
-                  · {countPeople(count, kind, locale)}
-                </p>
-                <p>
-                  {t.timetable.apply} · <bdi>{shift.name}</bdi>{' '}
-                  <bdi dir="ltr">
-                    {clock(shift.startMinute)} – {clock(shift.endMinute)}
-                  </bdi>
-                </p>
-                <div className="roll-actions">
-                  <Button size="lg" autoFocus disabled={pending} onClick={() => setReview(null)}>
-                    {t.undo}
-                  </Button>
-                  <Button size="lg" variant="primary" loading={pending} onClick={apply}>
-                    {t.confirm}
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <Button
-                size="lg"
-                disabled={pending}
-                onClick={() => {
-                  setMessage({});
-                  setReview(snapshot);
-                }}
-              >
-                {t.timetable.review}
-              </Button>
-            )}
+            <ShiftPicker {...model} />
+            <ReviewActions {...model} />
           </div>
         ) : (
           <>
@@ -150,5 +154,57 @@ export function TimetablePanel({
         <FormFeedback {...message} />
       </PanelBody>
     </Panel>
+  );
+}
+
+function ReviewActions({
+  count,
+  t,
+  kind,
+  locale,
+  scope,
+  shift,
+  reviewing,
+  pending,
+  setReview,
+  apply,
+  setMessage,
+  snapshot,
+}: ReturnType<typeof useTimetablePanelState>) {
+  if (!shift || !scope) return null;
+  return reviewing ? (
+    <div className="roll-confirm" role="group" aria-label={t.timetable.review}>
+      <p>
+        <strong>
+          <bdi>{scope}</bdi>
+        </strong>{' '}
+        · {countPeople(count, kind, locale)}
+      </p>
+      <p>
+        {t.timetable.apply} · <bdi>{shift.name}</bdi>{' '}
+        <bdi dir="ltr">
+          {clock(shift.startMinute)} – {clock(shift.endMinute)}
+        </bdi>
+      </p>
+      <div className="roll-actions">
+        <Button size="lg" autoFocus disabled={pending} onClick={() => setReview(null)}>
+          {t.undo}
+        </Button>
+        <Button size="lg" variant="primary" loading={pending} onClick={apply}>
+          {t.confirm}
+        </Button>
+      </div>
+    </div>
+  ) : (
+    <Button
+      size="lg"
+      disabled={pending}
+      onClick={() => {
+        setMessage({});
+        setReview(snapshot);
+      }}
+    >
+      {t.timetable.review}
+    </Button>
   );
 }

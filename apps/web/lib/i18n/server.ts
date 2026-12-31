@@ -1,11 +1,6 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
-import {
-  defaultLocale,
-  isLocale,
-  LOCALE_COOKIE,
-  localeDirection,
-  type Locale,
-} from './locales';
+import { defaultLocale, isLocale, LOCALE_COOKIE, localeDirection, type Locale } from './locales';
 import { getMessages, type Messages } from './messages';
 
 /**
@@ -22,7 +17,7 @@ export async function getLocale(): Promise<Locale> {
  * Resolve direction and messages from one locale to keep the server
  * markup and the client language selector consistent.
  */
-export async function getI18n(): Promise<{
+async function resolveI18n(): Promise<{
   locale: Locale;
   dir: 'rtl' | 'ltr';
   messages: Messages;
@@ -34,3 +29,6 @@ export async function getI18n(): Promise<{
     messages: getMessages(locale),
   };
 }
+
+// Share only within this server render. Locale cookies belong to the request.
+export const getI18n = cache(resolveI18n);

@@ -25,3 +25,6 @@ coverage/
 
 # Generated audit archives
 nawba-audit*.zip
+
+# Generated during web prebuild
+/apps/web/public/verify-receipt.html

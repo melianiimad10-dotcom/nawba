@@ -39,8 +39,7 @@ const labels = {
     paired: 'Badge associé',
     removed: 'Badge dissocié',
     unsupported: 'Utilisez Chrome sur Android avec NFC ou le QR.',
-    denied:
-      'Activez le NFC, autorisez la lecture et utilisez un badge à identifiant fixe.',
+    denied: 'Activez le NFC, autorisez la lecture et utilisez un badge à identifiant fixe.',
     unknown: 'Badge non associé à votre agence.',
     entered: 'Entrée enregistrée',
     exited: 'Sortie enregistrée',
@@ -57,8 +56,7 @@ const labels = {
     paired: 'Tag paired',
     removed: 'Tag removed',
     unsupported: 'Use Chrome on Android with NFC or use QR.',
-    denied:
-      'Enable NFC, allow scanning and use a tag with a stable serial number.',
+    denied: 'Enable NFC, allow scanning and use a tag with a stable serial number.',
     unknown: 'Tag not paired with your branch.',
     entered: 'Checked in',
     exited: 'Checked out',
@@ -67,7 +65,7 @@ const labels = {
   },
 };
 
-export function NfcPanel({ branchId }: { branchId?: string }) {
+function useNfcReader({ branchId }: { branchId?: string }) {
   const { locale, messages } = useI18n();
   const t = labels[locale];
   const [notice, setNotice] = useState('');
@@ -86,24 +84,37 @@ export function NfcPanel({ branchId }: { branchId?: string }) {
     setNotice(message);
     setSuccess(false);
   }
+  return {
+    stop,
+    t,
+    branchId,
+    controller,
+    setPhase,
+    phase,
+    supported,
+    notice,
+    success,
+    setSuccess,
+    setNotice,
+    messages,
+    locale,
+  };
+}
+
+function useNfcPanelState(props: Parameters<typeof useNfcReader>[0]) {
+  const reader = useNfcReader(props);
+  const { stop, t, branchId, setPhase, setSuccess, setNotice, messages, locale } = reader;
   async function save(digest: string | null) {
     setPhase('saving');
     setSuccess(false);
     setNotice('');
     try {
-      const res = await fetch(
-        '/api/attendance/nfc/' + (branchId ? 'branch' : 'scan'),
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(
-            branchId
-              ? { branchId, digest }
-              : { digest, requestId: crypto.randomUUID() },
-          ),
-          signal: AbortSignal.timeout(18000),
-        },
-      );
+      const res = await fetch('/api/attendance/nfc/' + (branchId ? 'branch' : 'scan'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(branchId ? { branchId, digest } : { digest, requestId: crypto.randomUUID() }),
+        signal: AbortSignal.timeout(18000),
+      });
       if (res.status === 409 && branchId) return stop(t.conflict);
       if (!res.ok)
         return stop(
@@ -144,48 +155,12 @@ export function NfcPanel({ branchId }: { branchId?: string }) {
       setPhase('idle');
     }
   }
-  async function start() {
-    const ReaderClass = (window as NfcWindow).NDEFReader;
-    if (!ReaderClass) return stop(t.unsupported);
-    if (branchId && !window.confirm(t.confirm)) return;
-    stop();
-    const readerControl = new AbortController();
-    controller.current = readerControl;
-    const { signal } = readerControl;
-    setPhase('reading');
-    const timer = setTimeout(() => stop(t.denied), 30000);
-    signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
-    try {
-      const reader = new ReaderClass();
-      reader.onreadingerror = () => {
-        if (!signal.aborted) stop(t.denied);
-      };
-      reader.onreading = async ({ serialNumber }) => {
-        if (signal.aborted) return;
-        readerControl.abort();
-        setPhase('saving');
-        const serial = serialNumber?.replace(/:/g, '').toLowerCase();
-        if (!serial || !/^([a-f0-9]{2}){4,16}$/.test(serial))
-          return stop(t.denied);
-        try {
-          const bytes = await crypto.subtle.digest(
-            'SHA-256',
-            new TextEncoder().encode('nawba:nfc:' + serial),
-          );
-          await save(
-            Array.from(new Uint8Array(bytes), (b) =>
-              b.toString(16).padStart(2, '0'),
-            ).join(''),
-          );
-        } catch {
-          stop(t.denied);
-        }
-      };
-      await reader.scan({ signal });
-    } catch {
-      if (!signal.aborted) stop(t.denied);
-    }
-  }
+  return { ...reader, save };
+}
+
+export function NfcPanel(props: Parameters<typeof useNfcPanelState>[0]) {
+  const model = useNfcPanelState(props);
+  const { stop, t, branchId, save, phase, supported, notice, success } = model;
   return (
     <section className="stack" aria-label="NFC">
       <div className="form-actions">
@@ -196,7 +171,7 @@ export function NfcPanel({ branchId }: { branchId?: string }) {
             variant={branchId ? 'secondary' : 'primary'}
             loading={phase === 'saving'}
             disabled={supported === false}
-            onClick={start}
+            onClick={() => startReader(model)}
             leadingIcon={<Nfc size={18} aria-hidden />}
           >
             {branchId ? t.pair : t.tap}
@@ -226,4 +201,46 @@ export function NfcPanel({ branchId }: { branchId?: string }) {
       ) : null}
     </section>
   );
+}
+
+async function startReader({
+  stop,
+  t,
+  branchId,
+  controller,
+  setPhase,
+  save,
+}: ReturnType<typeof useNfcPanelState>) {
+  const ReaderClass = (window as NfcWindow).NDEFReader;
+  if (!ReaderClass) return stop(t.unsupported);
+  if (branchId && !window.confirm(t.confirm)) return;
+  stop();
+  const readerControl = new AbortController();
+  controller.current = readerControl;
+  const { signal } = readerControl;
+  setPhase('reading');
+  const timer = setTimeout(() => stop(t.denied), 30000);
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+  try {
+    const reader = new ReaderClass();
+    reader.onreadingerror = () => {
+      if (!signal.aborted) stop(t.denied);
+    };
+    reader.onreading = async ({ serialNumber }) => {
+      if (signal.aborted) return;
+      readerControl.abort();
+      setPhase('saving');
+      const serial = serialNumber?.replace(/:/g, '').toLowerCase();
+      if (!serial || !/^([a-f0-9]{2}){4,16}$/.test(serial)) return stop(t.denied);
+      try {
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nawba:nfc:' + serial));
+        await save(Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join(''));
+      } catch {
+        stop(t.denied);
+      }
+    };
+    await reader.scan({ signal });
+  } catch {
+    if (!signal.aborted) stop(t.denied);
+  }
 }
