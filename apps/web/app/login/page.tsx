@@ -6,7 +6,6 @@ import { LanguageSelect } from '@/components/language-switcher';
 import { getI18n } from '@/lib/i18n/server';
 import { hasActiveSession } from '@/lib/session';
 import { aboutCopy } from '../nawba/copy';
-import { LiveWelcome } from './live-welcome';
 import { LoginForm } from './login-form';
 
 /**
@@ -40,7 +39,6 @@ export default async function LoginPage() {
       </section>
       <aside className="welcome-view">
         <Image src="/clock-in.webp" alt="" priority unoptimized fill />
-        <LiveWelcome locale={locale} label={t.storyLead} />
         <h2>{t.storyTitle}</h2>
         <p>{t.storyLead}</p>
       </aside>
