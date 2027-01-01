@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { normalizeCameraAddress, redactCredentials } from './camera.address';
 
 describe('camera address', () => {
@@ -36,7 +37,7 @@ describe('camera address', () => {
   });
 
   it('never repeats the address in an error', () => {
-    const secret = 'topsecretvalue';
+    const secret = randomBytes(12).toString('hex');
     let message = '';
     try {
       normalizeCameraAddress(`rtsp://admin:${secret}@example.com/x`);
@@ -48,11 +49,9 @@ describe('camera address', () => {
   });
 
   it('hides credentials in a text', () => {
-    expect(
-      redactCredentials('dial rtsp://admin:a@b@10.0.0.9:554/x failed'),
-    ).toBe('dial rtsp://***@10.0.0.9:554/x failed');
-    expect(redactCredentials('at http://nawba:key@api:3001/')).toBe(
-      'at http://***@api:3001/',
+    expect(redactCredentials('dial rtsp://admin:a@b@10.0.0.9:554/x failed')).toBe(
+      'dial rtsp://***@10.0.0.9:554/x failed',
     );
+    expect(redactCredentials('at http://nawba:key@api:3001/')).toBe('at http://***@api:3001/');
   });
 });

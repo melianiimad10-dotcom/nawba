@@ -68,22 +68,13 @@ describe('Shift swaps against PostgreSQL', () => {
   type Headers = { Authorization: string };
 
   /** Amina works mornings, Bilal evenings. Carim manages and works there too. */
-  async function company() {
-    const { id: organizationId } = await prisma.organization.create({
-      data: { name: 'Swap test', timezone: 'Africa/Algiers' },
-    });
-    organizationIds.push(organizationId);
-    const branch = await prisma.branch.create({ data: { organizationId, name: 'One' } });
-    const other = await prisma.branch.create({ data: { organizationId, name: 'Two' } });
-    const scope = { organizationId, branchId: branch.id };
+  function accountFactory(organizationId: string) {
     const roles = new Map<string, string>();
     const account = async (
       name: string,
       more: { branchId?: string; employeeId?: string },
     ): Promise<Headers> => {
-      const roleId =
-        roles.get(name) ??
-        (await prisma.role.create({ data: { organizationId, name } })).id;
+      const roleId = roles.get(name) ?? (await prisma.role.create({ data: { organizationId, name } })).id;
       roles.set(name, roleId);
       const user = await prisma.user.create({
         data: {
@@ -98,6 +89,18 @@ describe('Shift swaps against PostgreSQL', () => {
       const token = await app.get(JwtService, { strict: false }).signAsync({ sub: user.id });
       return { Authorization: `Bearer ${token}` };
     };
+    return account;
+  }
+
+  async function company() {
+    const { id: organizationId } = await prisma.organization.create({
+      data: { name: 'Swap test', timezone: 'Africa/Algiers' },
+    });
+    organizationIds.push(organizationId);
+    const branch = await prisma.branch.create({ data: { organizationId, name: 'One' } });
+    const other = await prisma.branch.create({ data: { organizationId, name: 'Two' } });
+    const scope = { organizationId, branchId: branch.id };
+    const account = accountFactory(organizationId);
     const shift = async (name: string, startMinute: number, endMinute: number) =>
       prisma.shift.create({
         data: {
@@ -114,12 +117,7 @@ describe('Shift swaps against PostgreSQL', () => {
       evening: await shift('Evening', 840, 1320),
       night: await shift('Night', 1320, 360),
     };
-    const give = (
-      employeeId: string,
-      shiftId: string,
-      from = '2025-01-01',
-      to: string | null = null,
-    ) =>
+    const give = (employeeId: string, shiftId: string, from = '2025-01-01', to: string | null = null) =>
       prisma.shiftAssignment.create({
         data: {
           ...scope,
@@ -186,12 +184,7 @@ describe('Shift swaps against PostgreSQL', () => {
         return found?.shift.name;
       }),
     );
-  async function leaveOn(
-    ours: Company,
-    employeeId: string,
-    date: string,
-    status: 'pending' | 'approved',
-  ) {
+  async function leaveOn(ours: Company, employeeId: string, date: string, status: 'pending' | 'approved') {
     const { organizationId, branchId } = ours;
     const type = await prisma.leaveType.create({
       data: { organizationId, code: 'annual', name: 'Annual' },
@@ -227,8 +220,7 @@ describe('Shift swaps against PostgreSQL', () => {
     expect(found.body[0].days[0]).toEqual({ date: dayOf(0), shiftName: 'Evening' });
 
     const { reason: _reason, ...asked } = body(ours.bilal.id);
-    const preview = (await post('/preview', ours.amina.headers, asked).expect(200))
-      .body as SwapPreviewDto;
+    const preview = (await post('/preview', ours.amina.headers, asked).expect(200)).body as SwapPreviewDto;
     expect(preview.problems).toEqual([]);
     expect(await prisma.shiftSwap.count({ where: { branchId: ours.branchId } })).toBe(0);
 
@@ -253,9 +245,12 @@ describe('Shift swaps against PostgreSQL', () => {
     const notices = await prisma.notification.findMany({
       where: { organizationId: ours.organizationId },
     });
-    expect(notices.map(({ kind }) => kind.replace('swap.', '')).sort().join(' ')).toBe(
-      'accepted approved approved requested waiting_manager waiting_manager',
-    );
+    expect(
+      notices
+        .map(({ kind }) => kind.replace('swap.', ''))
+        .sort()
+        .join(' '),
+    ).toBe('accepted approved approved requested waiting_manager waiting_manager');
   });
 
   it('writes the exchange once when two managers approve together', async () => {
@@ -271,10 +266,7 @@ describe('Shift swaps against PostgreSQL', () => {
   it('never both cancels and approves', async () => {
     const ours = await company();
     const id = await agreed(ours);
-    const answers = await Promise.all([
-      approve(id, ours.manager),
-      post(`/${id}/cancel`, ours.amina.headers),
-    ]);
+    const answers = await Promise.all([approve(id, ours.manager), post(`/${id}/cancel`, ours.amina.headers)]);
     expect(answers.map(({ status }) => status).sort()).toEqual([200, 409]);
     const { status } = await prisma.shiftSwap.findUniqueOrThrow({ where: { id } });
     const written = await prisma.shiftAssignment.count({
@@ -330,13 +322,9 @@ describe('Shift swaps against PostgreSQL', () => {
     await approve(id, ours.manager).expect(409);
     const problems = async (headers: Headers) =>
       ((await http().get('/api/swaps').set(headers)).body as SwapDto[])[0].problems;
-    expect(await problems(ours.manager)).toEqual([
-      { kind: 'leave', side: 'colleague', date: dayOf(1) },
-    ]);
+    expect(await problems(ours.manager)).toEqual([{ kind: 'leave', side: 'colleague', date: dayOf(1) }]);
     // Amina is not told that Bilal is on leave.
-    expect(await problems(ours.amina.headers)).toEqual([
-      { kind: 'other', side: 'colleague', date: null },
-    ]);
+    expect(await problems(ours.amina.headers)).toEqual([{ kind: 'other', side: 'colleague', date: null }]);
     await prisma.leaveRequest.delete({ where: { id: leave.id } });
 
     const added = await ours.give(ours.bilal.id, ours.shifts.night.id, dayOf(3));
@@ -380,9 +368,7 @@ describe('Shift swaps against PostgreSQL', () => {
     const today = new Date().toISOString().slice(0, 10);
     await post('', ours.amina.headers, body(ours.bilal.id, addRotaDays(today, -1), today)).expect(400);
     await post('', ours.amina.headers, body(ours.bilal.id, dayOf(0), dayOf(7))).expect(400);
-    const twice = await Promise.all(
-      [1, 2].map(() => post('', ours.amina.headers, body(ours.bilal.id))),
-    );
+    const twice = await Promise.all([1, 2].map(() => post('', ours.amina.headers, body(ours.bilal.id))));
     expect(twice.map(({ status }) => status).sort()).toEqual([201, 409]);
   });
 

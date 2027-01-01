@@ -13,12 +13,7 @@ const BRANCH = 'branch';
 const SUNDAY = '2027-01-03';
 const WEEK = [7, 1, 2, 3, 4];
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
-const shift = (
-  id: string,
-  start: number,
-  end: number,
-  workingDays = WEEK,
-): StaffingShift => ({
+const shift = (id: string, start: number, end: number, workingDays = WEEK): StaffingShift => ({
   id,
   name: id,
   branchId: BRANCH,
@@ -125,8 +120,7 @@ describe('staffing grid', () => {
 describe('replacements', () => {
   const away = person('away', [{ shift: morning }]);
   const first = (candidate: StaffingPerson) =>
-    run({ people: [away, candidate], absentIds: ['away'], shifts: [morning] }).gaps[0]
-      .candidates[0];
+    run({ people: [away, candidate], absentIds: ['away'], shifts: [morning] }).gaps[0].candidates[0];
 
   it('orders by points and shows the figures', () => {
     const friday = shift('friday', 8, 16, [5]);
@@ -253,6 +247,8 @@ function randomInput(seed: number): StaffingInput {
 /** Written apart from the code under test: intervals in minutes, no shared helper. */
 function brokenRules(input: StaffingInput, plan: StaffingPlan): string[] {
   const broken: string[] = [];
+  const shifts = new Map(input.shifts.map((shift) => [shift.id, shift]));
+  const suggestedShifts = (gaps: StaffingPlan['gaps']) => gaps.map((gap) => shifts.get(gap.shiftId)!);
   const dates = Array.from({ length: input.days + 16 }, (_, i) => addRotaDays(SUNDAY, i - 8));
   for (const { id, leaves, startDate, assignments } of input.people) {
     const away = (date: string) => leaves.some(({ from, to }) => from <= date && date <= to);
@@ -262,10 +258,8 @@ function brokenRules(input: StaffingInput, plan: StaffingPlan): string[] {
         .sort((a, b) => (a.from < b.from ? 1 : a.from > b.from ? -1 : 0))
         .find(({ from, to }) => from <= date && (!to || to >= date));
       const own =
-        latest && latest.shift.workingDays.includes(rotaWeekday(date)) && !away(date)
-          ? [latest.shift]
-          : [];
-      const added = gaps.map((gap) => input.shifts.find((item) => item.id === gap.shiftId)!);
+        latest && latest.shift.workingDays.includes(rotaWeekday(date)) && !away(date) ? [latest.shift] : [];
+      const added = suggestedShifts(gaps);
       if (gaps.length && (away(date) || input.absentIds.includes(id) || startDate > date)) {
         broken.push(`${id} is away on ${date}`);
       }
@@ -305,10 +299,7 @@ function mostFilled(gaps: StaffingPlan['gaps']): number {
   const fill = (index: number, used: Set<string>): number => {
     if (index === slots.length) return 0;
     const free = slots[index].filter((id) => !used.has(id));
-    return Math.max(
-      fill(index + 1, used),
-      ...free.map((id) => 1 + fill(index + 1, new Set([...used, id]))),
-    );
+    return Math.max(fill(index + 1, used), ...free.map((id) => 1 + fill(index + 1, new Set([...used, id]))));
   };
   return fill(0, new Set());
 }

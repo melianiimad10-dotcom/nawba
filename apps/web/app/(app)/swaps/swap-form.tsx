@@ -24,37 +24,24 @@ import { SwapDays, SwapProblems } from './swap-days';
 /** Dates, then a colleague, then the exact exchange before anything is sent. */
 function useSwapDraft(firstDay: string, t: SwapsCopy) {
   const router = useRouter();
-  // Answers to an earlier choice are ignored.
-  const latest = useRef(0);
+
   const [period, setPeriod] = useState({ from: firstDay, to: firstDay });
   const [colleagues, setColleagues] = useState<SwapColleagueDto[] | null>(null);
   const [chosen, setChosen] = useState<SwapColleagueDto | null>(null);
   const [preview, setPreview] = useState<SwapPreviewDto | null>(null);
   const [reason, setReason] = useState('');
-  const [pending, setPending] = useState<'search' | 'preview' | 'send' | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [retryPreview, setRetryPreview] = useState(false);
-  const [success, setSuccess] = useState<string | null>(null);
-
-  async function call<T>(step: NonNullable<typeof pending>, path: string, body?: object) {
-    const turn = (latest.current += 1);
-    setRetryPreview(false);
-    setPending(step);
-    setError(null);
-    setSuccess(null);
-    const result = await swapRequest<T>(path, body);
-    if (turn !== latest.current) return null;
-    setPending(null);
-    if ('data' in result) return result.data;
-    const issue = result.failure;
-    setRetryPreview(step === 'preview' && issue === 'failed');
-    if (issue === 'conflict') setError(t.refused);
-    else if (issue === 'invalid' && step !== 'search') setError(t.invalidAction);
-    else if (issue === 'failed' && step === 'send') setError(t.unconfirmed);
-    else setError(t[issue]);
-    return null;
-  }
-
+  const {
+    pending,
+    error,
+    retryPreview,
+    success,
+    setPending,
+    setError,
+    setRetryPreview,
+    setSuccess,
+    call,
+    latest,
+  } = useSwapRequest(t);
   function clear() {
     setRetryPreview(false);
     latest.current += 1;
@@ -145,11 +132,7 @@ function DatesForm({ draft, firstDay, t }: { draft: Draft; firstDay: string; t: 
           />
         )}
       </Field>
-      <Button
-        type="submit"
-        disabled={draft.pending === 'send'}
-        loading={draft.pending === 'search'}
-      >
+      <Button type="submit" disabled={draft.pending === 'send'} loading={draft.pending === 'search'}>
         {t.search}
       </Button>
     </form>
@@ -182,15 +165,7 @@ function ColleagueChoice({ draft, t }: { draft: Draft; t: SwapsCopy }) {
   );
 }
 
-export function SwapForm({
-  firstDay,
-  locale,
-  t,
-}: {
-  firstDay: string;
-  locale: Locale;
-  t: SwapsCopy;
-}) {
+export function SwapForm({ firstDay, locale, t }: { firstDay: string; locale: Locale; t: SwapsCopy }) {
   const draft = useSwapDraft(firstDay, t);
   const { chosen, preview } = draft;
   const names = { requester: t.you, colleague: chosen?.name ?? '' };
@@ -203,13 +178,7 @@ export function SwapForm({
         {chosen && preview ? (
           <>
             {preview.days.length > 0 ? (
-              <SwapDays
-                days={preview.days}
-                names={names}
-                mySide="requester"
-                locale={locale}
-                t={t}
-              />
+              <SwapDays days={preview.days} names={names} mySide="requester" locale={locale} t={t} />
             ) : null}
             <SwapProblems problems={preview.problems} names={names} locale={locale} t={t} />
             {preview.problems.length === 0 ? (
@@ -241,4 +210,45 @@ export function SwapForm({
       </PanelBody>
     </Panel>
   );
+}
+
+function useSwapRequest(t: SwapsCopy) {
+  // Answers to an earlier choice are ignored.
+  const latest = useRef(0);
+  const [pending, setPending] = useState<'search' | 'preview' | 'send' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [retryPreview, setRetryPreview] = useState(false);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  async function call<T>(step: NonNullable<typeof pending>, path: string, body?: object) {
+    const turn = (latest.current += 1);
+    setRetryPreview(false);
+    setPending(step);
+    setError(null);
+    setSuccess(null);
+    const result = await swapRequest<T>(path, body);
+    if (turn !== latest.current) return null;
+    setPending(null);
+    if ('data' in result) return result.data;
+    const issue = result.failure;
+    setRetryPreview(step === 'preview' && issue === 'failed');
+    if (issue === 'conflict') setError(t.refused);
+    else if (issue === 'invalid' && step !== 'search') setError(t.invalidAction);
+    else if (issue === 'failed' && step === 'send') setError(t.unconfirmed);
+    else setError(t[issue]);
+    return null;
+  }
+
+  return {
+    pending,
+    error,
+    retryPreview,
+    success,
+    setPending,
+    setError,
+    setRetryPreview,
+    setSuccess,
+    call,
+    latest,
+  };
 }

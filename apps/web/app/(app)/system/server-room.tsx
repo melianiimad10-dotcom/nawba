@@ -3,13 +3,7 @@
 import type { SystemStatusDto } from '@nawba/shared';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { SystemCopy } from './copy';
-import {
-  chartPoints,
-  formatBytes,
-  formatDuration,
-  overallTone,
-  type Tone,
-} from './model';
+import { chartPoints, formatBytes, formatDuration, overallTone, type Tone } from './model';
 
 const REFRESH_MS = 5000;
 const REQUEST_TIMEOUT_MS = 8000;
@@ -83,7 +77,7 @@ function Server({
   );
 }
 
-export function ServerRoom({
+function useServerRoomState({
   initial,
   locale,
   timeZone,
@@ -101,18 +95,20 @@ export function ServerRoom({
   const milliseconds = (value: number | null) => (value === null ? '–' : `${value} ms`);
   const bytes = (value: number | null) => (value === null ? '–' : formatBytes(value, locale));
   const tones: Record<string, Tone> = { up: 'good', down: 'bad', off: 'off' };
+  return { tone, t, status, time, locale, bytes, tones, milliseconds, history };
+}
+
+function ServerGrid({
+  status,
+  t,
+  locale,
+  bytes,
+  tones,
+  milliseconds,
+  time,
+}: ReturnType<typeof useServerRoomState>) {
   return (
-    <div className="ops server-room">
-      <header className="server-head" data-tone={tone}>
-        <h1>{t.title}</h1>
-        <p role="status">{!status ? t.lost : tone === 'good' ? t.allUp : t.problem}</p>
-        {status ? (
-          <p className="server-checked">
-            {t.checked}{' '}
-            <span className="ops-number">{time(status.checkedAt, { timeStyle: 'medium' })}</span>
-          </p>
-        ) : null}
-      </header>
+    <>
       {status ? (
         <div className="server-grid">
           <Server
@@ -173,6 +169,25 @@ export function ServerRoom({
           )}
         </div>
       ) : null}
+    </>
+  );
+}
+
+export function ServerRoom(props: Parameters<typeof useServerRoomState>[0]) {
+  const model = useServerRoomState(props);
+  const { tone, t, status, time, history } = model;
+  return (
+    <div className="ops server-room">
+      <header className="server-head" data-tone={tone}>
+        <h1>{t.title}</h1>
+        <p role="status">{!status ? t.lost : tone === 'good' ? t.allUp : t.problem}</p>
+        {status ? (
+          <p className="server-checked">
+            {t.checked} <span className="ops-number">{time(status.checkedAt, { timeStyle: 'medium' })}</span>
+          </p>
+        ) : null}
+      </header>
+      <ServerGrid {...model} />
       {history.length > 1 ? (
         <section className="ops-panel server-chart">
           <h2 className="ops-title">{t.chart}</h2>

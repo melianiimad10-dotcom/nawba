@@ -86,7 +86,12 @@ DO $$
 DECLARE
   existing attendance_events;
 BEGIN
-  FOR existing IN SELECT * FROM attendance_events ORDER BY "organizationId", created_at, id LOOP
+  FOR existing IN
+    SELECT id, "organizationId", "branchId", "employeeId", type, source,
+           occurred_at, device_id, created_by_user_id, created_at, reason
+    FROM attendance_events
+    ORDER BY "organizationId", created_at, id
+  LOOP
     PERFORM append_attendance_ledger(existing, true);
   END LOOP;
 END;

@@ -29,7 +29,7 @@
   .report-paper {
     display: flex;
     justify-content: space-between;
-    align-items: end;
+    align-items: flex-end;
     gap: 24px;
   }
   .report-paper h1,

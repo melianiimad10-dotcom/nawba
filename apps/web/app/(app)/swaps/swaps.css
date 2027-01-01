@@ -85,7 +85,7 @@
 .swap-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px 16px;
 }

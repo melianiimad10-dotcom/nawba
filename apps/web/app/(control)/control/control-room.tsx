@@ -27,7 +27,7 @@ import './replay.css';
 const LIVE_WAVES = 8;
 
 /** The whole company on one screen: live, or a recorded day played again. */
-export function ControlRoom({
+function useControlRoomState({
   initial,
   cameras,
   locale,
@@ -65,10 +65,7 @@ export function ControlRoom({
   const live = useMemo(() => liveSites(snapshot), [snapshot]);
   // The step stands for the state: nothing is redrawn while no figure changes.
   const step = state?.step;
-  const replayed = useMemo(
-    () => replaySites(branches, state),
-    [branches, replay, step],
-  );
+  const replayed = useMemo(() => replaySites(branches, state), [branches, replay, step]);
   const sites = date ? replayed : live;
   const mapSites = useMemo(() => toMapSites(sites), [sites]);
   const chosen = sites.find(({ branch }) => branch.id === selected);
@@ -77,6 +74,58 @@ export function ControlRoom({
   // Without any camera, and during a replay, the map keeps the whole height.
   const shownCameras = cameras?.length && !date ? cameras : null;
 
+  return {
+    shownCameras,
+    date,
+    t,
+    copy,
+    stale,
+    locale,
+    timeZone,
+    day,
+    replay,
+    player,
+    setFresh,
+    setDate,
+    chosen,
+    whole,
+    sites,
+    selected,
+    setSelected,
+    map,
+    mapSites,
+    punches,
+    known,
+    events,
+    fresh,
+  };
+}
+
+export function ControlRoom(props: Parameters<typeof useControlRoomState>[0]) {
+  const model = useControlRoomState(props);
+  const {
+    shownCameras,
+    date,
+    t,
+    copy,
+    stale,
+    locale,
+    timeZone,
+    day,
+    replay,
+    player,
+    setFresh,
+    setDate,
+    sites,
+    selected,
+    setSelected,
+    map,
+    mapSites,
+    punches,
+    known,
+    events,
+    fresh,
+  } = model;
   return (
     <main
       className="ops control"
@@ -92,18 +141,7 @@ export function ControlRoom({
           setDate(date ? null : todayIn(timeZone));
         }}
       />
-      <div className="control-side">
-        <PresencePanel
-          count={chosen ? chosen.count : whole}
-          scope={chosen?.branch.name ?? t.country}
-          t={t}
-        />
-        <SiteList sites={sites} selected={selected} onSelect={setSelected} t={t} />
-        {/* The register is checked now: it does not belong to a recorded day. */}
-        <div hidden={date !== null}>
-          <RegisterPanel t={t} locale={locale} timeZone={timeZone} />
-        </div>
-      </div>
+      <ControlSide {...model} />
       <SiteMap
         ref={map}
         sites={mapSites}
@@ -116,11 +154,7 @@ export function ControlRoom({
       {date ? (
         <>
           <ReplayFeed {...{ punches, known, t, copy, timeZone }} />
-          <ReplayBar
-            {...{ player, date, copy, timeZone }}
-            today={todayIn(timeZone)}
-            onDate={setDate}
-          />
+          <ReplayBar {...{ player, date, copy, timeZone }} today={todayIn(timeZone)} onDate={setDate} />
         </>
       ) : (
         <EventFeed
@@ -132,16 +166,36 @@ export function ControlRoom({
       {shownCameras ? (
         <div className="control-cameras">
           <CameraStrip
-            cameras={
-              selected
-                ? shownCameras.filter(({ branchId }) => branchId === selected)
-                : shownCameras
-            }
+            cameras={selected ? shownCameras.filter(({ branchId }) => branchId === selected) : shownCameras}
             locale={locale}
             timeZone={timeZone}
           />
         </div>
       ) : null}
     </main>
+  );
+}
+
+function ControlSide({
+  date,
+  t,
+  locale,
+  timeZone,
+  day,
+  chosen,
+  whole,
+  sites,
+  selected,
+  setSelected,
+}: ReturnType<typeof useControlRoomState>) {
+  return (
+    <div className="control-side">
+      <PresencePanel count={chosen ? chosen.count : whole} scope={chosen?.branch.name ?? t.country} t={t} />
+      <SiteList sites={sites} selected={selected} onSelect={setSelected} t={t} />
+      {/* The register is checked now: it does not belong to a recorded day. */}
+      <div hidden={date !== null}>
+        <RegisterPanel t={t} locale={locale} timeZone={timeZone} />
+      </div>
+    </div>
   );
 }

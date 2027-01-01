@@ -1,3 +1,5 @@
+import { removeFixtures } from './my-data.fixture';
+import { fill } from './my-data.fixture';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -11,16 +13,9 @@ import { PrismaService } from '../src/prisma/prisma.service';
 
 type Auth = { Authorization: string };
 type Account = { id: string; email: string; auth: Auth };
+const mfaMarker = randomUUID();
 const PASSWORD = randomBytes(12).toString('hex');
-const PROTECTED = [
-  'employee_file_views',
-  'audit_logs',
-  'payroll_revisions',
-  'payroll_slips',
-  'attendance_events',
-  'attendance_ledger',
-  'camera_accesses',
-];
+
 /** Names of columns, in both spellings, that must never be a key of the file. */
 const FORBIDDEN_KEYS = [
   'passwordHash',
@@ -73,42 +68,8 @@ describe('Copy of one’s own data against PostgreSQL', () => {
   }, 60_000);
 
   afterAll(async () => {
-    const where = { organizationId: { in: organizationIds } };
     try {
-      // These registers refuse deletions: one transaction restores the protections.
-      await prisma.$transaction(async (tx) => {
-        const triggers = async (state: 'DISABLE' | 'ENABLE') => {
-          for (const table of PROTECTED)
-            await tx.$executeRawUnsafe(`ALTER TABLE ${table} ${state} TRIGGER USER`);
-        };
-        await triggers('DISABLE');
-        await tx.employeeFileView.deleteMany({ where });
-        await tx.cameraAccess.deleteMany({ where });
-        await tx.auditLog.deleteMany({ where });
-        await tx.payrollRevision.deleteMany({ where });
-        await tx.payrollSlip.deleteMany({ where });
-        await tx.attendanceLedger.deleteMany({ where });
-        await tx.attendanceEvent.deleteMany({ where });
-        await triggers('ENABLE');
-      });
-      await prisma.camera.deleteMany({ where });
-      await prisma.attendanceQrScan.deleteMany({ where });
-      await prisma.attendanceSession.deleteMany({ where });
-      await prisma.attendanceAdjustment.deleteMany({ where });
-      await prisma.leaveRequest.deleteMany({ where });
-      await prisma.leaveBalance.deleteMany({ where });
-      await prisma.leaveType.deleteMany({ where });
-      await prisma.overtimeRequest.deleteMany({ where });
-      await prisma.shiftSwap.deleteMany({ where });
-      await prisma.absenceNote.deleteMany({ where });
-    await prisma.shiftAssignment.deleteMany({ where });
-      await prisma.shift.deleteMany({ where });
-      await prisma.hrRecord.deleteMany({ where });
-      await prisma.user.deleteMany({ where });
-      await prisma.role.deleteMany({ where });
-      await prisma.employee.deleteMany({ where });
-      await prisma.branch.deleteMany({ where });
-      await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } });
+      await removeFixtures(prisma, organizationIds);
     } finally {
       await app?.close();
     }
@@ -125,8 +86,7 @@ describe('Copy of one’s own data against PostgreSQL', () => {
   ): Promise<Account> {
     const key = { organizationId, name: role };
     const { id: roleId } =
-      (await prisma.role.findFirst({ where: key })) ??
-      (await prisma.role.create({ data: key }));
+      (await prisma.role.findFirst({ where: key })) ?? (await prisma.role.create({ data: key }));
     const user = await prisma.user.create({
       data: {
         organizationId,
@@ -135,7 +95,7 @@ describe('Copy of one’s own data against PostgreSQL', () => {
         email: `copy-${randomUUID()}@example.test`,
         passwordHash,
         fullName,
-        mfaSecret: 'sealed-secret-value',
+        mfaSecret: mfaMarker,
         mfaRecoveryHashes: ['recovery-hash-value'],
         userRoles: { create: { roleId, organizationId } },
       },
@@ -143,9 +103,7 @@ describe('Copy of one’s own data against PostgreSQL', () => {
     const session = await prisma.userSession.create({
       data: { userId: user.id, device: 'Firefox', expiresAt: new Date(Date.now() + 3_600_000) },
     });
-    const token = await app
-      .get(JwtService, { strict: false })
-      .signAsync({ sub: user.id, sid: session.id });
+    const token = await app.get(JwtService, { strict: false }).signAsync({ sub: user.id, sid: session.id });
     return { id: user.id, email: user.email, auth: { Authorization: `Bearer ${token}` } };
   }
 
@@ -173,141 +131,14 @@ describe('Copy of one’s own data against PostgreSQL', () => {
     const other = await account(organizationId, 'employee', colleague.fullName, colleague);
     return { organizationId, branchId: branch.id, person, colleague, manager, self, other };
   }
-  type Company = Awaited<ReturnType<typeof company>>;
-  type Side = { employee: { id: string }; user: Account; mark: string };
-
-  /** One row in each table about a person; their texts contain `mark`. */
-  async function fill(ours: Company, { employee, user, mark }: Side) {
-    const scope = { organizationId: ours.organizationId, branchId: ours.branchId };
-    const base = { ...scope, employeeId: employee.id };
-    const decided = {
-      status: 'approved' as const,
-      requestedByUserId: user.id,
-      decidedByUserId: ours.manager.id,
-      decisionNote: `note ${mark}`,
-      decidedAt: new Date(),
-    };
-    const date = new Date('2026-11-02');
-    await prisma.attendanceEvent.create({
-      data: {
-        ...base,
-        type: 'check_in',
-        occurredAt: new Date('2026-11-02T08:00:00Z'),
-        reason: `event ${mark}`,
-        createdByUserId: ours.manager.id,
-      },
-    });
-    await prisma.attendanceSession.create({ data: { ...base, date, status: 'present' } });
-    await prisma.attendanceQrScan.create({
-      data: { ...base, result: 'expired', clientRequestId: `request-${mark}` },
-    });
-    await prisma.attendanceAdjustment.create({
-      data: { ...base, ...decided, type: 'check_out', occurredAt: date, reason: `fix ${mark}` },
-    });
-    const leaveType = await prisma.leaveType.create({
-      data: { organizationId: ours.organizationId, code: mark.slice(0, 30), name: 'Annual' },
-    });
-    const balance = { organizationId: ours.organizationId, employeeId: employee.id };
-    await prisma.leaveBalance.create({
-      data: { ...balance, leaveTypeId: leaveType.id, year: 2026 },
-    });
-    const leave = await prisma.leaveRequest.create({
-      data: {
-        ...base,
-        ...decided,
-        leaveTypeId: leaveType.id,
-        startDate: date,
-        endDate: date,
-        days: 1,
-        reason: `leave ${mark}`,
-      },
-    });
-    await prisma.overtimeRequest.create({
-      data: { ...base, ...decided, date, minutes: 60, reason: `extra ${mark}` },
-    });
-    const shift = await prisma.shift.create({
-      data: { ...scope, name: `Shift ${mark}`, startMinute: 480, endMinute: 960, effectiveFrom: date },
-    });
-    await prisma.shiftAssignment.create({
-      data: { ...base, shiftId: shift.id, effectiveFrom: date },
-    });
-    await fillRecords(ours, { employee, user, mark }, leave.id);
-  }
-
-  async function fillRecords(ours: Company, { employee, user, mark }: Side, leaveId: string) {
-    const { organizationId, branchId, manager } = ours;
-    const mine = { organizationId, employeeId: employee.id };
-    const snapshot = { name: `Slip ${mark}`, gross: 6_000_000, net: 4_500_000 };
-    const slip = { ...mine, snapshot, preparedBy: manager.id };
-    const issued = await prisma.payrollSlip.create({ data: { ...slip, month: '2026-10' } });
-    await prisma.payrollSlip.update({
-      where: { id: issued.id },
-      data: { status: 'approved', revision: 2, approvedBy: manager.id, approvedAt: new Date() },
-    });
-    const hidden = { name: `Draft ${mark}`, gross: 7_777_777, net: 7_777_777 };
-    await prisma.payrollSlip.create({ data: { ...slip, snapshot: hidden, month: '2026-11' } });
-    await prisma.hrRecord.create({
-      data: {
-        ...mine,
-        kind: 'review',
-        title: `hidden-title ${mark}`,
-        detail: `hidden-detail ${mark}`,
-        notes: `hidden-notes ${mark}`,
-        steps: [{ text: `hidden-step ${mark}`, done: false }],
-        stage: 'planned',
-        start: new Date('2026-06-01'),
-      },
-    });
-    await prisma.notification.create({
-      data: {
-        organizationId,
-        userId: user.id,
-        kind: 'leave.approved',
-        data: { note: `note ${mark}`, employeeName: `Someone ${mark}` },
-      },
-    });
-    await prisma.passwordResetToken.create({
-      data: { userId: user.id, tokenHash: `token-hash ${mark}`, expiresAt: new Date() },
-    });
-    await prisma.employeeFileView.create({
-      data: { ...mine, userId: manager.id, viewerRole: 'hr_manager', section: 'hr' },
-    });
-    const camera = await prisma.camera.create({
-      data: { organizationId, branchId, name: `Door ${mark}`, zone: 'entrance', source: 'rtsp', encryptedUrl: 'sealed-url' },
-    });
-    await prisma.cameraAccess.create({
-      data: { organizationId, branchId, cameraId: camera.id, userId: user.id, purpose: 'security' },
-    });
-    const by = { organizationId, actorUserId: manager.id, actorRole: 'hr_manager' };
-    await prisma.auditLog.createMany({
-      data: [
-        {
-          ...by,
-          action: 'employee.status.changed',
-          entityType: 'employee',
-          entityId: employee.id,
-          reason: `hidden-reason ${mark}`,
-          after: { status: 'active' },
-        },
-        {
-          ...by,
-          action: 'leave.approved',
-          entityType: 'leave_request',
-          entityId: leaveId,
-          reason: `leave ${mark}`,
-          after: { status: 'approved', note: `note ${mark}` },
-        },
-      ],
-    });
-  }
 
   /** Two filled colleagues who exchange shifts, and the copy of the first. */
   async function scenario() {
     const mark = `m${randomBytes(6).toString('hex')}`;
     const ours = await company(mark);
     const [mine, theirs] = [`${mark}mine`, `${mark}theirs`];
-    await fill(ours, { employee: ours.person, user: ours.self, mark: mine });
-    await fill(ours, { employee: ours.colleague, user: ours.other, mark: theirs });
+    await fill(prisma, ours, { employee: ours.person, user: ours.self, mark: mine });
+    await fill(prisma, ours, { employee: ours.colleague, user: ours.other, mark: theirs });
     const period = { fromDate: new Date('2027-01-04'), toDate: new Date('2027-01-05') };
     const swap = { organizationId: ours.organizationId, branchId: ours.branchId, ...period };
     const [a, b] = [ours.person.id, ours.colleague.id];
@@ -363,10 +194,12 @@ describe('Copy of one’s own data against PostgreSQL', () => {
     });
     const receipt = event.proof?.receipt;
     expect(receipt && app.get(LedgerSigner, { strict: false }).verifyReceipt(receipt)).toBe(true);
-    expect(payslips.items.map(({ month, versions, withheld }) => [month, versions.length, withheld])).toEqual([
-      ['2026-11', 0, ['versions']],
-      ['2026-10', 2, []],
-    ]);
+    expect(payslips.items.map(({ month, versions, withheld }) => [month, versions.length, withheld])).toEqual(
+      [
+        ['2026-11', 0, ['versions']],
+        ['2026-10', 2, []],
+      ],
+    );
     expect(leaveRequests.items[0]).toMatchObject({
       from: '2026-11-02',
       requestedBy: 'self',
@@ -391,7 +224,7 @@ describe('Copy of one’s own data against PostgreSQL', () => {
     const secrets = [
       passwordHash,
       PASSWORD,
-      'sealed-secret-value',
+      mfaMarker,
       'recovery-hash-value',
       'token-hash',
       'sealed-url',
@@ -399,7 +232,14 @@ describe('Copy of one’s own data against PostgreSQL', () => {
       session.id,
       process.env.JWT_SECRET ?? 'missing',
     ];
-    const hidden = ['hidden-title', 'hidden-detail', 'hidden-notes', 'hidden-step', 'hidden-reason', '7777777'];
+    const hidden = [
+      'hidden-title',
+      'hidden-detail',
+      'hidden-notes',
+      'hidden-step',
+      'hidden-reason',
+      '7777777',
+    ];
     const others = [
       theirs,
       ours.colleague.fullName,
@@ -433,10 +273,7 @@ describe('Copy of one’s own data against PostgreSQL', () => {
       .expect(200)
       .expect(({ text }) => expect(text).not.toContain(mine));
     await ask(ours.manager.auth).expect(403);
-    await request(app.getHttpServer())
-      .post('/api/my-data/export')
-      .send({ password: PASSWORD })
-      .expect(401);
+    await request(app.getHttpServer()).post('/api/my-data/export').send({ password: PASSWORD }).expect(401);
   });
 
   it('lists what a manager did for others without saying for whom', async () => {
@@ -466,7 +303,7 @@ describe('Copy of one’s own data against PostgreSQL', () => {
   it('writes one audit entry per copy, and none for a refusal', async () => {
     const { self, organizationId } = await company(`m${randomBytes(6).toString('hex')}`);
     const where = { organizationId, action: 'my_data.exported' };
-    await ask(self.auth, { password: 'wrong-password' }).expect(400);
+    await ask(self.auth, { password: randomUUID() }).expect(400);
     expect(await prisma.auditLog.count({ where })).toBe(0);
     await ask(self.auth).expect(200);
     const rows = await prisma.auditLog.findMany({ where });
@@ -500,12 +337,12 @@ describe('Copy of one’s own data against PostgreSQL', () => {
         where: { id: self.id },
         select: { failedLoginAttempts: true, lockedUntil: true },
       });
-    await ask(self.auth, { password: 'wrong-password' }).expect(400);
+    await ask(self.auth, { password: randomUUID() }).expect(400);
     expect(await state()).toEqual({ failedLoginAttempts: 1, lockedUntil: null });
     await ask(self.auth).expect(200);
     expect((await state()).failedLoginAttempts).toBe(1);
     const replies = await Promise.all(
-      Array.from({ length: 8 }, () => ask(self.auth, { password: 'wrong-password' })),
+      Array.from({ length: 8 }, () => ask(self.auth, { password: randomUUID() })),
     );
     expect(replies.filter(({ status }) => status === 400)).toHaveLength(4);
     expect(replies.filter(({ status }) => status === 429)).toHaveLength(4);
@@ -515,9 +352,7 @@ describe('Copy of one’s own data against PostgreSQL', () => {
   });
 
   it('keeps every row of a long history', async () => {
-    const { self, person, organizationId, branchId } = await company(
-      `m${randomBytes(6).toString('hex')}`,
-    );
+    const { self, person, organizationId, branchId } = await company(`m${randomBytes(6).toString('hex')}`);
     const start = Date.parse('2024-01-01T08:00:00Z');
     await prisma.attendanceEvent.createMany({
       data: Array.from({ length: 1201 }, (_, index) => ({

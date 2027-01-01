@@ -1,6 +1,7 @@
+import { createCompany } from './alerts.fixture';
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+
 import { Test } from '@nestjs/testing';
 import type { Prisma } from '@prisma/client';
 import {
@@ -86,88 +87,7 @@ describe('Alerts against PostgreSQL', () => {
 
   const http = () => request(app.getHttpServer());
 
-  /** Two branches 350 km apart, four people in the first, one in the second. */
-  async function company() {
-    const { id: organizationId } = await prisma.organization.create({
-      data: { name: 'Alert test', timezone: TIME_ZONE },
-    });
-    organizationIds.push(organizationId);
-    const place = (name: string, latitude: number, longitude: number) =>
-      prisma.branch.create({ data: { organizationId, name, latitude, longitude } });
-    const branch = await place('Algiers', 36.7538, 3.0588);
-    const other = await place('Oran', 35.6971, -0.6308);
-    const roles = new Map<string, string>();
-    const account = async (
-      role: string,
-      fullName: string,
-      link: { branchId?: string; employeeId?: string } = {},
-    ) => {
-      const roleId =
-        roles.get(role) ??
-        (await prisma.role.create({ data: { organizationId, name: role } })).id;
-      roles.set(role, roleId);
-      const { id } = await prisma.user.create({
-        data: {
-          organizationId,
-          ...link,
-          email: `alert-${randomUUID()}@example.test`,
-          passwordHash: 'x',
-          fullName,
-          userRoles: { create: { roleId, organizationId } },
-        },
-      });
-      const token = await app.get(JwtService, { strict: false }).signAsync({ sub: id });
-      return { userId: id, headers: { Authorization: `Bearer ${token}` } as Headers };
-    };
-    const allDay = async (branchId: string) =>
-      prisma.shift.create({
-        data: {
-          organizationId,
-          branchId,
-          name: 'All day',
-          startMinute: 0,
-          endMinute: 1439,
-          workingDays: [1, 2, 3, 4, 5, 6, 7],
-          effectiveFrom: new Date('2026-01-01'),
-        },
-      });
-    const shifts = { [branch.id]: await allDay(branch.id), [other.id]: await allDay(other.id) };
-    const person = async (fullName: string, role = 'employee', branchId = branch.id) => {
-      const employee = await prisma.employee.create({
-        data: {
-          organizationId,
-          branchId,
-          fullName,
-          employeeNumber: fullName,
-          startDate: new Date('2026-01-01'),
-        },
-      });
-      await prisma.shiftAssignment.create({
-        data: {
-          organizationId,
-          branchId,
-          employeeId: employee.id,
-          shiftId: shifts[branchId].id,
-          effectiveFrom: new Date('2026-01-01'),
-        },
-      });
-      const link = { branchId, employeeId: employee.id };
-      return { employeeId: employee.id, ...(await account(role, fullName, link)) };
-    };
-    return {
-      organizationId,
-      branchId: branch.id,
-      otherId: other.id,
-      amina: await person('Amina'),
-      bilal: await person('Bilal'),
-      carim: await person('Carim'),
-      chief: await person('Chief', 'branch_manager'),
-      dalia: await person('Dalia', 'employee', other.id),
-      elsewhere: await account('branch_manager', 'Elsewhere', { branchId: other.id }),
-      hr: await account('hr_manager', 'Human Resources'),
-      accountant: await account('accountant', 'Accountant'),
-    };
-  }
+  const company = () => createCompany(app, prisma, organizationIds, TIME_ZONE);
   type Company = Awaited<ReturnType<typeof company>>;
 
   const punch = (who: { headers: Headers }, mark?: string, more: object = {}) =>
@@ -338,8 +258,7 @@ describe('Alerts against PostgreSQL', () => {
 
     it('refuses more than 31 days, a date that does not exist, and an empty note', async () => {
       const { hr } = await company();
-      const get = (query: object) =>
-        http().get('/api/alerts').query(query).set(hr.headers).expect(400);
+      const get = (query: object) => http().get('/api/alerts').query(query).set(hr.headers).expect(400);
       await get({ from: '2026-01-01', to: '2026-02-01' });
       await get({ from: '2026-02-31', to: '2026-03-01' });
       await http()
@@ -383,9 +302,7 @@ describe('Alerts against PostgreSQL', () => {
     const { alert } = await sharedPhone(ours);
     const eventsBefore = await prisma.attendanceEvent.count();
     const sent = await Promise.all(
-      Array.from({ length: 8 }, (_, index) =>
-        review(index % 2 ? ours.hr : ours.chief, alert.key),
-      ),
+      Array.from({ length: 8 }, (_, index) => review(index % 2 ? ours.hr : ours.chief, alert.key)),
     );
     expect(sent.map(({ status }) => status).sort()).toEqual([201, ...Array(7).fill(409)]);
     const { organizationId } = ours;

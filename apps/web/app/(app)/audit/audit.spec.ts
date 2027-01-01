@@ -14,7 +14,7 @@ function writtenActions(): Set<string> {
   );
   const found = new Set<string>();
   const areas = AUDIT_AREAS.join('|');
-  for (const name of files) {
+  function collect(name: string) {
     for (const line of readFileSync(join(API, name), 'utf8').split('\n')) {
       if (!/action|audit\(/.test(line)) continue;
       for (const [, action] of line.matchAll(new RegExp(`['"]((?:${areas})\\.[a-z_.]+)['"]`, 'g'))) {
@@ -22,6 +22,7 @@ function writtenActions(): Set<string> {
       }
     }
   }
+  for (const name of files) collect(name);
   return found;
 }
 

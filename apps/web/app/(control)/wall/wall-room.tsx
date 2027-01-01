@@ -35,7 +35,7 @@ interface WallRoomProps {
 }
 
 /** Full screen: who is here, who is missing, and how fresh the figures are. */
-export function WallRoom({ initial, kind, locale, timeZone }: WallRoomProps) {
+function useWallRoomState({ initial, kind, locale, timeZone }: WallRoomProps) {
   const t = wallCopy[locale];
   const words = WORDS[kind][locale];
   const map = useRef<WallMapHandle>(null);
@@ -66,6 +66,52 @@ export function WallRoom({ initial, kind, locale, timeZone }: WallRoomProps) {
   const counts = chosen?.counts ?? countWall(listed ?? []);
   const label = interpolate(t.scene, { ...counts });
 
+  return {
+    snapshot,
+    t,
+    stale,
+    zone,
+    locale,
+    chosen,
+    setSelected,
+    chooseNames,
+    hidden,
+    can3d,
+    chooseView,
+    in3d,
+    counts,
+    groups,
+    narrow,
+    reduced,
+    paused,
+    words,
+    map,
+    setUnavailable,
+    label,
+  };
+}
+
+export function WallRoom(props: Parameters<typeof useWallRoomState>[0]) {
+  const model = useWallRoomState(props);
+  const {
+    snapshot,
+    t,
+    stale,
+    zone,
+    locale,
+    chosen,
+    setSelected,
+    in3d,
+    counts,
+    groups,
+    narrow,
+    reduced,
+    paused,
+    words,
+    map,
+    setUnavailable,
+    label,
+  } = model;
   let status = t.live;
   if (!snapshot) status = t.noData;
   else if (stale) {
@@ -76,45 +122,8 @@ export function WallRoom({ initial, kind, locale, timeZone }: WallRoomProps) {
 
   return (
     <main className="ops wall" data-stale={isLive ? undefined : ''}>
-      <header className="wall-header">
-        <div className="wall-brand">
-          <BrandMark />
-          <h1>{snapshot?.place ?? t.title}</h1>
-          <span className="ops-status" data-tone={isLive ? 'good' : 'bad'} role="status">
-            {status}
-          </span>
-        </div>
-        <Clock locale={locale} timeZone={zone} />
-        <div className="wall-actions">
-          {chosen ? (
-            <button type="button" className="ops-button" onClick={() => setSelected(null)}>
-              {t.overview}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="ops-button"
-            onClick={() => chooseNames(hidden ? 'shown' : 'hidden')}
-          >
-            {hidden ? t.showNames : t.hideNames}
-          </button>
-          {can3d ? (
-            <button
-              type="button"
-              className="ops-button"
-              onClick={() => chooseView(in3d ? 'grid' : '3d')}
-            >
-              {in3d ? t.viewGrid : t.view3d}
-            </button>
-          ) : null}
-          <button type="button" className="ops-button" onClick={toggleFullScreen}>
-            {t.full}
-          </button>
-          <Link href="/dashboard" className="ops-button">
-            {t.back}
-          </Link>
-        </div>
-      </header>
+      <WallHeader {...model} status={status} isLive={isLive} />
+
       {snapshot ? (
         <WallSide
           counts={counts}
@@ -138,5 +147,55 @@ export function WallRoom({ initial, kind, locale, timeZone }: WallRoomProps) {
         <WallGrid groups={chosen ? [chosen] : groups} label={label} />
       )}
     </main>
+  );
+}
+
+function WallHeader({
+  status,
+  isLive,
+  snapshot,
+  t,
+  zone,
+  locale,
+  chosen,
+  setSelected,
+  chooseNames,
+  hidden,
+  can3d,
+  chooseView,
+  in3d,
+}: ReturnType<typeof useWallRoomState> & { status: string; isLive: boolean }) {
+  return (
+    <header className="wall-header">
+      <div className="wall-brand">
+        <BrandMark />
+        <h1>{snapshot?.place ?? t.title}</h1>
+        <span className="ops-status" data-tone={isLive ? 'good' : 'bad'} role="status">
+          {status}
+        </span>
+      </div>
+      <Clock locale={locale} timeZone={zone} />
+      <div className="wall-actions">
+        {chosen ? (
+          <button type="button" className="ops-button" onClick={() => setSelected(null)}>
+            {t.overview}
+          </button>
+        ) : null}
+        <button type="button" className="ops-button" onClick={() => chooseNames(hidden ? 'shown' : 'hidden')}>
+          {hidden ? t.showNames : t.hideNames}
+        </button>
+        {can3d ? (
+          <button type="button" className="ops-button" onClick={() => chooseView(in3d ? 'grid' : '3d')}>
+            {in3d ? t.viewGrid : t.view3d}
+          </button>
+        ) : null}
+        <button type="button" className="ops-button" onClick={toggleFullScreen}>
+          {t.full}
+        </button>
+        <Link href="/dashboard" className="ops-button">
+          {t.back}
+        </Link>
+      </div>
+    </header>
   );
 }

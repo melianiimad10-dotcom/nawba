@@ -1,5 +1,7 @@
 # Nawba
 
+> Cette édition est destinée à une installation neuve. La migration 0011 énumère explicitement les colonnes des événements. Pour mettre à jour une base existante, conservez les fichiers des migrations déjà appliquées.
+
 **Pointage, plannings, congés et paie. Un logiciel libre que le salarié et
 l'employeur peuvent vérifier chacun de son côté.**
 
@@ -100,8 +102,7 @@ Vérifier un reçu de pointage sans se connecter à Nawba :
 node scripts/verify-receipt.mjs recu.json
 ```
 
-La page `verify-receipt.html` fait la même chose dans un navigateur, même sans
-connexion.
+Le vérificateur hors connexion est produit automatiquement avant le démarrage en développement et la compilation web. Pour le générer seul, exécutez `node apps/web/receipt/build.cjs` puis ouvrez `apps/web/public/verify-receipt.html`. Le fichier réunit les scripts et les styles locaux et ne demande aucun accès réseau.
 
 ## Architecture
 

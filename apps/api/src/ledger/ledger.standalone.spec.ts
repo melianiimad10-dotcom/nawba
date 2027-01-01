@@ -1,11 +1,6 @@
-import { spawnSync } from 'node:child_process';
-import {
-  createHash,
-  generateKeyPairSync,
-  randomBytes,
-  sign,
-} from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
@@ -14,19 +9,14 @@ import { ledgerEntryHash } from './ledger.format';
 import { ledgerEvent, ledgerRow, testSigner } from './ledger.test-helpers';
 
 const ROOT = resolve(__dirname, '../../../..');
-const HTML = readFileSync(
-  join(ROOT, 'apps/web/public/verify-receipt.html'),
-  'utf8',
-);
+const HTML = execFileSync(process.execPath, [join(ROOT, 'apps/web/receipt/build.cjs'), '--stdout'], {
+  encoding: 'utf8',
+});
 
 interface Verifier {
   sha256Hex(bytes: Uint8Array): string;
   sha512Hex(bytes: Uint8Array): string;
-  verifyEd25519(
-    message: Uint8Array,
-    signature: Uint8Array,
-    publicKey: Uint8Array,
-  ): boolean;
+  verifyEd25519(message: Uint8Array, signature: Uint8Array, publicKey: Uint8Array): boolean;
   checkReceipt(text: string, trustedKey: string): { status: string };
 }
 
@@ -56,8 +46,7 @@ describe('verify-receipt.html', () => {
   it('matches node:crypto for SHA-256 and SHA-512 around block limits', () => {
     for (const length of [0, 1, 55, 56, 63, 64, 111, 112, 127, 128, 500]) {
       const bytes = randomBytes(length);
-      const digest = (name: string) =>
-        createHash(name).update(bytes).digest('hex');
+      const digest = (name: string) => createHash(name).update(bytes).digest('hex');
       expect(verifier.sha256Hex(bytes)).toBe(digest('sha256'));
       expect(verifier.sha512Hex(bytes)).toBe(digest('sha512'));
     }
@@ -66,9 +55,7 @@ describe('verify-receipt.html', () => {
   it('matches node:crypto for Ed25519 and rejects any flipped bit', () => {
     for (let round = 0; round < 8; round += 1) {
       const { privateKey, publicKey } = generateKeyPairSync('ed25519');
-      const key = publicKey
-        .export({ format: 'der', type: 'spki' })
-        .subarray(-32);
+      const key = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
       const message = randomBytes(20 * round);
       const signature = sign(null, message, privateKey);
       const flipped = Buffer.from(signature);
@@ -76,12 +63,8 @@ describe('verify-receipt.html', () => {
 
       expect(verifier.verifyEd25519(message, signature, key)).toBe(true);
       expect(verifier.verifyEd25519(message, flipped, key)).toBe(false);
-      expect(verifier.verifyEd25519(randomBytes(33), signature, key)).toBe(
-        false,
-      );
-      expect(verifier.verifyEd25519(message, signature, randomBytes(32))).toBe(
-        false,
-      );
+      expect(verifier.verifyEd25519(randomBytes(33), signature, key)).toBe(false);
+      expect(verifier.verifyEd25519(message, signature, randomBytes(32))).toBe(false);
     }
   });
 
@@ -103,9 +86,7 @@ describe('verify-receipt.html', () => {
   it('is self-contained and never writes untrusted HTML', () => {
     expect(HTML).toContain("default-src 'none'");
     expect(HTML).not.toMatch(/\b(src|href)=|fetch\(|XMLHttpRequest|import\(/);
-    expect(HTML).not.toMatch(
-      /innerHTML|outerHTML|insertAdjacentHTML|document\.write/,
-    );
+    expect(HTML).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   });
 });
 

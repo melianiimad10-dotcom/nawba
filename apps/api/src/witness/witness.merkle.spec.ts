@@ -1,9 +1,4 @@
-import {
-  createHash,
-  generateKeyPairSync,
-  randomBytes,
-  sign,
-} from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import {
   fromHex,
   leafHash,
@@ -58,11 +53,7 @@ function naiveRoot(items: Uint8Array[]): Uint8Array {
   return nodeHash(naiveRoot(items.slice(0, split)), naiveRoot(items.slice(split)));
 }
 
-function naiveSubproof(
-  from: number,
-  items: Uint8Array[],
-  complete: boolean,
-): Uint8Array[] {
+function naiveSubproof(from: number, items: Uint8Array[], complete: boolean): Uint8Array[] {
   if (from === items.length) return complete ? [] : [naiveRoot(items)];
   let split = 1;
   while (split * 2 < items.length) split *= 2;
@@ -72,16 +63,13 @@ function naiveSubproof(
     : [...naiveSubproof(from - split, right, false), naiveRoot(left)];
 }
 
-const roots = Array.from({ length: MAX + 1 }, (_, size) =>
-  naiveRoot(data.slice(0, size)),
-);
+const roots = Array.from({ length: MAX + 1 }, (_, size) => naiveRoot(data.slice(0, size)));
 
 describe('hashes and signatures without node:crypto', () => {
   it('matches node:crypto around block limits', () => {
     for (const length of [0, 1, 55, 56, 63, 64, 111, 112, 127, 128, 500]) {
       const bytes = randomBytes(length);
-      const digest = (name: string) =>
-        createHash(name).update(bytes).digest('hex');
+      const digest = (name: string) => createHash(name).update(bytes).digest('hex');
       expect(toHex(sha256(bytes))).toBe(digest('sha256'));
       expect(toHex(sha512(bytes))).toBe(digest('sha512'));
     }
@@ -106,9 +94,7 @@ describe('hashes and signatures without node:crypto', () => {
 describe('Merkle tree', () => {
   it('gives the published roots and proof', () => {
     const published = new MerkleTree();
-    expect(toHex(published.root())).toBe(
-      createHash('sha256').digest('hex'),
-    );
+    expect(toHex(published.root())).toBe(createHash('sha256').digest('hex'));
     LEAVES.forEach((leaf, index) => {
       published.append(fromHex(leaf));
       expect(toHex(published.root())).toBe(ROOTS[index]);
@@ -123,7 +109,8 @@ describe('Merkle tree', () => {
         const proof = tree.consistency(from, to);
         const expected = from ? naiveSubproof(from, data.slice(0, to), true) : [];
         expect(proof).toEqual(expected);
-        const [old, next] = [from, to].map((size) => ({ size, root: roots[size] }));
+        const old = { size: from, root: roots[from] };
+        const next = { size: to, root: roots[to] };
         expect(verifyConsistency(old, next, proof)).toBe(true);
       }
     }
@@ -131,25 +118,28 @@ describe('Merkle tree', () => {
 
   it('refuses a wrong root, a cut proof, and an altered proof', () => {
     const wrong = sha256(Buffer.from('other'));
+    function checkInvalidProofs(from: number, to: number) {
+      const old = { size: from, root: roots[from] };
+      const next = { size: to, root: roots[to] };
+      const proof = tree.consistency(from, to);
+      const refused = [
+        verifyConsistency({ ...old, root: wrong }, next, proof),
+        verifyConsistency(old, { ...next, root: wrong }, proof),
+        verifyConsistency(old, next, [...proof, wrong]),
+        ...proof.map((_, changed) =>
+          verifyConsistency(
+            old,
+            next,
+            proof.map((item, i) => (i === changed ? wrong : item)),
+          ),
+        ),
+        proof.length > 0 && verifyConsistency(old, next, proof.slice(1)),
+      ];
+      expect(refused).not.toContain(true);
+    }
     for (let to = 1; to <= MAX; to += 1) {
       for (let from = 1; from <= to; from += 1) {
-        const old = { size: from, root: roots[from] };
-        const next = { size: to, root: roots[to] };
-        const proof = tree.consistency(from, to);
-        const refused = [
-          verifyConsistency({ ...old, root: wrong }, next, proof),
-          verifyConsistency(old, { ...next, root: wrong }, proof),
-          verifyConsistency(old, next, [...proof, wrong]),
-          ...proof.map((_, changed) =>
-            verifyConsistency(
-              old,
-              next,
-              proof.map((item, i) => (i === changed ? wrong : item)),
-            ),
-          ),
-          proof.length > 0 && verifyConsistency(old, next, proof.slice(1)),
-        ];
-        expect(refused).not.toContain(true);
+        checkInvalidProofs(from, to);
       }
     }
   });
@@ -162,9 +152,7 @@ describe('Merkle tree', () => {
         const leaf = leafHash(data[index]);
         expect(verifyInclusion(leaf, index, whole, proof)).toBe(true);
         expect(verifyInclusion(leaf, index + 1, whole, proof)).toBe(false);
-        expect(
-          verifyInclusion(leafHash(Buffer.from('x')), index, whole, proof),
-        ).toBe(false);
+        expect(verifyInclusion(leafHash(Buffer.from('x')), index, whole, proof)).toBe(false);
       }
     }
   });

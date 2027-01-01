@@ -54,6 +54,25 @@ describe('Absence simulation against PostgreSQL', () => {
    * Morning: Away and Leave. Night, the day before the first day: Night.
    * Free has no shift. Other works in the second branch.
    */
+  function accountFactory(organizationId: string) {
+    const account = async (name: string, more: { branchId?: string; employeeId?: string }) => {
+      const role = await prisma.role.create({ data: { organizationId, name } });
+      const user = await prisma.user.create({
+        data: {
+          organizationId,
+          ...more,
+          email: `staffing-${randomUUID()}@example.test`,
+          passwordHash: 'x',
+          fullName: name,
+          userRoles: { create: { roleId: role.id, organizationId } },
+        },
+      });
+      const token = await app.get(JwtService, { strict: false }).signAsync({ sub: user.id });
+      return { userId: user.id, headers: { Authorization: `Bearer ${token}` } };
+    };
+    return account;
+  }
+
   async function company() {
     const { id: organizationId } = await prisma.organization.create({
       data: { name: 'Staffing test', timezone: 'Africa/Algiers' },
@@ -81,50 +100,8 @@ describe('Absence simulation against PostgreSQL', () => {
       free: await hire('Free'),
       other: await hire('Other', second.id),
     };
-    const shift = async (name: string, startMinute: number, endMinute: number) =>
-      (
-        await prisma.shift.create({
-          data: {
-            ...scope,
-            name,
-            startMinute,
-            endMinute,
-            workingDays: EVERY_DAY,
-            effectiveFrom: new Date('2025-01-01'),
-          },
-        })
-      ).id;
-    const morning = await shift('Morning', 480, 960);
-    const night = await shift('Night', 1320, 360);
-    const assign = (employeeId: string, shiftId: string, from: string, to: string) =>
-      prisma.shiftAssignment.create({
-        data: {
-          ...scope,
-          employeeId,
-          shiftId,
-          effectiveFrom: new Date(from),
-          effectiveTo: new Date(to),
-        },
-      });
-    await assign(ids.away, morning, day(0), day(3));
-    await assign(ids.leave, morning, day(0), day(3));
-    await assign(ids.night, night, day(-1), day(-1));
-
-    const account = async (name: string, more: { branchId?: string; employeeId?: string }) => {
-      const role = await prisma.role.create({ data: { organizationId, name } });
-      const user = await prisma.user.create({
-        data: {
-          organizationId,
-          ...more,
-          email: `staffing-${randomUUID()}@example.test`,
-          passwordHash: 'x',
-          fullName: name,
-          userRoles: { create: { roleId: role.id, organizationId } },
-        },
-      });
-      const token = await app.get(JwtService, { strict: false }).signAsync({ sub: user.id });
-      return { userId: user.id, headers: { Authorization: `Bearer ${token}` } };
-    };
+    const morning = await assignShifts(scope, ids);
+    const account = accountFactory(organizationId);
     const admin = await account('company_admin', {});
     const type = await prisma.leaveType.create({
       data: { organizationId, name: SECRET, code: 'T' },
@@ -226,8 +203,7 @@ describe('Absence simulation against PostgreSQL', () => {
       { headers: theirs.manager, status: 404 },
       { headers: (await account('accountant', {})).headers, status: 403 },
       {
-        headers: (await account('employee', { branchId: body.branchId, employeeId: ids.free }))
-          .headers,
+        headers: (await account('employee', { branchId: body.branchId, employeeId: ids.free })).headers,
         status: 403,
       },
     ];
@@ -261,4 +237,39 @@ describe('Absence simulation against PostgreSQL', () => {
     await send({ from: addRotaDays(today(), 92) }).expect(400);
     await send({ days: 15 }).expect(400);
   });
+  async function assignShifts(
+    scope: { organizationId: string; branchId: string },
+    ids: { away: string; leave: string; night: string },
+  ) {
+    const shift = async (name: string, startMinute: number, endMinute: number) =>
+      (
+        await prisma.shift.create({
+          data: {
+            ...scope,
+            name,
+            startMinute,
+            endMinute,
+            workingDays: EVERY_DAY,
+            effectiveFrom: new Date('2025-01-01'),
+          },
+        })
+      ).id;
+    const morning = await shift('Morning', 480, 960);
+    const night = await shift('Night', 1320, 360);
+    const assign = (employeeId: string, shiftId: string, from: string, to: string) =>
+      prisma.shiftAssignment.create({
+        data: {
+          ...scope,
+          employeeId,
+          shiftId,
+          effectiveFrom: new Date(from),
+          effectiveTo: new Date(to),
+        },
+      });
+    await assign(ids.away, morning, day(0), day(3));
+    await assign(ids.leave, morning, day(0), day(3));
+    await assign(ids.night, night, day(-1), day(-1));
+
+    return morning;
+  }
 });

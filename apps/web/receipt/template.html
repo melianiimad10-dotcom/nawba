@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- No network access at all: this page cannot send your receipt anywhere. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Nawba · verify</title>
+    <style>{{styles}}</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 data-text="title"></h1>
+        <select id="language" aria-label="اللغة · Langue · Language">
+          <option value="ar" lang="ar">العربية</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </header>
+      <p data-text="intro"></p>
+      <form class="card" id="form">
+        <label for="file" data-text="file"></label>
+        <input id="file" type="file" accept=".json,application/json" />
+        <label for="receipt" data-text="paste"></label>
+        <textarea
+          id="receipt"
+          rows="7"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+        <label for="key" data-text="key"></label>
+        <input
+          id="key"
+          spellcheck="false"
+          autocomplete="off"
+          aria-describedby="key-hint"
+        />
+        <p class="hint" id="key-hint" data-text="keyHint"></p>
+        <button data-text="verify"></button>
+      </form>
+      <section class="card" id="result" role="status" hidden></section>
+      <p class="hint" data-text="limits"></p>
+    </main>
+
+    <script id="verifier-core">{{core}}</script>
+
+    <script id="verifier-page">{{page}}</script>
+  </body>
+</html>

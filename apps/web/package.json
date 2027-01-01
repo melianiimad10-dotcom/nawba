@@ -4,6 +4,8 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "predev": "node receipt/build.cjs",
+    "prebuild": "node receipt/build.cjs",
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",

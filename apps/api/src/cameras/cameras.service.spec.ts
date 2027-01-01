@@ -1,29 +1,20 @@
+import { randomBytes } from 'node:crypto';
 import type { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../common/auth';
 import type { PrismaService } from '../prisma/prisma.service';
 import { cameraScope } from './camera.access';
 import { CameraMedia } from './camera.media';
 import { CamerasService } from './cameras.service';
-import {
-  actor,
-  BRANCH_ID,
-  CAMERA_ID,
-  configOf,
-  ORG_ID,
-  testSecrets,
-} from './cameras.test-helpers';
+import { actor, BRANCH_ID, CAMERA_ID, configOf, ORG_ID, testSecrets } from './cameras.test-helpers';
 import { MediaClient } from './media.client';
 
-const PASSWORD_MARK = 'markedword';
+const PASSWORD_MARK = randomBytes(12).toString('hex');
 const ADDRESS = `rtsp://viewer:${PASSWORD_MARK}@192.168.1.20/live`;
 
 describe('camera access', () => {
-  it.each(['hr_manager', 'accountant', 'employee'])(
-    'shows no camera to the role %s',
-    (role) => {
-      expect(() => cameraScope(actor(role, BRANCH_ID))).toThrow('denied');
-    },
-  );
+  it.each(['hr_manager', 'accountant', 'employee'])('shows no camera to the role %s', (role) => {
+    expect(() => cameraScope(actor(role, BRANCH_ID))).toThrow('denied');
+  });
 
   it('keeps every other role in its organization, or its branch', () => {
     const everywhere = { organizationId: ORG_ID };
@@ -129,9 +120,7 @@ describe('CamerasService', () => {
 
   it('refuses to enable a camera nobody was told about', async () => {
     camera.findFirst.mockResolvedValue({ ...row, noticePosted: false });
-    await expect(
-      service.update(CAMERA_ID, { enabled: true }, admin),
-    ).rejects.toThrow('informed');
+    await expect(service.update(CAMERA_ID, { enabled: true }, admin)).rejects.toThrow('informed');
     expect(camera.update).not.toHaveBeenCalled();
   });
 
@@ -160,14 +149,10 @@ describe('CamerasService', () => {
   });
 
   it('answers clearly when a camera cannot be used', async () => {
-    await expect(service.requireUsable(CAMERA_ID, admin)).rejects.toThrow(
-      'not configured',
-    );
+    await expect(service.requireUsable(CAMERA_ID, admin)).rejects.toThrow('not configured');
     camera.findFirst.mockResolvedValue({ ...row, enabled: false });
     await expect(service.publish(CAMERA_ID, admin)).rejects.toThrow('disabled');
     camera.findFirst.mockResolvedValue(null);
-    await expect(service.publish(CAMERA_ID, admin)).rejects.toThrow(
-      'not found',
-    );
+    await expect(service.publish(CAMERA_ID, admin)).rejects.toThrow('not found');
   });
 });

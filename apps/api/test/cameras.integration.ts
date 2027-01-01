@@ -11,7 +11,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { FakeMediaServer } from './fake-media-server';
 
 const secret = () => randomBytes(24).toString('hex');
-const PASSWORD_MARK = 'markedword';
+const PASSWORD_MARK = randomBytes(12).toString('hex');
 const ADDRESS = `rtsp://viewer:${PASSWORD_MARK}@192.168.1.20/live`;
 
 /** Needs DEMO_DATABASE_URL, migrated. Works on organizations created here. */
@@ -93,9 +93,7 @@ describe('Cameras against PostgreSQL', () => {
         userRoles: { create: { roleId, organizationId } },
       },
     });
-    const token = await app
-      .get(JwtService, { strict: false })
-      .signAsync({ sub: user.id });
+    const token = await app.get(JwtService, { strict: false }).signAsync({ sub: user.id });
     return `Bearer ${token}`;
   }
 
@@ -151,15 +149,11 @@ describe('Cameras against PostgreSQL', () => {
   }
 
   function call(method: 'get' | 'post' | 'patch', path: string, as: string) {
-    return request(app.getHttpServer())
-      [method](`/api/cameras${path}`)
-      .set('Authorization', as);
+    return request(app.getHttpServer())[method](`/api/cameras${path}`).set('Authorization', as);
   }
 
   async function watch(cameraId: string, as: string): Promise<CameraWatch> {
-    const response = await call('post', `/${cameraId}/watch`, as)
-      .send({ purpose: 'security' })
-      .expect(200);
+    const response = await call('post', `/${cameraId}/watch`, as).send({ purpose: 'security' }).expect(200);
     return response.body;
   }
 
@@ -185,8 +179,7 @@ describe('Cameras against PostgreSQL', () => {
     return id;
   }
 
-  const stillConnected = (id: string) =>
-    media.sessions.some((session) => session.id === id);
+  const stillConnected = (id: string) => media.sessions.some((session) => session.id === id);
 
   it('shows cameras by role and branch, never across companies', async () => {
     const names = async (as: string) => {
@@ -199,9 +192,7 @@ describe('Cameras against PostgreSQL', () => {
     for (const role of ['hr', 'accountant', 'employee'] as const) {
       await call('get', '', ours[role]).expect(403);
       await call('get', '/accesses', ours[role]).expect(403);
-      await call('post', `/${ours.cameraIds[0]}/watch`, ours[role])
-        .send({ purpose: 'security' })
-        .expect(403);
+      await call('post', `/${ours.cameraIds[0]}/watch`, ours[role]).send({ purpose: 'security' }).expect(403);
     }
     const body = { purpose: 'security' };
     const [foreign] = theirs.cameraIds;
@@ -209,12 +200,8 @@ describe('Cameras against PostgreSQL', () => {
       await call('post', `/${foreign}/watch`, as).send(body).expect(404);
     }
     await call('patch', `/${foreign}`, ours.root).send({}).expect(404);
-    await call('post', `/${ours.cameraIds[1]}/watch`, ours.manager)
-      .send(body)
-      .expect(404);
-    await call('post', `/${ours.cameraIds[0]}/publish`, ours.manager).expect(
-      403,
-    );
+    await call('post', `/${ours.cameraIds[1]}/watch`, ours.manager).send(body).expect(404);
+    await call('post', `/${ours.cameraIds[0]}/publish`, ours.manager).expect(403);
   });
 
   it('writes the viewing before it can be used, and never erases it', async () => {
@@ -224,30 +211,18 @@ describe('Cameras against PostgreSQL', () => {
     const row = await prisma.cameraAccess.findUniqueOrThrow({ where });
     expect(row).toMatchObject({ purpose: 'security', endedAt: null });
 
-    await expect(prisma.cameraAccess.delete({ where })).rejects.toThrow(
-      'cannot be deleted',
-    );
-    await expect(prisma.$executeRaw`TRUNCATE camera_accesses`).rejects.toThrow(
-      'cannot be deleted',
-    );
+    await expect(prisma.cameraAccess.delete({ where })).rejects.toThrow('cannot be deleted');
+    await expect(prisma.$executeRaw`TRUNCATE camera_accesses`).rejects.toThrow('cannot be deleted');
     const refused = 'only be prolonged or closed';
     for (const data of [
       { purpose: 'maintenance' as const },
       { startedAt: new Date(0) },
       { lastSeenAt: new Date(0) },
     ]) {
-      await expect(prisma.cameraAccess.update({ where, data })).rejects.toThrow(
-        refused,
-      );
+      await expect(prisma.cameraAccess.update({ where, data })).rejects.toThrow(refused);
     }
-    await call(
-      'post',
-      `/accesses/${watched.accessId}/end`,
-      ours.manager,
-    ).expect(204);
-    await expect(
-      prisma.cameraAccess.update({ where, data: { endedAt: null } }),
-    ).rejects.toThrow(refused);
+    await call('post', `/accesses/${watched.accessId}/end`, ours.manager).expect(204);
+    await expect(prisma.cameraAccess.update({ where, data: { endedAt: null } })).rejects.toThrow(refused);
   });
 
   it('lets only the viewer prolong or end a viewing', async () => {
@@ -282,20 +257,12 @@ describe('Cameras against PostgreSQL', () => {
     const [cameraId] = theirs.cameraIds;
     const watched = await watch(cameraId, theirs.admin);
     const session = connected(watched);
-    const { body } = await call('patch', `/${cameraId}`, theirs.admin)
-      .send({ enabled: false })
-      .expect(200);
+    const { body } = await call('patch', `/${cameraId}`, theirs.admin).send({ enabled: false }).expect(200);
     expect(body).toMatchObject({ status: 'disabled', viewers: 0 });
     expect(stillConnected(session)).toBe(false);
     await connect(watched).expect(401);
-    await call('post', `/${cameraId}/watch`, theirs.admin)
-      .send({ purpose: 'security' })
-      .expect(409);
-    await call(
-      'post',
-      `/accesses/${watched.accessId}/keep-alive`,
-      theirs.admin,
-    ).expect(410);
+    await call('post', `/${cameraId}/watch`, theirs.admin).send({ purpose: 'security' }).expect(409);
+    await call('post', `/accesses/${watched.accessId}/keep-alive`, theirs.admin).expect(410);
   });
 
   it('ends silent viewings once, even with several sweeps at a time', async () => {
@@ -357,9 +324,7 @@ describe('Cameras against PostgreSQL', () => {
       enabled: false,
     };
     const { body } = await call('post', '', ours.admin).send(input).expect(201);
-    await call('patch', `/${body.id}`, ours.admin)
-      .send({ url: ADDRESS, name: 'Main door' })
-      .expect(200);
+    await call('patch', `/${body.id}`, ours.admin).send({ url: ADDRESS, name: 'Main door' }).expect(200);
     const refused = await call('post', '', ours.admin)
       .send({ ...input, url: ADDRESS.replace('192.168.1.20', '127.0.0.1') })
       .expect(400);

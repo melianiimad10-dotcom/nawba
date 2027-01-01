@@ -81,19 +81,13 @@ export function datePoints(
 ): number {
   const weekday = rotaWeekday(date);
   if (!shift.workingDays.includes(weekday)) return 0;
-  return dayPoints(
-    isNight(shift.startMinute, lastMinute(shift)),
-    isWeekend(weekday) || holidays.has(date),
-  );
+  return dayPoints(isNight(shift.startMinute, lastMinute(shift)), isWeekend(weekday) || holidays.has(date));
 }
 
 /** Points of an ordinary week, without any public holiday. */
 export function weekPoints(shift: RotaShift): number {
   const night = isNight(shift.startMinute, lastMinute(shift));
-  return shift.workingDays.reduce(
-    (sum, weekday) => sum + dayPoints(night, isWeekend(weekday)),
-    0,
-  );
+  return shift.workingDays.reduce((sum, weekday) => sum + dayPoints(night, isWeekend(weekday)), 0);
 }
 
 /** Points of the seven days that start on `from`, public holidays included. */
@@ -114,15 +108,11 @@ export function canFollow(
   firstWeekday: number,
 ): boolean {
   if (!before || !after) return true;
-  const [ending, starting] = [
-    workedDays(before, firstWeekday),
-    workedDays(after, firstWeekday),
-  ];
+  const [ending, starting] = [workedDays(before, firstWeekday), workedDays(after, firstWeekday)];
   const last = ending.at(-1);
   const first = starting.at(0);
   if (last === undefined || first === undefined) return true;
-  const rest =
-    (WEEK_DAYS + first) * DAY + after.startMinute - (last * DAY + lastMinute(before));
+  const rest = (WEEK_DAYS + first) * DAY + after.startMinute - (last * DAY + lastMinute(before));
   if (rest < ROTA_RULES.restMinutes) return false;
   let run = 0;
   for (let index = WEEK_DAYS - 1; ending.includes(index); index -= 1) run += 1;
@@ -144,25 +134,12 @@ export function isWorkable(shift: RotaShift): boolean {
  * The same input always gives the same plan.
  */
 export function planRota(input: RotaInput): RotaPlan {
-  const shifts = new Map(input.shifts.map((shift) => [shift.id, shift]));
-  const firstWeekday = rotaWeekday(input.from);
-  const employees = [...input.employees].sort((a, b) => (a.id < b.id ? -1 : 1));
-  const total = new Map(employees.map(({ id, points }) => [id, points]));
-  const previous = new Map(
-    employees.map(({ id, previousShiftId }) => [id, previousShiftId]),
-  );
-  const slots = input.needs.flatMap(({ shiftId, staff }) =>
-    Array.from({ length: staff }, () => shiftId),
-  );
-  const shiftOf = (id: string | null | undefined) => (id ? shifts.get(id) : undefined);
-
+  const { shifts, firstWeekday, employees, total, previous, slots, shiftOf } = prepareRota(input);
   const weeks: RotaWeek[] = [];
   for (let index = 0; index < input.weeks; index += 1) {
     const from = addRotaDays(input.from, index * WEEK_DAYS);
     const to = addRotaDays(from, WEEK_DAYS - 1);
-    const points = new Map(
-      input.shifts.map((shift) => [shift.id, pointsFrom(shift, from, input.holidays)]),
-    );
+    const points = new Map(input.shifts.map((shift) => [shift.id, pointsFrom(shift, from, input.holidays)]));
     const pointsOf = (id: string | null) => (id ? (points.get(id) ?? 0) : 0);
     const allowed = (employee: RotaEmployee, shift: RotaShift) =>
       isWorkable(shift) &&
@@ -173,7 +150,11 @@ export function planRota(input: RotaInput): RotaPlan {
         const date = addRotaDays(from, day);
         return employee.leaves.some((leave) => leave.from <= date && date <= leave.to);
       });
-    const cost = slots.map((shiftId) => {
+    // Identical slots share a read-only cost row for this week.
+    const rowsByShift = new Map<string, number[]>();
+    function costFor(shiftId: string) {
+      const cached = rowsByShift.get(shiftId);
+      if (cached) return cached;
       const shift = shifts.get(shiftId);
       if (!shift) throw new Error('Unknown shift');
       const row = employees.map((employee) => {
@@ -184,8 +165,11 @@ export function planRota(input: RotaInput): RotaPlan {
         const change = previous.get(employee.id) === shiftId ? 0 : 1;
         return Math.round((taken - usual) * POINT_COST) + change;
       });
-      return [...row, ...slots.map(() => NOBODY)];
-    });
+      const costs = row.concat(new Array<number>(slots.length).fill(NOBODY));
+      rowsByShift.set(shiftId, costs);
+      return costs;
+    }
+    const cost = slots.map(costFor);
     const chosen = slots.length > 0 ? assignLowestCost(cost) : [];
     const week: RotaWeek = { from, to, assignments: [], missing: [] };
     const given = new Map<string, string>();
@@ -219,4 +203,16 @@ export function planRota(input: RotaInput): RotaPlan {
       after: total.get(id) ?? points,
     })),
   };
+}
+
+function prepareRota(input: RotaInput) {
+  const shifts = new Map(input.shifts.map((shift) => [shift.id, shift]));
+  const firstWeekday = rotaWeekday(input.from);
+  const employees = [...input.employees].sort((a, b) => (a.id < b.id ? -1 : 1));
+  const total = new Map(employees.map(({ id, points }) => [id, points]));
+  const previous = new Map(employees.map(({ id, previousShiftId }) => [id, previousShiftId]));
+  const slots = input.needs.flatMap(({ shiftId, staff }) => Array.from({ length: staff }, () => shiftId));
+  const shiftOf = (id: string | null | undefined) => (id ? shifts.get(id) : undefined);
+
+  return { shifts, firstWeekday, employees, total, previous, slots, shiftOf };
 }

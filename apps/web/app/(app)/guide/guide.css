@@ -1,7 +1,7 @@
 .guide-tools {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: flex-end;
   gap: 16px;
 }
 .guide-tools .ui-field {

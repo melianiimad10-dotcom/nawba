@@ -16,13 +16,11 @@ const MAX_RECEIPT_BYTES = 20_000;
 /** A rotated key or a hidden entry is not, by itself, a proof of fraud. */
 function checkTone(status: ReceiptCheck['status']): VerdictTone {
   if (status === 'valid') return 'success';
-  return status === 'unknown_key' || status === 'entry_missing'
-    ? 'warning'
-    : 'danger';
+  return status === 'unknown_key' || status === 'entry_missing' ? 'warning' : 'danger';
 }
 
 /** Compare a receipt file, or pasted text, with the server's current data. */
-export function ReceiptBox({ display }: { display: LedgerDisplay }) {
+function useReceiptBoxState({ display }: { display: LedgerDisplay }) {
   const { t } = display;
   const { messages } = useI18n();
   const [text, setText] = useState('');
@@ -59,9 +57,7 @@ export function ReceiptBox({ display }: { display: LedgerDisplay }) {
       else if (response.status === 400) setError(t.malformed);
       else {
         const { errors } = messages;
-        setError(
-          resolveApiErrorMessage(response.status, errors, errors.generic),
-        );
+        setError(resolveApiErrorMessage(response.status, errors, errors.generic));
       }
     } catch {
       setError(messages.errors.network);
@@ -70,6 +66,12 @@ export function ReceiptBox({ display }: { display: LedgerDisplay }) {
     }
   }
 
+  return { check, t, submit, pending, readFile, text, replaceText, error, display };
+}
+
+export function ReceiptBox(props: Parameters<typeof useReceiptBoxState>[0]) {
+  const model = useReceiptBoxState(props);
+  const { check, t, submit, pending, readFile, text, replaceText, error, display } = model;
   return (
     <Panel>
       <PanelHeader title={t.check} description={t.checkHint} />
@@ -77,12 +79,7 @@ export function ReceiptBox({ display }: { display: LedgerDisplay }) {
         <form className="ledger-body" onSubmit={submit}>
           <label className="field">
             <span>{t.file}</span>
-            <input
-              type="file"
-              accept=".json,application/json"
-              disabled={pending}
-              onChange={readFile}
-            />
+            <input type="file" accept=".json,application/json" disabled={pending} onChange={readFile} />
           </label>
           <label className="field">
             <span>{t.paste}</span>
@@ -104,10 +101,7 @@ export function ReceiptBox({ display }: { display: LedgerDisplay }) {
           <FormFeedback error={error} />
           <div role="status">
             {check ? (
-              <Verdict
-                tone={checkTone(check.status)}
-                {...t.checks[check.status]}
-              >
+              <Verdict tone={checkTone(check.status)} {...t.checks[check.status]}>
                 <ChangeList changes={check.changes} display={display} />
               </Verdict>
             ) : null}

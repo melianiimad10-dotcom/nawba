@@ -15,8 +15,8 @@ import { LoginForm } from './login-form';
  * the login strings and language label needed for hydration.
  */
 export default async function LoginPage() {
-  if (await hasActiveSession()) redirect('/dashboard');
-  const { messages, locale } = await getI18n();
+  const [active, { messages, locale }] = await Promise.all([hasActiveSession(), getI18n()]);
+  if (active) redirect('/dashboard');
   const t = messages.login;
 
   return (
@@ -27,16 +27,10 @@ export default async function LoginPage() {
             <BrandMark />
             <BrandWordmark name={messages.common.appName} />
           </div>
-          <LanguageSelect
-            locale={locale}
-            label={messages.language.label}
-            variant="inline"
-          />
+          <LanguageSelect locale={locale} label={messages.language.label} variant="inline" />
         </header>
         <div className="signin">
-          <h1>
-            {t.title}
-          </h1>
+          <h1>{t.title}</h1>
           <p>{t.subtitle}</p>
           <LoginForm t={t} />
           <p className="signin-discover">

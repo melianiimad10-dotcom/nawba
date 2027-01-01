@@ -10,7 +10,7 @@ export function assignLowestCost(cost: readonly (readonly number[])[]): number[]
   const columnPotential = new Array<number>(columns + 1).fill(0);
   /** Row holding each column, from 1. Zero is free. */
   const holder = new Array<number>(columns + 1).fill(0);
-  for (let row = 1; row <= rows; row += 1) {
+  function augment(row: number) {
     const slack = new Array<number>(columns + 1).fill(Infinity);
     const previous = new Array<number>(columns + 1).fill(0);
     const seen = new Array<boolean>(columns + 1).fill(false);
@@ -23,8 +23,7 @@ export function assignLowestCost(cost: readonly (readonly number[])[]): number[]
       let next = 0;
       for (let j = 1; j <= columns; j += 1) {
         if (seen[j]) continue;
-        const value =
-          cost[current - 1][j - 1] - rowPotential[current] - columnPotential[j];
+        const value = cost[current - 1][j - 1] - rowPotential[current] - columnPotential[j];
         if (value < slack[j]) {
           slack[j] = value;
           previous[j] = column;
@@ -48,6 +47,9 @@ export function assignLowestCost(cost: readonly (readonly number[])[]): number[]
       holder[column] = holder[previous[column]];
       column = previous[column];
     }
+  }
+  for (let row = 1; row <= rows; row += 1) {
+    augment(row);
   }
   const result = new Array<number>(rows).fill(-1);
   for (let j = 1; j <= columns; j += 1) {

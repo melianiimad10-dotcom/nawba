@@ -70,10 +70,7 @@ export class RemindersService implements OnModuleInit, OnModuleDestroy {
 
   /** Writes what is missing for one organization and returns how many. */
   async remind(tenant: Tenant, now: Date): Promise<number> {
-    const reminders = [
-      ...(await this.missingExits(tenant, now)),
-      ...(await this.deadlines(tenant, now)),
-    ];
+    const reminders = [...(await this.missingExits(tenant, now)), ...(await this.deadlines(tenant, now))];
     if (reminders.length === 0) return 0;
     const { count } = await this.prisma.notification.createMany({
       data: reminders.map(({ key, ...reminder }) => ({
@@ -119,6 +116,19 @@ export class RemindersService implements OnModuleInit, OnModuleDestroy {
     const ids = employees.map((employee) => employee.id);
     const period = await loadAttendancePeriod(this.prisma, id, ids, from, today, timezone);
     const reminders: Reminder[] = [];
+    const recipients = new Map<string, string[]>();
+    const notifyManagers = async (branchId: string, name: string, missing: number, date: string) => {
+      const users = recipients.get(branchId) ?? (await this.managersOf(id, branchId));
+      recipients.set(branchId, users);
+      for (const userId of users) {
+        reminders.push({
+          userId,
+          kind: 'attendance.missing_checkouts',
+          key: `missing_checkouts:${branchId}:${date}`,
+          data: { date, count: missing, branchName: name },
+        });
+      }
+    };
     for (let date = from; date <= today; date = addDays(date, 1)) {
       const forEmployee = period(date);
       const branches = new Map<string, { name: string; missing: number; open: boolean }>();
@@ -127,29 +137,23 @@ export class RemindersService implements OnModuleInit, OnModuleDestroy {
         if (!shiftEnd) continue;
         const day = branches.get(branch.id) ?? { name: branch.name, missing: 0, open: false };
         branches.set(branch.id, day);
-        if (now.getTime() <= shiftEnd.getTime() + LATE_WINDOW_MINUTES * 60_000) day.open = true;
-        else if (status === 'missing_checkout') {
-          day.missing += 1;
-          if (user?.status === 'active') {
-            reminders.push({
-              userId: user.id,
-              kind: 'attendance.missing_checkout',
-              key: `missing_checkout:${date}`,
-              data: { date },
-            });
-          }
+        if (now.getTime() <= shiftEnd.getTime() + LATE_WINDOW_MINUTES * 60_000) {
+          day.open = true;
+          continue;
         }
+        if (status !== 'missing_checkout') continue;
+        day.missing += 1;
+        if (user?.status !== 'active') continue;
+        reminders.push({
+          userId: user.id,
+          kind: 'attendance.missing_checkout',
+          key: `missing_checkout:${date}`,
+          data: { date },
+        });
       }
       for (const [branchId, { name, missing, open }] of branches) {
         if (open || missing === 0) continue;
-        for (const userId of await this.managersOf(id, branchId)) {
-          reminders.push({
-            userId,
-            kind: 'attendance.missing_checkouts',
-            key: `missing_checkouts:${branchId}:${date}`,
-            data: { date, count: missing, branchName: name },
-          });
-        }
+        await notifyManagers(branchId, name, missing, date);
       }
     }
     return reminders;

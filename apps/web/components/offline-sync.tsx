@@ -17,9 +17,9 @@ import {
   type QueuedAttendanceEvent,
 } from '@/lib/offline/queue';
 
-export function OfflineSync({ owner }: { owner: AttendanceOwner }) {
+function useOfflineSyncState({ owner }: { owner: AttendanceOwner }) {
   const router = useRouter();
-  const { messages, locale } = useI18n();
+
   const [items, setItems] = useState<QueuedAttendanceEvent[]>([]);
   const [legacy, setLegacy] = useState(false);
   const [notice, setNotice] = useState<'idle' | 'working' | 'failed' | 'synced'>('idle');
@@ -52,9 +52,7 @@ export function OfflineSync({ owner }: { owner: AttendanceOwner }) {
       try {
         if (!readQueue(activeOwner).some((item) => !item.rejected)) return;
         setNotice('working');
-        const result = await withSyncLock(key, async () =>
-          cancelled ? undefined : flushQueue(activeOwner),
-        );
+        const result = await withSyncLock(key, async () => (cancelled ? undefined : flushQueue(activeOwner)));
         if (cancelled) return;
         refresh();
         if (!result) {
@@ -90,6 +88,13 @@ export function OfflineSync({ owner }: { owner: AttendanceOwner }) {
     };
   }, [organizationId, employeeId, userId, router]);
 
+  return { notice, items, setNotice, legacy, offline, retryNow, owner };
+}
+
+export function OfflineSync(props: Parameters<typeof useOfflineSyncState>[0]) {
+  const { messages, locale } = useI18n();
+  const model = useOfflineSyncState(props);
+  const { notice, items, setNotice, legacy, offline, retryNow, owner } = model;
   useEffect(() => {
     if (notice !== 'synced') return;
     if (items.length) {
@@ -130,9 +135,7 @@ export function OfflineSync({ owner }: { owner: AttendanceOwner }) {
             {rejected.map((item) => (
               <li key={item.id}>
                 {messages.me[actionLabels[item.type]]} ·{' '}
-                <time dateTime={item.occurredAt}>
-                  {new Date(item.occurredAt).toLocaleString(locale)}
-                </time>{' '}
+                <time dateTime={item.occurredAt}>{new Date(item.occurredAt).toLocaleString(locale)}</time>{' '}
                 <button type="button" onClick={() => removeEvent(owner, item.id)}>
                   {t.resolved}
                 </button>

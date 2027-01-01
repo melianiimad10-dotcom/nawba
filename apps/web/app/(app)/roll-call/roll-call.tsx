@@ -164,7 +164,7 @@ export interface RollCallProps {
 }
 
 /** "Who is here?": one sentence, the missing people, then everybody else. */
-export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: RollCallProps) {
+function useRollCallState({ initial, branchId, timetable, kind, ownId, locale }: RollCallProps) {
   const t = rollCallCopy[locale];
   const controls = useRollCall(initial, branchId);
   const [group, setGroup] = useState<string | null>(null);
@@ -175,8 +175,7 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
   const field = useRef<HTMLInputElement>(null);
   const filtered = query.trim().length > 0;
   const [applying, setApplying] = useState(false);
-  const locked =
-    applying || editing !== null || controls.held.size > 0 || controls.sending.size > 0;
+  const locked = applying || editing !== null || controls.held.size > 0 || controls.sending.size > 0;
   const full = viewOf(roll, group, editing);
   const view = searchRoll(full, query);
   const names = new Map(roll.groups.map(({ id, name }) => [id, name]));
@@ -185,8 +184,7 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
     date: roll.date,
     open: roll.open,
     ownId,
-    detail: ({ groupId, number }) =>
-      [group ? null : names.get(groupId), number].filter(Boolean).join(' · '),
+    detail: ({ groupId, number }) => [group ? null : names.get(groupId), number].filter(Boolean).join(' · '),
     time: (iso) => formatTime(iso, roll.timezone, locale),
   };
   const busy = (id: string) => id === ownId || controls.held.has(id) || controls.sending.has(id);
@@ -194,9 +192,54 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
   const shown = [...view.missing, ...view.here, ...view.waiting, ...view.others];
   const people = [...new Map(shown.map((person) => [person.id, person])).values()];
 
+  return {
+    full,
+    controls,
+    kind,
+    locale,
+    t,
+    chips,
+    locked,
+    roll,
+    group,
+    setGroup,
+    setEditing,
+    query,
+    filtered,
+    field,
+    setQuery,
+    people,
+    problem,
+    view,
+    context,
+    editing,
+    rest,
+    timetable,
+    branchId,
+    names,
+    applying,
+    setApplying,
+  };
+}
+
+function RollFilters({
+  chips,
+  locked,
+  roll,
+  group,
+  kind,
+  locale,
+  t,
+  setGroup,
+  setEditing,
+  query,
+  filtered,
+  field,
+  setQuery,
+  people,
+}: ReturnType<typeof useRollCallState>) {
   return (
-    <div className="roll">
-      <Headline view={full} controls={controls} kind={kind} locale={locale} t={t} />
+    <>
       {chips.length > 1 ? (
         <fieldset disabled={locked} className="roll-selector">
           <GroupChips
@@ -243,18 +286,44 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
           </span>
         </div>
       ) : null}
+    </>
+  );
+}
+
+export function RollCall(props: Parameters<typeof useRollCallState>[0]) {
+  const model = useRollCallState(props);
+  const {
+    full,
+    controls,
+    kind,
+    locale,
+    t,
+    problem,
+    view,
+    context,
+    editing,
+    setEditing,
+    roll,
+    filtered,
+    rest,
+    timetable,
+    branchId,
+    group,
+    names,
+    applying,
+    setApplying,
+    people,
+  } = model;
+  return (
+    <div className="roll">
+      <Headline view={full} controls={controls} kind={kind} locale={locale} t={t} />
+      <RollFilters {...model} />
       {problem ? (
         <p className="alert alert-danger" role="alert">
           {problem.kind === 'failed' ? t.failed : fill(t.closed, { n: problem.people })}
         </p>
       ) : null}
-      <MissingList
-        view={view}
-        context={context}
-        controls={controls}
-        editing={editing}
-        onEdit={setEditing}
-      />
+      <MissingList view={view} context={context} controls={controls} editing={editing} onEdit={setEditing} />
       {roll.people.length === 0 ? <p>{t.nobody}</p> : null}
       {roll.open && !filtered ? (
         <MarkRest
@@ -288,9 +357,7 @@ export function RollCall({ initial, branchId, timetable, kind, ownId, locale }: 
         <div className="roll-actions roll-no-print">
           <Button onClick={() => window.print()}>{t.print}</Button>
           <Button
-            onClick={() =>
-              download(rollCallCsv(roll, people, kind, locale, t), `Nawba-${roll.date}.csv`)
-            }
+            onClick={() => download(rollCallCsv(roll, people, kind, locale, t), `Nawba-${roll.date}.csv`)}
           >
             {t.export}
           </Button>

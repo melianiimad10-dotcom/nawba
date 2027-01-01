@@ -29,15 +29,16 @@ const evening = shift('evening', 14, 22);
 const night = shift('night', 22, 6);
 
 let next = 0;
-const row = (
-  item: SwapShift,
-  from = '2026-01-01',
-  to: string | null = null,
-): SwapAssignment => ({ id: `row-${(next += 1)}`, from, to, shift: item });
-const person = (
-  assignments: SwapAssignment[],
-  leaves: { from: string; to: string }[] = [],
-): SwapPerson => ({ assignments, leaves });
+const row = (item: SwapShift, from = '2026-01-01', to: string | null = null): SwapAssignment => ({
+  id: `row-${(next += 1)}`,
+  from,
+  to,
+  shift: item,
+});
+const person = (assignments: SwapAssignment[], leaves: { from: string; to: string }[] = []): SwapPerson => ({
+  assignments,
+  leaves,
+});
 const pair = (requester: SwapPerson, colleague: SwapPerson): SwapPair => ({
   requester,
   colleague,
@@ -45,9 +46,7 @@ const pair = (requester: SwapPerson, colleague: SwapPerson): SwapPair => ({
 const period = (from: string, to = from) => ({ from, to });
 /** 2027-01-03 is a Sunday, the first working day of the week. */
 const check = (people: SwapPair, from: string, to = from) =>
-  swapProblems(people, period(from, to), BRANCH).map(
-    ({ kind, side, date }) => `${kind} ${side} ${date}`,
-  );
+  swapProblems(people, period(from, to), BRANCH).map(({ kind, side, date }) => `${kind} ${side} ${date}`);
 
 describe('swapProblems', () => {
   it('allows a whole week between morning and evening', () => {
@@ -59,10 +58,7 @@ describe('swapProblems', () => {
     const people = pair(person([row(morning)]), person([row(night)]));
     // The requester ends a night on Tuesday at 6:00 and starts again at 8:00.
     // The colleague ends one on Monday at 6:00 and starts at 8:00.
-    expect(check(people, '2027-01-04')).toEqual([
-      'rest requester 2027-01-05',
-      'rest colleague 2027-01-04',
-    ]);
+    expect(check(people, '2027-01-04')).toEqual(['rest requester 2027-01-05', 'rest colleague 2027-01-04']);
     // Weekends before and after leave enough rest.
     expect(check(people, '2027-01-03', '2027-01-07')).toEqual([]);
   });
@@ -70,8 +66,7 @@ describe('swapProblems', () => {
   it('accepts exactly eleven hours and refuses one minute less', () => {
     const early = { ...shift('early', 5, 13), startMinute: 5 * 60 };
     const ends = { ...shift('ends', 10, 18) };
-    const people = (endMinute: number) =>
-      pair(person([row({ ...ends, endMinute })]), person([row(early)]));
+    const people = (endMinute: number) => pair(person([row({ ...ends, endMinute })]), person([row(early)]));
     expect(check(people(18 * 60), '2027-01-03')).toEqual([]);
     expect(check(people(18 * 60 + 1), '2027-01-03')).toEqual(['rest colleague 2027-01-04']);
   });
@@ -101,9 +96,7 @@ describe('swapProblems', () => {
     const people = (requester: SwapShift, colleague: SwapShift) =>
       pair(person([row(requester)], away), person([row(colleague)]));
     const midday = shift('midday', 12, 20);
-    expect(check(people(morning, midday), '2027-01-04')).toEqual([
-      'leave requester 2027-01-04',
-    ]);
+    expect(check(people(morning, midday), '2027-01-04')).toEqual(['leave requester 2027-01-04']);
     const fridays = shift('fridays', 8, 16, [5]);
     expect(check(people(morning, fridays), '2027-01-04')).toEqual([]);
   });
@@ -111,15 +104,11 @@ describe('swapProblems', () => {
   it('refuses a day without shift, an unclear one, and nothing to exchange', () => {
     const until = person([row(morning, '2026-01-01', '2027-01-04')]);
     const other = person([row(evening)]);
-    expect(check(pair(until, other), '2027-01-04', '2027-01-05')).toEqual([
-      'no_shift requester 2027-01-05',
-    ]);
+    expect(check(pair(until, other), '2027-01-04', '2027-01-05')).toEqual(['no_shift requester 2027-01-05']);
     const twice = person([row(morning, '2027-01-01'), row(night, '2027-01-01')]);
     expect(check(pair(twice, other), '2027-01-04')).toEqual(['unclear requester 2027-01-04']);
     const elsewhere = person([row({ ...morning, branchId: 'else' })]);
-    expect(check(pair(other, elsewhere), '2027-01-04')).toEqual([
-      'unclear colleague 2027-01-04',
-    ]);
+    expect(check(pair(other, elsewhere), '2027-01-04')).toEqual(['unclear colleague 2027-01-04']);
     expect(check(pair(other, person([row(evening)])), '2027-01-04')).toEqual(['same null null']);
     // A Friday: neither of the two shifts is worked.
     expect(check(pair(other, person([row(morning)])), '2027-01-08')).toEqual(['same null null']);
@@ -192,10 +181,7 @@ describe('swapRows', () => {
         }),
       ]);
     };
-    for (let round = 0; round < 400; round += 1) {
-      const people = pair(somebody(), somebody());
-      const from = addRotaDays(start, random(20));
-      const to = addRotaDays(from, random(7));
+    function checkExchange(people: ReturnType<typeof pair>, from: string, to: string) {
       for (const side of ['requester', 'colleague'] as const) {
         const after = apply(people, side, from, to);
         const keys = after.map((item) => `${item.shift.id} ${item.from}`);
@@ -211,6 +197,12 @@ describe('swapRows', () => {
           );
         }
       }
+    }
+    for (let round = 0; round < 400; round += 1) {
+      const people = pair(somebody(), somebody());
+      const from = addRotaDays(start, random(20));
+      const to = addRotaDays(from, random(7));
+      checkExchange(people, from, to);
     }
   });
 });

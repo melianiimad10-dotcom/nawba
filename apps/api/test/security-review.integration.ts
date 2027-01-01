@@ -186,18 +186,15 @@ describe('Security review against PostgreSQL', () => {
     await prisma.user.update({ where: { id }, data: { lockedUntil: new Date(Date.now() - 1) } });
     await login(email, 'wrong-password').expect(401);
     await login(email).expect(201);
-    expect(
-      (await prisma.user.findUniqueOrThrow({ where: { id } })).failedLoginAttempts,
-    ).toBe(0);
-  });
+    expect((await prisma.user.findUniqueOrThrow({ where: { id } })).failedLoginAttempts).toBe(0);
+  }, 30_000);
 
   it('counts wrong current passwords and closes older reset links', async () => {
     const admin = await signIn((await account('company_admin')).email);
     const person = await account('employee');
     const headers = await signIn(person.email);
-    const { token } = (
-      await http().post(`/api/users/${person.id}/password-reset`).set(admin).expect(201)
-    ).body;
+    const { token } = (await http().post(`/api/users/${person.id}/password-reset`).set(admin).expect(201))
+      .body;
     const change = (currentPassword: string, newPassword: string) =>
       http().post('/api/auth/change-password').set(headers).send({ currentPassword, newPassword });
     const chosen = randomBytes(12).toString('hex');
@@ -237,10 +234,7 @@ describe('Security review against PostgreSQL', () => {
   it('does not let a signed-in person use up the sign-in limit', async () => {
     const headers = await signIn((await account('employee')).email);
     const setups = Array.from({ length: 65 }, () =>
-      http()
-        .post('/api/auth/security/mfa/setup')
-        .set(headers)
-        .send({ password: 'wrong-password' }),
+      http().post('/api/auth/security/mfa/setup').set(headers).send({ password: randomUUID() }),
     );
     const statuses = (await Promise.all(setups)).map(({ status }) => status);
     expect(statuses).toContain(429);

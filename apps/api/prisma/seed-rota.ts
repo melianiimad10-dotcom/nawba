@@ -1,16 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
-import {
-  addDays,
-  shiftWindow,
-  todayInTimeZone,
-  weekdayInTimeZone,
-} from '../src/attendance/attendance.time';
-import {
-  BRANCH_ALGIERS_ID,
-  ORGANIZATION_ID,
-  SHIFT_NIGHT_ID,
-  TIME_ZONE,
-} from './seed-data';
+import { addDays, shiftWindow, todayInTimeZone, weekdayInTimeZone } from '../src/attendance/attendance.time';
+import { BRANCH_ALGIERS_ID, ORGANIZATION_ID, SHIFT_NIGHT_ID, TIME_ZONE } from './seed-data';
 
 /** Marks the fictional nights, so that they are created only once. */
 const NIGHT_DEVICE = 'demo-nights';
@@ -26,10 +16,7 @@ const PAST_NIGHTS: [weeksAgo: number, employeeId: string][] = [
 ];
 
 /** Past night weeks, to show an unfair history on the fairness page. */
-export async function seedPastNights(
-  prisma: PrismaClient,
-  createdByUserId: string,
-): Promise<number> {
+export async function seedPastNights(prisma: PrismaClient, createdByUserId: string): Promise<number> {
   const [shift, existing] = await Promise.all([
     prisma.shift.findUniqueOrThrow({ where: { id: SHIFT_NIGHT_ID } }),
     prisma.attendanceEvent.count({
@@ -52,26 +39,18 @@ export async function seedPastNights(
       effectiveTo: new Date(addDays(first, 6)),
     });
     for (let night = 0; night < WORKED_NIGHTS; night += 1) {
-      const window = shiftWindow(
-        addDays(first, night),
-        shift.startMinute,
-        shift.endMinute,
-        TIME_ZONE,
+      const window = shiftWindow(addDays(first, night), shift.startMinute, shift.endMinute, TIME_ZONE);
+      const punch = {
+        ...scope,
+        employeeId,
+        source: 'kiosk' as const,
+        deviceId: NIGHT_DEVICE,
+        createdByUserId,
+      };
+      events.push(
+        { ...punch, type: 'check_in', occurredAt: window.start },
+        { ...punch, type: 'check_out', occurredAt: window.end },
       );
-      for (const [type, occurredAt] of [
-        ['check_in', window.start],
-        ['check_out', window.end],
-      ] as const) {
-        events.push({
-          ...scope,
-          employeeId,
-          type,
-          source: 'kiosk',
-          deviceId: NIGHT_DEVICE,
-          occurredAt,
-          createdByUserId,
-        });
-      }
     }
   }
   const [, created] = await prisma.$transaction([

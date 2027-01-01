@@ -18,7 +18,7 @@ const CONFLICT = 409;
 const FORBIDDEN = 403;
 
 /** The days of one year. Removing one takes a second, explained step. */
-export function HolidayList({
+function useHolidayListState({
   holidays,
   year,
   today,
@@ -63,12 +63,15 @@ export function HolidayList({
     router.refresh();
   }
 
+  return { t, year, holidays, locale, manages, asked, pending, ask, today, remove, error, success };
+}
+
+export function HolidayList(props: Parameters<typeof useHolidayListState>[0]) {
+  const model = useHolidayListState(props);
+  const { t, year, holidays, locale, manages, asked, pending, ask, today, remove, error, success } = model;
   return (
     <Panel>
-      <PanelHeader
-        title={fill(t.list, { year })}
-        description={fill(t.count, { n: holidays.length })}
-      />
+      <PanelHeader title={fill(t.list, { year })} description={fill(t.count, { n: holidays.length })} />
       <PanelBody>
         {holidays.length === 0 ? <EmptyState title={t.empty} /> : null}
         <ul className="holiday-list">
