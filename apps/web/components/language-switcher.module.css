@@ -1,0 +1,88 @@
+div.wrapper:has(> .trigger) {
+  padding: 0;
+  border: none;
+  background: transparent;
+  min-height: 0;
+}
+.wrapper .trigger,
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 0;
+  background: transparent;
+  color: #213657;
+  font:
+    550 0.9rem/1.35 var(--wos-font-sans, system-ui),
+    sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.wrapper .trigger {
+  padding: 0 12px;
+  border: 1px solid #c9dcf1;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 2px 6px #13396908;
+}
+.wrapper [lang='ar'] {
+  font-family: var(--wos-font-arabic);
+}
+.trigger svg:first-child {
+  color: #1769c7;
+}
+.wrapper .trigger:hover,
+.wrapper:has(:popover-open) .trigger {
+  background: #eff7ff;
+  border-color: #89b9f1;
+}
+.wrapper:has(:popover-open) .trigger svg:last-child {
+  transform: rotate(180deg);
+}
+.wrapper .menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(184px, 100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 6px;
+  border: 1px solid #dce8f7;
+  border-radius: 19px;
+  background: rgb(255 255 255 / 96%);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 12px 36px #0d356c21,
+    0 2px 6px #0d356c0a;
+}
+.menu button {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 13px;
+  border-radius: 13px;
+  min-height: 44px;
+}
+.menu button:hover {
+  background: #f1f6fd;
+}
+.menu button[aria-checked='true'] {
+  color: #065cb9;
+  background: #e5f1ff;
+  font-weight: 700;
+}
+.wrapper button:focus-visible {
+  outline: 2px solid #2374cc;
+  outline-offset: -2px;
+}
+@media (max-width: 480px) {
+  .wrapper .trigger {
+    padding-inline: 10px;
+    gap: 5px;
+    font-size: 0.84rem;
+  }
+}
