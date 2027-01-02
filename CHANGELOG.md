@@ -3,6 +3,15 @@
 All notable, verified project changes should be recorded here.
 
 ## Unreleased
+- Presentation style (2027-01-02): the web interface takes the look of the
+  project presentation: ice-white pages, light glass menu and cards, rounded
+  corners, one midnight-blue key figure, Manrope headings and DM Sans text. Its
+  glass clock fills the sign-in page, instead of the live map, and the `/me`
+  banner. Icons, 3D scenes, control screens and the offline receipt checker
+  follow. No API, database, permission or text change.
+  Verification: API 623 tests, web 675, type check and production build; pages
+  opened in a browser with demo data in French, Arabic and English, at desktop
+  and phone size, with automatic checks of contrast and horizontal overflow.
 - Reminders, action log and printable report (2026-12-25): Nawba itself reports an
   exit that was never recorded and a contract or document about to end
   (migration 0020); a bell and a `/notifications` page show them to every account,

@@ -20,11 +20,11 @@ import './workday.css';
 import './nawba.css';
 import './ops.css';
 
-const inter = localFont({
-  src: './fonts/inter-latin-variable.woff2',
-  weight: '100 900',
+const dmSans = localFont({
+  src: './fonts/dm-sans-latin-variable.woff2',
+  weight: '100 1000',
   style: 'normal',
-  variable: '--font-inter',
+  variable: '--font-dm-sans',
   display: 'swap',
 });
 
@@ -36,11 +36,11 @@ const notoSansArabic = localFont({
   display: 'swap',
 });
 
-const spaceGrotesk = localFont({
-  src: './fonts/space-grotesk-latin-variable.woff2',
-  weight: '300 700',
+const manrope = localFont({
+  src: './fonts/manrope-latin-variable.woff2',
+  weight: '200 800',
   style: 'normal',
-  variable: '--font-space-grotesk',
+  variable: '--font-manrope',
   display: 'swap',
 });
 
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#005850',
+  themeColor: '#eaf1ff',
   colorScheme: 'light',
 };
 
@@ -89,7 +89,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${inter.variable} ${notoSansArabic.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable}`}
+      className={`${dmSans.variable} ${notoSansArabic.variable} ${manrope.variable} ${ibmPlexMono.variable}`}
     >
       <body>
         <ServiceWorkerRegister />

@@ -25,7 +25,7 @@
   border-top: 1px solid var(--ops-line);
 }
 .about-when {
-  color: var(--ops-good);
+  color: var(--ops-info);
   font-size: 24px;
   font-weight: 600;
   line-height: 1.3;

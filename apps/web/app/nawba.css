@@ -6,9 +6,9 @@
 .sidebar-brand .brand-wordmark {
   color: inherit;
   font:
-    700 1.55rem/1 var(--font-space-grotesk),
+    700 1.55rem/1 var(--font-manrope),
     sans-serif;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.045em;
   text-transform: none;
 }
 .sidebar .brand-mark {
@@ -20,11 +20,12 @@
 }
 .welcome {
   color-scheme: light;
-  --pine: #005850;
   display: grid;
   grid-template-columns: minmax(0, 49fr) minmax(0, 51fr);
-  background: radial-gradient(ellipse at 50% 10%, #fffdf7, #faf9f3);
-  color: #102f2d;
+  position: relative;
+  isolation: isolate;
+  background: #e9f3ff;
+  color: var(--wos-ink);
   padding: 18px;
   min-height: 100vh;
   min-height: 100dvh;
@@ -47,7 +48,7 @@
 }
 .welcome-logo {
   direction: ltr;
-  color: var(--pine);
+  color: var(--wos-ink);
 }
 .welcome-logo .brand-mark {
   width: 44px;
@@ -59,8 +60,8 @@
 .welcome .language-switcher {
   display: flex;
   background: none;
-  color: #375653;
-  border: 1px solid #d6ded9;
+  color: #374256;
+  border: 1px solid #d6d9de;
   border-radius: 24px;
   padding-inline: 13px 8px;
   gap: 2px;
@@ -83,7 +84,7 @@
   font-weight: 700;
   font-size: clamp(2rem, min(3.45vw, 6vh), 3.75rem);
   line-height: 1.2;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
   color: inherit;
   margin: 0;
   text-wrap: balance;
@@ -106,7 +107,7 @@ html[lang='ar'] .welcome :is(h1, h2) {
 .welcome-view p {
   margin: 8px 0 0;
   font-size: 1rem;
-  color: #536964;
+  color: var(--wos-muted);
   line-height: 1.8;
 }
 .signin-form {
@@ -118,7 +119,7 @@ html[lang='ar'] .welcome :is(h1, h2) {
   gap: 8px;
 }
 .signin-form .ui-field-label {
-  color: #1a3935;
+  color: #1a2539;
   font-size: 0.92rem;
   font-weight: 600;
 }
@@ -126,27 +127,27 @@ html[lang='ar'] .welcome :is(h1, h2) {
   display: flex;
   align-items: center;
   padding-inline: 16px 6px;
-  border: 1px solid #cdd8d3;
-  box-shadow: 0 2px 4px #0e3e3210;
+  border: 1px solid #cdd1d8;
+  box-shadow: 0 2px 4px #0e203e10;
   background: white;
-  color: #617873;
+  color: #616978;
   border-radius: 13px;
 }
 .credential:focus-within {
   border-color: var(--pine);
-  box-shadow: 0 0 0 3px #00585018;
+  box-shadow: 0 0 0 3px #1260e018;
 }
 .credential svg {
   flex: none;
 }
 .signin-form .credential input {
   background: transparent;
-  color: #162e2c;
+  color: #161f2e;
   border: 0;
   outline: none;
   box-shadow: none;
   font:
-    400 1rem var(--font-inter),
+    400 1rem var(--font-dm-sans),
     sans-serif;
   min-width: 0;
   flex: 1;
@@ -154,7 +155,7 @@ html[lang='ar'] .welcome :is(h1, h2) {
   height: 52px;
 }
 .credential input::placeholder {
-  color: #879792;
+  color: #5d6f95;
 }
 [dir='rtl'] .credential input:placeholder-shown {
   text-align: right;
@@ -172,21 +173,21 @@ html[lang='ar'] .welcome :is(h1, h2) {
   border-radius: 10px;
 }
 .credential button:hover {
-  background: #eff6f2;
+  background: #eff2f6;
 }
 .signin-form .ui-button {
-  background: linear-gradient(105deg, #00685d, var(--pine));
+  background: var(--pine-fill);
   color: white;
   min-height: 55px;
   border-radius: 13px;
   margin-top: 6px;
   border: 0;
-  box-shadow: 0 5px 12px #00585017;
+  box-shadow: var(--wos-shadow-brand);
   font-size: 1rem;
   font-weight: 650;
 }
 .signin-form .ui-button:hover {
-  background: #00453f;
+  background: var(--wos-brand-300);
 }
 [dir='rtl'] .signin-form .ui-button svg {
   transform: rotate(180deg);
@@ -198,33 +199,43 @@ html[lang='ar'] .welcome :is(h1, h2) {
 .welcome :focus-visible {
   outline-color: var(--pine);
 }
+/* The cover of the presentation fills the page: its clear side holds the form,
+   the glass clock sits opposite. Mirrored for Arabic. */
 .welcome-view {
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
   justify-content: flex-end;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #063d39;
-  border-radius: 26px;
-  padding: clamp(32px, 4vw, 80px);
-  color: #fffaf0;
+  padding: clamp(8px, 1vw, 16px);
 }
-.welcome-view img {
-  z-index: -2;
-  object-fit: cover;
-  object-position: 63% 43%;
-}
-.welcome-view::before {
-  content: '';
-  position: absolute;
-  inset: 0;
+.welcome-clock {
   z-index: -1;
-  background: linear-gradient(transparent 51%, #002f3299 72%, #002323ef);
+  object-fit: cover;
+  object-position: 100% 50%;
 }
+[dir='rtl'] .welcome-clock { transform: scaleX(-1); }
+.welcome-caption {
+  padding: 14px 22px 16px;
+  border: 1px solid #ffffffb3;
+  border-radius: 22px;
+  background: #ffffff9e;
+  backdrop-filter: blur(22px) saturate(150%);
+}
+.welcome .welcome-caption h2 { font-size: 1.2rem; letter-spacing: -.02em; }
 .welcome-view p {
-  color: #fffaf0;
-  font-size: clamp(1rem, 1.25vw, 1.3rem);
+  margin: 0;
+  color: var(--wos-ink-2);
+  font-size: .95rem;
+  line-height: 1.5;
+}
+/* Narrower windows: the picture comes under the form, so the form gets glass. */
+@media (min-width: 721px) and (max-aspect-ratio: 8/5) {
+  .welcome .signin {
+    padding: 28px;
+    border: 1px solid #ffffffcc;
+    border-radius: 28px;
+    background: #ffffffa8;
+    backdrop-filter: blur(24px) saturate(150%);
+  }
 }
 /* Keep the full form in view on laptops and zoomed desktop windows. */
 @media (min-width: 721px) and (max-height: 740px) {
@@ -269,21 +280,11 @@ html[lang='ar'] .welcome :is(h1, h2) {
     margin-top: 12px;
     gap: 10px;
   }
-  .welcome-view::before {
-    background: linear-gradient(transparent 45%, #002323f5);
-  }
-}
-@media (min-width: 721px) and (max-aspect-ratio: 4/3) {
-  .welcome-view img {
-    max-height: 70vw;
-    object-position: 55% center;
-    mask-image: linear-gradient(black 71%, transparent);
-  }
 }
 @media (max-width: 720px), (max-width: 1050px) and (max-aspect-ratio: 9/10) {
   .welcome {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto clamp(120px, 22svh, 210px) 1fr;
     padding: 14px;
   }
   .welcome-desk {
@@ -294,18 +295,21 @@ html[lang='ar'] .welcome :is(h1, h2) {
     padding: 6px 6px 20px;
   }
   .welcome-view {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid white;
     grid-row: 2;
-    min-height: clamp(105px, 19svh, 210px);
-
-    border-radius: 17px;
+    padding: 0;
+    border-radius: 24px;
   }
-  .welcome-view img {
-    max-height: none;
-    mask-image: none;
-    object-position: center 43%;
+  .welcome .signin {
+    border: 0;
+    background: none;
+    backdrop-filter: none;
   }
-  .welcome-view::before,
-  .welcome-view > :not(img, .welcome-live) {
+  .welcome-clock { object-position: 92% 50%; }
+  .welcome-view > :not(.welcome-clock) {
     display: none;
   }
   .welcome-logo .brand-mark {
@@ -316,6 +320,7 @@ html[lang='ar'] .welcome :is(h1, h2) {
     font-size: 1.68rem;
   }
   .signin {
+    align-self: start;
     padding: 23px 9px;
   }
   .signin-form {
@@ -327,51 +332,58 @@ html[lang='ar'] .welcome :is(h1, h2) {
   }
 }
 
-/* Shared workspace styling. The public sign-in illustration sets the palette. */
+/* Shared workspace styling: light glass over the soft blue and lilac of the
+   presentation cover. Nothing dark or saturated on large areas. */
 :root {
-  --pine: #005850;
-  --apricot: #ed883d;
-  --paper: #fffdf7;
-  --pine-fill: linear-gradient(105deg, #00685d, var(--pine));
+  --pine: var(--wos-brand-400);
+  --pine-fill: var(--wos-brand-400);
 }
 .sidebar {
-  background: var(--paper);
+  background: var(--sidebar);
+  border-inline-end: 1px solid #ffffffd9;
   box-shadow: none;
+}
+.sidebar :is(.sidebar-brand,.sidebar-foot) { border-color: #c3d0ec80; }
+.sidebar .nav-link:hover {
+  background: #ffffff80;
+  border-color: transparent;
 }
 .sidebar .brand-wordmark {
   display: inline-block;
-  color: var(--pine);
+  color: var(--wos-ink);
   font-size: 1.85rem;
 }
 .sidebar-brand { gap: 10px; }
 .sidebar .nav-link {
+  border-color: transparent;
+  background: transparent;
   border-radius: var(--wos-radius-md);
   padding-inline: 13px;
 }
 .sidebar .nav-link.is-active {
-  background: var(--pine-fill);
-  border-color: transparent;
-  color: #fffdf7;
-  box-shadow: var(--wos-shadow-brand);
+  background: white;
+  border-color: white;
+  color: var(--wos-brand-300);
+  box-shadow: 0 4px 16px #4a62a81a;
 }
-.sidebar .nav-link.is-active small { color: #d8f3e9; }
+.sidebar .nav-link.is-active small { color: var(--wos-brand-300); }
 .sidebar .nav-link.is-active::after {
   inset-inline-start: auto;
   inset-inline-end: 11px;
   inset-block: 0;
   margin-block: auto;
-  background: #ffaf61;
+  background: var(--wos-brand-400);
   width: 6px;
   height: 6px;
   border-radius: 50%;
 }
 .nav-group-label, .sidebar-foot-label, .topbar-kicker, .ui-eyebrow,
 .ui-stat-label, .kpi-label, .qr-branch-kicker, .eyebrow {
-  font-weight: 650;
-  font-size: .73rem;
-  letter-spacing: .065em;
+  font-weight: 600;
+  font-size: .8rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
-.nav-group-label { color: #5b736d; }
 .topbar .language-switcher-inline,
 .topbar .command-trigger,
 .topbar .user-menu-trigger {
@@ -384,7 +396,8 @@ html[lang='ar'] .welcome :is(h1, h2) {
   letter-spacing: normal;
   font-size: .85rem;
 }
-.topbar .avatar { background: #e1f2eb; color: var(--pine); }
+.topbar .avatar { background: var(--accent-soft); color: var(--wos-brand-300); }
+.app-shell :is(h1, h2, h3), .ops.discover :is(h1, h2, h3) { font-weight: 700; }
 .ui-page-header h1 {
   font-weight: 700;
   text-wrap: balance;
@@ -393,8 +406,8 @@ html[lang='ar'] .welcome :is(h1, h2) {
 .ui-page-header-description { font-size: .94rem; }
 .app-shell :is(.ui-panel,.panel,.card,.ui-stat-card,.kpi,.qr-branch-card),
 .offline-card {
-  background: white;
-  border: 1px solid var(--wos-border);
+  background: #ffffffb8;
+  border: 1px solid #ffffffe6;
   border-radius: var(--wos-radius-lg);
   box-shadow: var(--wos-shadow-sm);
 }
@@ -406,7 +419,7 @@ html[lang='ar'] .welcome :is(h1, h2) {
   box-shadow: var(--wos-shadow-brand);
 }
 .app-shell :is(.ui-button-primary,.button-primary):hover:not(:disabled) {
-  background: #004a43;
+  background: var(--wos-brand-300);
 }
 .app-shell :is(.ui-button-secondary,.button-ghost) { background: white; }
 .app-shell :is(.ui-button-secondary,.button-ghost):hover:not(:disabled) {
@@ -414,7 +427,7 @@ html[lang='ar'] .welcome :is(h1, h2) {
   color: var(--pine);
 }
 .app-shell :is(.ui-button,.button) {
-  border-radius: 12px;
+  border-radius: 14px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -426,53 +439,54 @@ html[lang='ar'] .welcome :is(h1, h2) {
   color: var(--wos-ink);
 }
 .app-shell :is(.field,.ui-field,.date-picker) :is(input,textarea,select):focus {
-  outline: 3px solid #00645920;
+  outline: 3px solid #1260e033;
   border-color: var(--pine);
 }
 .app-shell :is(.table,.ui-table) th {
-  color: #395c55;
-  background: #f1f7f3;
-  font-weight: 650;
+  color: var(--wos-ink-2);
+  background: #eef3ff;
+  font-weight: 600;
   letter-spacing: .015em;
   text-transform: none;
   font-size: .81rem;
   padding-block: 12px;
 }
 .app-shell :is(.table,.ui-table) td { padding-block: 12px; }
-.app-shell :is(.table,.ui-table) tbody tr:hover { background: #f6faf8; }
-.dashboard-approval-card { background: #f6f9f5; }
+.app-shell :is(.table,.ui-table) tbody tr:hover { background: #eef5ff; }
+.dashboard-approval-card { background: var(--wos-surface-2); }
 .dashboard-approval-card strong { color: var(--pine); }
 .dashboard-approval-card:nth-child(2) { background: #fff7e9; border-color: #f7dfbf; }
 .dashboard-approval-card:nth-child(2) strong { color: #954b12; }
 .dashboard-approval-card:hover { border-color: var(--pine); }
 .workday-hero { box-shadow: var(--wos-shadow-sm); }
-.workday-hero .ui-eyebrow::before { background: var(--apricot); height: 3px; border-radius: 3px; }
+.workday-hero .ui-eyebrow::before { background: var(--wos-brand-400); height: 3px; border-radius: 3px; }
+.app-shell .workday-hero {
+  background: var(--deck-haze);
+  border: 1px solid #ffffffe6;
+}
 @media (min-width: 801px) {
   .workday-hero {
     grid-template-columns: minmax(0, 1fr) minmax(205px, 36%);
-    background: #fffdf6;
     min-height: 228px;
   }
   .workday-hero::before {
     content: '';
     position: absolute;
     z-index: -1;
-    inset-block: 0;
-    inset-inline-end: 0;
-    width: 41%;
-    background: linear-gradient(0deg, #00312d66, transparent 47%), url('/clock-in.webp') 54% 43% / cover no-repeat;
-    border-start-start-radius: 70px;
+    inset: 0;
+    background: url('/glass-clock.webp') 100% 46% / cover no-repeat;
   }
+  [dir='rtl'] .workday-hero::before { transform: scaleX(-1); }
   .workday-hero .desk-calendar {
     justify-self: end;
     align-self: end;
     width: fit-content;
     height: auto;
     padding: 7px 15px;
-    background: #fffdf7;
+    background: #ffffffe0;
     color: var(--pine);
     border-radius: 999px;
-    box-shadow: 0 4px 14px #002c2830;
+    box-shadow: 0 4px 14px #4a62a826;
     direction: inherit;
     perspective: none;
   }
@@ -505,8 +519,20 @@ html[lang='ar'] .welcome :is(h1, h2) {
   .desk-calendar-day { order: -1; }
   html[lang='en'] .desk-calendar-day { order: 1; }
 }
+/* Half-width windows: the search button keeps its icon so the page title fits. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .topbar .command-trigger { width: 44px; padding: 0; justify-content: center; }
+  .topbar :is(.command-trigger-label, .command-trigger kbd) { display: none; }
+}
+.sidebar .nav-more { border-color: #ffffffe6; background: #ffffff73; }
+@media (max-width: 900px) {
+  .sidebar {
+    background: #f4f7fff2;
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+}
 @media (max-width: 640px) {
-  .app-shell :is(.ui-panel,.card,.kpi,.ui-stat-card) { border-radius: 15px; }
+  .app-shell :is(.ui-panel,.card,.kpi,.ui-stat-card) { border-radius: 18px; }
   .ui-page-header-actions, .ui-panel-header { flex-wrap: wrap; }
   .app-shell :is(.ui-page-header,.ui-panel,.card,.ui-field) { min-width: 0; }
   .workday-hero .ui-page-header-description { font-size: .84rem; }
@@ -515,35 +541,17 @@ html[lang='ar'] .welcome :is(h1, h2) {
 html[lang='ar'] :is(.ui-eyebrow,.kpi-label,.ui-stat-label,.qr-branch-kicker,.nav-group-label,.topbar-kicker,.sidebar-foot-label) {
   letter-spacing: normal;
 }
+/* Inter is wider than the former display face: keep figures and labels whole. */
+.app-shell .ui-stat-top > div { min-width: 0; }
+.app-shell .ui-stat-value { font-size: clamp(1.5rem, 2.1vw, 2rem); }
+.app-shell .ui-stat-top > .ui-stat-icon { flex: none; }
+.app-shell :is(.table,.ui-table) :is(.ui-button,.button) { white-space: nowrap; }
+.offline-card::before { content: none; }
 @media print {
   .workday-hero::before { display: none; }
   .app-shell :is(.ui-panel,.panel,.card,.ui-stat-card,.kpi,.qr-branch-card) { box-shadow: none; }
 }
 
-/* Live office on the sign-in page; the picture stays until it is ready. */
-.welcome-view .welcome-live {
-  position: absolute;
-  inset: 0;
-  mask-image: linear-gradient(#000 58%, transparent 88%);
-  z-index: -1;
-}
-.welcome-view:has(.welcome-live[data-state='ready']) img {
-  opacity: 0;
-}
-.welcome-view img {
-  transition: opacity 700ms ease;
-}
-.welcome-view:has(.welcome-live[data-state='ready']) {
-  background: radial-gradient(ellipse at 50% 30%, #0e2b30, #060b0d 74%);
-}
-.welcome-view:has(.welcome-live[data-state='ready'])::before {
-  background: none;
-}
-@media (max-width: 720px), (max-width: 1050px) and (max-aspect-ratio: 9/10) {
-  .welcome-view .welcome-live {
-    mask-image: none;
-  }
-  .welcome-view:has(.welcome-live[data-state='ready']) {
-    min-height: clamp(150px, 27svh, 260px);
-  }
-}
+.signin-discover { display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; margin-top:14px; }
+.signin-discover a { display:inline-flex; align-items:center; min-height:44px; color:#064fba; font-size:.95rem; font-weight:650; text-underline-offset:4px; }
+.signin-discover a:hover, .signin-discover a:focus-visible { text-decoration:underline; }

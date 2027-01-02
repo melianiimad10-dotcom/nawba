@@ -184,7 +184,7 @@ export class WallScene implements SceneModel {
     blocks: SceneBlock[],
     private readonly options: { aspect: number; rtl: boolean; font: string },
   ) {
-    const floor = new GridHelper(120, 120, '#0e1b1f', '#0e1b1f');
+    const floor = new GridHelper(120, 120, '#12224a', '#12224a');
     floor.position.y = -0.04;
     this.scene.add(floor);
     this.camera.aspect = options.aspect;
@@ -343,7 +343,7 @@ export class WallScene implements SceneModel {
 function buildPanel({ x, z, width, depth }: WallLayout['blocks'][number], key: string): Mesh {
   const panel = new Mesh(
     new PlaneGeometry(width, depth).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ color: '#0b1417' }),
+    new MeshBasicMaterial({ color: '#0a1738' }),
   );
   const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(
     ([right, front]) => new Vector3((right! * width) / 2, 0.004, (front! * depth) / 2),
@@ -351,7 +351,7 @@ function buildPanel({ x, z, width, depth }: WallLayout['blocks'][number], key: s
   panel.add(
     new LineLoop(
       new BufferGeometry().setFromPoints(corners),
-      new LineBasicMaterial({ color: '#2c444b' }),
+      new LineBasicMaterial({ color: '#2e4a86' }),
     ),
   );
   panel.position.set(x, 0, z);

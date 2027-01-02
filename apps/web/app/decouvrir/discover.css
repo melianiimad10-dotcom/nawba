@@ -1,3 +1,5 @@
+/* Public pages share the light glass palette of app/ops.css. */
+.ops.discover { background: var(--deck-sky) fixed; }
 .discover {
   min-height: 100dvh;
   padding: 24px max(16px, calc((100vw - 1080px) / 2)) 48px;
@@ -134,7 +136,7 @@
   padding-top: 24px;
   border-top: 1px solid var(--ops-line);
 }
-@media (max-width: 720px) {
+@media (max-width: 840px) {
   .discover-board {
     grid-template-columns: minmax(0, 1fr);
   }

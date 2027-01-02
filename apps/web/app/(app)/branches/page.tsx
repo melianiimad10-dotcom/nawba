@@ -1,9 +1,7 @@
 import type { BranchListItem } from '@nawba/shared';
 import { redirect } from 'next/navigation';
 import { Building2 } from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
-import { IconChip } from '@/components/ui/icon-chip';
 import { PageHeader } from '@/components/ui/page-header';
 import { apiFetch } from '@/lib/api';
 import { interpolate } from '@/lib/i18n/interpolate';
@@ -17,6 +15,7 @@ import {
 import { getSessionToken, requireUser } from '@/lib/session';
 import { BranchCreateForm, BranchEditForm } from './branch-edit-form';
 import { DepartmentManager } from './department-manager';
+import './branches.css';
 
 interface DepartmentItem {
   id: string;
@@ -54,8 +53,7 @@ async function loadBranchesData(
   }
 }
 
-/** One branch card with its department manager and edit action. */
-function BranchCard({
+function BranchRow({
   branch,
   departments,
   user,
@@ -67,36 +65,35 @@ function BranchCard({
   t: Messages['branches'];
 }) {
   return (
-    <article className="card branch-card">
-      <div className="branch-card-head">
-        <IconChip tone="brand">
-          <Building2 size={20} aria-hidden="true" />
-        </IconChip>
-        <div className="branch-card-title">
-          <p className="card-kicker">{t.branchKicker}</p>
-          <h2 className="card-title">{branch.name}</h2>
-          <p className="muted">{branch.address ?? t.addressMissing}</p>
+    <li className="branch-row">
+      <div className="branch-identity">
+        <Building2 size={21} aria-hidden="true" />
+        <div>
+          <h2><bdi>{branch.name}</bdi></h2>
+          <p className="muted"><bdi>{branch.address || t.addressMissing}</bdi></p>
         </div>
-        <Badge tone="neutral">
-          {interpolate(t.departmentCount, {
-            count: departments.length,
-          })}
-        </Badge>
       </div>
-
-      <div className="branch-card-actions">
-        {canManageBranches(user) ? (
-          <BranchEditForm branch={branch} />
-        ) : null}
+      <div className="branch-units">
+        <span>{interpolate(t.departmentCount, { count: departments.length })}</span>
+        {departments.length > 0 && (
+          <div className="department-chips">
+            {departments.map(({ id, name }) => (
+              <bdi className="department-chip" key={id}>{name}</bdi>
+            ))}
+          </div>
+        )}
       </div>
-
-      <DepartmentManager
-        branch={branch}
-        organizationId={user.organizationId}
-        departments={departments}
-        canManage={canManageDepartments(user)}
-      />
-    </article>
+      <div className="branch-tools">
+        {canManageBranches(user) && <BranchEditForm branch={branch} />}
+        {canManageDepartments(user) && (
+          <DepartmentManager
+            branch={branch}
+            organizationId={user.organizationId}
+            departments={departments}
+          />
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -116,16 +113,9 @@ export default async function BranchesPage() {
   return (
     <div className="stack">
       <PageHeader
-        eyebrow={t.eyebrow}
+        className="branch-heading"
         title={t.title}
-        description={interpolate(t.count, {
-          count: branches.length,
-        })}
-        meta={
-          <Badge tone="brand" dot>
-            {branches.length}
-          </Badge>
-        }
+        description={interpolate(t.count, { count: branches.length })}
         actions={
           canManageBranches(user) ? (
             <BranchCreateForm organizationId={user.organizationId} />
@@ -142,9 +132,9 @@ export default async function BranchesPage() {
       {error ? null : branches.length === 0 ? (
         <EmptyState title={t.emptyTitle} hint={t.emptyHint} />
       ) : (
-        <section className="card-grid">
+        <ul className="branch-directory" aria-label={t.title}>
           {branches.map((branch) => (
-            <BranchCard
+            <BranchRow
               key={branch.id}
               branch={branch}
               departments={departmentsByBranch[branch.id] ?? []}
@@ -152,7 +142,7 @@ export default async function BranchesPage() {
               t={t}
             />
           ))}
-        </section>
+        </ul>
       )}
     </div>
   );

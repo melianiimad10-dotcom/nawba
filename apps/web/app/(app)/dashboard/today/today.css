@@ -143,3 +143,33 @@
 .dashboard-page > .ui-page-header :is(.button, input) {
   min-height: 44px;
 }
+
+/* The key figure of the day: the one midnight-blue slide on an ice-white page. */
+.app-shell .today-here {
+  padding: clamp(22px, 3vw, 38px);
+  border-color: #ffffff40;
+  border-radius: var(--wos-radius-2xl);
+  background: var(--deck-night);
+  box-shadow: 0 18px 44px #1a377524;
+}
+.today-here :is(h2, .today-big, .today-big strong, dd) { color: #f4f8ff; }
+.today-big strong { font-family: var(--wos-font-display); letter-spacing: -.04em; }
+.today-count:not([data-tone]) strong { color: var(--wos-brand-400); }
+.today-here dl { gap: 12px; }
+.today-here dl div {
+  display: block;
+  min-width: 150px;
+  padding: 12px 18px;
+  border: 1px solid #ffffff2e;
+  border-radius: 18px;
+  background: #ffffff14;
+  color: #dce7fd;
+}
+.today-here dd {
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+@media print {
+  .app-shell .today-here { background: none; }
+  .today-here :is(h2, .today-big, .today-big strong, dd, dl div) { color: black; }
+}

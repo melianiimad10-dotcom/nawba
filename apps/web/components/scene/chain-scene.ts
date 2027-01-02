@@ -25,7 +25,7 @@ const PLATE = { width: 1.16, height: 1.62, depth: 0.09 };
 const SCAN_SPEED = 6;
 const RAILS = [0.46, -0.46];
 const COLORS = {
-  idle: new Color('#3c5f66'),
+  idle: new Color('#3d5c9e'),
   good: new Color('#2fd6a3'),
   bad: new Color('#ff5a4e'),
   after: new Color('#f2a93b'),
@@ -72,10 +72,10 @@ function labelTexture(seq: number, word: string, color: string): CanvasTexture {
   canvas.height = 648;
   const context = canvas.getContext('2d');
   if (context && seq) {
-    context.fillStyle = '#8aa09f';
+    context.fillStyle = '#93a8d0';
     context.font = '500 34px "IBM Plex Mono", Consolas, monospace';
     context.fillText('SHA-256', 44, 84);
-    context.fillStyle = '#e6efee';
+    context.fillStyle = '#e8f0ff';
     context.font = '500 128px "IBM Plex Mono", Consolas, monospace';
     context.fillText(String(seq), 38, 262);
     context.fillStyle = color;
@@ -199,7 +199,7 @@ export class ChainScene implements SceneModel {
     root.position.x = (index - (count - 1) / 2) * GAP;
     if (info.seq) root.userData.pick = String(info.seq);
     const box = new BoxGeometry(PLATE.width, PLATE.height, PLATE.depth);
-    const face = new MeshBasicMaterial({ color: '#0d1a1e' });
+    const face = new MeshBasicMaterial({ color: '#0c1a3f' });
     const edge = new LineBasicMaterial({ color: COLORS.idle.clone() });
     const label = new Mesh(
       new PlaneGeometry(PLATE.width, PLATE.height),
@@ -228,7 +228,7 @@ export class ChainScene implements SceneModel {
     const lit = Math.max(0, 1 - Math.abs(this.beam - index) * 1.4);
     edge.color.lerp(COLORS[state], 1 - Math.exp(-10 * delta));
     const forged = state === 'bad';
-    face.color.lerp(new Color(forged ? '#2a0f0e' : '#0d1a1e'), 1 - Math.exp(-6 * delta));
+    face.color.lerp(new Color(forged ? '#2a0f0e' : '#0c1a3f'), 1 - Math.exp(-6 * delta));
     if (lit > 0 && !forged) face.color.lerp(new Color('#1c4a43'), lit * 0.5);
     root.position.z = ease(root.position.z, forged ? 0.95 : 0, 5, delta);
     root.rotation.y = ease(root.rotation.y, forged ? 0.3 : 0, 5, delta);

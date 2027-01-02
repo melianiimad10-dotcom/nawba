@@ -133,22 +133,22 @@ function buildLand(): Group {
   const plate = new Mesh(
     new ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: false }),
     [
-      new MeshBasicMaterial({ color: '#0b1a1f' }),
-      new MeshBasicMaterial({ color: '#123039' }),
+      new MeshBasicMaterial({ color: '#0a1738' }),
+      new MeshBasicMaterial({ color: '#14306b' }),
     ],
   );
   plate.rotation.x = -Math.PI / 2;
   plate.position.y = -0.17;
   const border = new BufferGeometry().setFromPoints(points.map(({ x, z }) => new Vector3(x, 0, z)));
   const group = new Group();
-  group.add(plate, new LineLoop(border, new LineBasicMaterial({ color: '#5cc7b6' })));
+  group.add(plate, new LineLoop(border, new LineBasicMaterial({ color: '#6ea8ff' })));
   return group;
 }
 
 /** Longitudes and latitudes every five degrees, for scale. */
 function buildGraticule(): Group {
   const group = new Group();
-  const material = new LineBasicMaterial({ color: '#163038' });
+  const material = new LineBasicMaterial({ color: '#1b3468' });
   const add = (from: [number, number], to: [number, number]) => {
     const ends = [from, to].map(([longitude, latitude]) => {
       const { x, z } = projectToMap(longitude, latitude);
@@ -196,7 +196,7 @@ export class MapScene implements SceneModel {
   };
   private readonly network = new Group();
   private readonly networkMaterial = new LineBasicMaterial({
-    color: '#4fb8a8',
+    color: '#5c98f2',
     transparent: true,
     opacity: 0.6,
   });
@@ -337,7 +337,7 @@ export class MapScene implements SceneModel {
       }),
     );
     beam.add(halo);
-    const track = flat(new RingGeometry(0.2, 0.245, 64), '#29464c', 0.9);
+    const track = flat(new RingGeometry(0.2, 0.245, 64), '#2e4a86', 0.9);
     const arc = flat(arcGeometry(0), TONES[site.tone], 1);
     arc.position.y = 0.04;
     // A larger invisible target makes the thin beam easy to select.

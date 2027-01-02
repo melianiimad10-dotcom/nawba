@@ -118,39 +118,14 @@ function useDepartmentDrafts(
   };
 }
 
-/** Renders the department chips or an empty hint. */
-function DepartmentChips({
-  departments,
-  emptyLabel,
-}: {
-  departments: DepartmentItem[];
-  emptyLabel: string;
-}) {
-  if (departments.length === 0) {
-    return <p className="muted">{emptyLabel}</p>;
-  }
-  return (
-    <div className="department-chips">
-      {departments.map((department) => (
-        <span className="department-chip" key={department.id}>
-          {department.name}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-/** Branch department chips and optional drawer manager for editing departments. */
 export function DepartmentManager({
   branch,
   organizationId,
   departments,
-  canManage,
 }: {
   branch: BranchListItem;
   organizationId: string;
   departments: DepartmentItem[];
-  canManage: boolean;
 }) {
   const { messages } = useI18n();
   const t = messages.branches;
@@ -158,17 +133,8 @@ export function DepartmentManager({
   const request = useDepartmentRequest(messages);
   const draft = useDepartmentDrafts(request, t, organizationId, branch.id);
 
-  const chips = (
-    <DepartmentChips departments={departments} emptyLabel={t.noDepartments} />
-  );
-
-  if (!canManage) {
-    return <div className="branch-departments">{chips}</div>;
-  }
-
   return (
-    <div className="branch-departments">
-      {chips}
+    <>
       <Button
         type="button"
         variant="secondary"
@@ -201,6 +167,6 @@ export function DepartmentManager({
           t={t}
         />
       </Drawer>
-    </div>
+    </>
   );
 }

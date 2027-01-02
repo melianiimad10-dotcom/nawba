@@ -123,9 +123,9 @@ inconnue.
 
 | Police | Licence |
 | --- | --- |
-| Inter | SIL Open Font License 1.1 |
+| DM Sans | SIL Open Font License 1.1 |
 | Noto Sans Arabic | SIL Open Font License 1.1 |
-| Space Grotesk | SIL Open Font License 1.1 |
+| Manrope | SIL Open Font License 1.1 |
 | IBM Plex Mono | SIL Open Font License 1.1 |
 
 Les fichiers et leurs sources sont dans `apps/web/app/fonts/`. L'OFL permet de les

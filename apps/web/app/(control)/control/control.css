@@ -210,7 +210,7 @@
   min-height: 0;
   border: 1px solid var(--ops-line);
   border-radius: var(--ops-radius);
-  background: radial-gradient(ellipse at 50% 38%, #0d2026, #060b0d 72%);
+  background: radial-gradient(ellipse at 50% 38%, #0f2860, #050d26 72%);
 }
 
 .control .control-map canvas {
@@ -236,7 +236,7 @@
   padding: 5px 10px;
   border: 1px solid var(--ops-line-strong);
   border-radius: 3px;
-  background: #081013e6;
+  background: #071333e6;
   color: var(--ops-text);
   font: inherit;
   font-size: 13px;

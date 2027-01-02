@@ -106,6 +106,12 @@ Use this file to track work. Mark a task complete only after its acceptance crit
 - Set `QR_TOKEN_SECRET` if QR tokens should use a secret distinct from
   `JWT_SECRET`.
 
+## Presentation style (2027-01-02)
+- [x] Tokens, menu, buttons, cards and tables
+- [x] Sign-in, dashboard and `/me`
+- [x] Control screens, 3D scenes, public pages, receipt checker and icons
+- [x] Verification — build, type check, web 675, API 623, pages in a browser
+
 ## Dark technical redesign (2026-11-14)
 - [x] Foundation — dark tokens, Space Grotesk + IBM Plex Mono, PWA colors/icons, SW v3
 - [x] Shell and primitives — sidebar, topbar, wordmark, panels, buttons, badges, fields, tables, drawers
