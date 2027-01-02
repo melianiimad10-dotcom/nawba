@@ -1,8 +1,37 @@
 # Nawba UI Design System
 
-Status: Dark technical console implemented 2026-11-14. The token,
-surface, shell, primitive, and page layers are dark-only; no light-theme
-toggle ships in this scope.
+## Current direction: presentation style (2027-01-02)
+
+This section is the reference. It replaces the colours and fonts of the older
+"Dark technical console" sections below, kept as history.
+
+The interface follows the project presentation, itself inspired by iOS Liquid
+Glass: soft blue light, translucent surfaces, rounded corners, generous space.
+Visual comfort comes first: pages are ice-white, and midnight blue is kept for
+one key element at a time.
+
+| Element | Value | Used for |
+| --- | --- | --- |
+| `--deck-sky` | ice-white to soft lilac gradient | page background |
+| `--deck-night` | soft midnight-blue gradient | key figure of the dashboard, 3D register |
+| `--sidebar` | translucent white | menu |
+| `--wos-brand-400` | `#1260e0` | primary actions, links, figures |
+| `--wos-ink` / `--wos-muted` | `#081631` / `#4a5c80` | text |
+| `.ops` tokens | midnight blue, in `app/ops.css` | control centre, presence screen, video |
+
+- Manrope Bold for headings, figures and the wordmark; DM Sans for text; Noto
+  Sans Arabic for Arabic. All self-hosted.
+- `public/glass-clock.webp` is the cover picture of the presentation. It fills
+  the sign-in page and the `/me` banner, and is mirrored for Arabic. It replaces
+  the live map on the sign-in page; `MapScene` remains on `/control`.
+- Inside ordinary pages and on `/nawba` and `/decouvrir`, `.ops` panels are
+  light glass; only video, 3D and the full-screen control rooms are dark.
+- Backdrop blur is limited to the sign-in caption, the phone menu, the top bar
+  and dialogs. Tables and cards stay unblurred so they scroll smoothly.
+- Green, amber and red stay reserved for statuses, always with a word.
+- PWA: background and theme `#eaf1ff`, service-worker cache `nawba-v9`.
+- Tokens live in `app/theme.css`; the shared look lives in the "Shared workspace
+  styling" part of `app/nawba.css`.
 
 ## Direction
 
@@ -230,3 +259,31 @@ Drawer usage requires a localized `closeLabel`; it never hardcodes copy.
 - Screenshot capture is intermittent in this environment; computed
   styles, DOM geometry, route statuses, builds, and tests are the
   primary evidence. See `docs/UI_VERIFICATION.md`.
+
+## Control surfaces (2026-12-23)
+
+Live screens use the dark `.ops` theme (`app/ops.css`): the control centre,
+the camera wall, the presence timeline, and the 3D view of the register.
+Regular pages keep the light theme. The tone is sober: no characters, no
+decoration that moves without data behind it.
+
+| Surface | Page | What moves it |
+| --- | --- | --- |
+| `MapScene` | `/control` | Staffing per branch; each recorded event sends a wave from its branch. |
+| `ChainScene` | `/ledger` | The verification result: a forged entry leaves the line and its links are cut. |
+| Presence timeline | `/dashboard` | Punches of the day against the planned shifts. |
+| Pay flow | `/payroll` | The real payroll engine. |
+
+Rules:
+
+- A status has a word beside its colour. A figure has one definition: the
+  control centre and the dashboard share `dashboard/presence/model.ts`.
+- A screen says when its data is stale. It never keeps showing "live".
+- three.js loads only where a 3D scene is shown. Without WebGL the scene
+  disappears and the same information remains as text.
+- A pause button is always visible, its choice is remembered, and
+  `prefers-reduced-motion` starts the scenes paused.
+- Drawing stops when a scene is off screen or its tab is hidden. An idle scene
+  is limited to about 32 frames per second, and a computer that cannot keep 24
+  gets fewer pixels.
+- The outline of Algeria comes from Natural Earth (public domain).

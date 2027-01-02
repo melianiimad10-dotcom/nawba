@@ -10,7 +10,7 @@
   padding: clamp(20px, 2.6vw, 36px);
   border: 1px solid var(--wos-glass-border-strong);
   border-radius: var(--wos-radius-2xl);
-  background: linear-gradient(105deg, #fffef9, #fff5df);
+  background: var(--wos-surface-1);
   box-shadow: inset 0 1px 0 var(--wos-glass-highlight);
   overflow: hidden;
 }
@@ -131,7 +131,7 @@ html[lang="ar"] .workday-hero h1 {
   align-items: center;
   justify-items: center;
   overflow: hidden;
-  background: linear-gradient(135deg, #fffdf5, white);
+  background: linear-gradient(135deg, #f3f8ff, white);
   box-shadow: inset 0 0 0 1px var(--wos-control-border);
   transform: translateZ(2px);
 }

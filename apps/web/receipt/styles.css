@@ -1,13 +1,13 @@
 
 :root {
   color-scheme: light;
-  --bg: #faf9f3;
+  --bg: #e9f3ff;
   --surface: #fff;
-  --ink: #102f2d;
-  --muted: #526b66;
-  --border: #dce5df;
-  --control: #7f978f;
-  --brand: #005850;
+  --ink: #081631;
+  --muted: #4a5c80;
+  --border: #d3e1f7;
+  --control: #6f88b5;
+  --brand: #1260e0;
   --good: #07664b;
   --good-bg: #e4f6ea;
   --warn: #8d480b;

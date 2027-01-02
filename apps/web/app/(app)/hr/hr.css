@@ -3,17 +3,17 @@
   gap: 24px;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
-  color: #102f2d;
+  color: #101b2f;
 }
 .hr-space :is(button, input:not([type='checkbox']), select, textarea) {
   min-width: 0;
   font: inherit;
   line-height: 1.45;
-  border: 1px solid #cdded8;
+  border: 1px solid #d3e1f7;
   border-radius: 12px;
   background: white;
   padding: 10px 13px;
-  color: #173e39;
+  color: #17253e;
 }
 .hr-space button,
 .hr-line,
@@ -27,7 +27,7 @@
 }
 .hr-space button {
   justify-content: center;
-  color: #005850;
+  color: #1260e0;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -35,22 +35,22 @@
     border-color 0.16s;
 }
 .hr-space button:hover:not(:disabled) {
-  background: #f3faf7;
-  border-color: #78ab98;
+  background: #f3f8ff;
+  border-color: #788bab;
 }
 .hr-space button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 .hr-space button.solid {
-  background: linear-gradient(105deg, #00685d, #005850);
+  background: linear-gradient(105deg, #1f6bea, #1260e0);
   border-color: transparent;
   color: white;
   padding: 13px 19px;
-  box-shadow: 0 5px 14px #00585018;
+  box-shadow: 0 5px 14px #1260e018;
 }
 .hr-space button.solid:hover:not(:disabled) {
-  background: #004c44;
+  background: #0b4fc4;
 }
 .hr-space :is(input, textarea, select, button):focus-visible {
   outline: 3px solid #ea9c55;
@@ -74,9 +74,9 @@
 .hr-panel,
 .hr-dialog {
   background: white;
-  border: 1px solid #dbe6df;
+  border: 1px solid #d3e1f7;
   border-radius: 20px;
-  box-shadow: 0 3px 12px #143b3010;
+  box-shadow: 0 3px 12px #14223b10;
 }
 .hr-metrics button {
   align-items: flex-start;
@@ -103,8 +103,8 @@
 .hr-metrics button[aria-pressed='true'],
 .hr-metrics button[aria-pressed='true']:hover:not(:disabled) {
   color: white;
-  background: #005850;
-  border-color: #005850;
+  background: #1260e0;
+  border-color: #1260e0;
 }
 .hr-metrics button[aria-pressed='true'] svg {
   color: #ffb367;
@@ -128,12 +128,12 @@
   margin-inline-start: auto;
   border-radius: 8px;
   padding: 2px 7px;
-  background: #eef6f1;
+  background: #e9f1ff;
 }
 .hr-categories button[aria-pressed='true'] {
-  border-color: #00685d;
-  background: #edf8f4;
-  box-shadow: inset 0 -3px #00685d;
+  border-color: #1f6bea;
+  background: #e9f1ff;
+  box-shadow: inset 0 -3px #1f6bea;
 }
 .hr-tools {
   margin: 24px 0;
@@ -150,9 +150,9 @@
 .hr-space [role='status'] {
   padding: 15px;
   border-radius: 14px;
-  background: #edf8f4;
+  background: #e9f1ff;
   margin: 14px 0;
-  color: #005850;
+  color: #1260e0;
   overflow-wrap: anywhere;
 }
 .hr-person p {
@@ -163,8 +163,8 @@
   justify-items: center;
   gap: 14px;
   text-align: center;
-  color: #416963;
-  background: #f9faf6;
+  color: #415069;
+  background: #f3f8ff;
   padding: 38px 12px;
   border-radius: 16px;
   margin-top: 18px;
@@ -178,14 +178,14 @@
 }
 .hr-space button.hr-row {
   border: none;
-  border-top: 1px solid #e2ebe6;
+  border-top: 1px solid #d3e1f7;
   border-radius: 0;
   display: grid;
   grid-template-columns: 42px 2fr 1.2fr 1fr 1fr;
   text-align: start;
   width: 100%;
   font-weight: 500;
-  color: #35534c;
+  color: #354053;
   padding: 15px 6px;
   gap: 15px;
   overflow-wrap: anywhere;
@@ -195,7 +195,7 @@
   display: block;
 }
 .hr-row strong {
-  color: #102f2d;
+  color: #101b2f;
   font-size: 1rem;
 }
 .hr-row small {
@@ -204,8 +204,8 @@
 }
 .hr-symbol,
 .hr-status {
-  background: #e8f5ef;
-  color: #005850;
+  background: #e9f1ff;
+  color: #1260e0;
   border-radius: 12px;
   padding: 10px;
   display: grid;
@@ -229,13 +229,13 @@
   margin: auto;
   width: min(640px, 95vw);
   max-height: 92dvh;
-  color: #102f2d;
+  color: #101b2f;
   padding: clamp(16px, 3vw, 30px);
-  box-shadow: 0 16px 70px #002f2a36;
+  box-shadow: 0 16px 70px #04122b36;
   overscroll-behavior: contain;
 }
 .hr-dialog::backdrop {
-  background: #032f2b80;
+  background: #04132e80;
   backdrop-filter: blur(4px);
 }
 .hr-fields {
@@ -262,7 +262,7 @@
   grid-column: 1/-1;
 }
 .hr-list input[type='checkbox'] {
-  accent-color: #00685d;
+  accent-color: #1f6bea;
   width: 19px;
   height: 19px;
   flex: none;
@@ -272,7 +272,7 @@
 }
 .hr-dialog summary {
   cursor: pointer;
-  color: #005850;
+  color: #1260e0;
   font-weight: 650;
 }
 .hr-dialog details p {
@@ -366,7 +366,7 @@
     display: block !important;
   }
   .hr-space .hr-metrics button {
-    color: #102f2d;
+    color: #101b2f;
     background: white;
   }
 }

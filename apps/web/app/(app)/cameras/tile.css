@@ -115,7 +115,7 @@
   align-items: center;
   gap: 4px 10px;
   padding: 5px 9px;
-  background: rgb(6 11 13 / 82%);
+  background: rgb(6 9 13 / 82%);
   font-size: 12px;
   line-height: 1.5;
   pointer-events: none;
@@ -201,7 +201,7 @@
   background: repeating-linear-gradient(
       135deg,
       transparent 0 11px,
-      rgb(27 43 48 / 45%) 11px 12px
+      rgb(27 35 48 / 45%) 11px 12px
     )
     var(--ops-panel);
 }

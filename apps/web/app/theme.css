@@ -5,13 +5,13 @@
 
   /* Typography */
   --wos-font-sans:
-    var(--font-inter), "Segoe UI Variable", "Segoe UI", Tahoma,
+    var(--font-dm-sans), "Segoe UI Variable", "Segoe UI", Tahoma,
     Arial, sans-serif;
   --wos-font-arabic:
     var(--font-noto-arabic), "Noto Sans Arabic", "Segoe UI", Tahoma,
     Arial, sans-serif;
   --wos-font-display:
-    var(--font-space-grotesk), var(--font-noto-arabic),
+    var(--font-manrope), var(--font-noto-arabic),
     "Segoe UI Variable", "Segoe UI", Tahoma, Arial, sans-serif;
   --wos-font-mono: var(--wos-font-sans);
   --wos-text-xs: .75rem;
@@ -23,18 +23,23 @@
   --wos-text-2xl: 1.75rem;
   --wos-text-3xl: 2.25rem;
 
-  /* Brand — sea green */
-  --wos-brand-50: #edf8f4;
-  --wos-brand-100: #d6ede6;
-  --wos-brand-200: #07574f;
-  --wos-brand-300: #004d45;
-  --wos-brand-400: #00645a;
-  --wos-brand-500: #007468;
-  --wos-brand-600: #007366;
-  --wos-brand-700: #006258;
-  --wos-brand-800: #005850;
-  --wos-brand-900: #003e39;
-  --wos-accent-contrast: #fffdf7;
+  /* Calm glass, from the cover of the presentation */
+  --deck-sky: linear-gradient(150deg, #f4f9ff 0%, #e8f1ff 50%, #e1e1fd 100%);
+  --deck-night: radial-gradient(130% 150% at 100% 100%, #1d4f9f 0%, #122f69 46%, #0b1b42 100%);
+  --deck-haze: linear-gradient(120deg, #ffffffb3, #dfe8ff99 55%, #ddd6fa99);
+
+  /* Brand — presentation blue */
+  --wos-brand-50: #eef6ff;
+  --wos-brand-100: #d9e9ff;
+  --wos-brand-200: #0a3f9e;
+  --wos-brand-300: #0b4fc4;
+  --wos-brand-400: #1260e0;
+  --wos-brand-500: #1f6bea;
+  --wos-brand-600: #1260e0;
+  --wos-brand-700: #0b4fc4;
+  --wos-brand-800: #0a3f9e;
+  --wos-brand-900: #071c48;
+  --wos-accent-contrast: #ffffff;
 
   /* Semantic */
   --wos-success: #07664b;
@@ -46,50 +51,50 @@
   --wos-danger: #aa352c;
   --wos-danger-soft: #fff0eb;
   --wos-danger-border: #f1c3ba;
-  --wos-info: #186278;
-  --wos-info-soft: #e6f4f6;
-  --wos-info-border: #bfdee3;
-  --wos-neutral: #49615e;
-  --wos-neutral-soft: #edf2ef;
-  --wos-neutral-border: #d1ddd6;
+  --wos-info: #1d5a9c;
+  --wos-info-soft: #e4f1ff;
+  --wos-info-border: #b8d6f5;
+  --wos-neutral: #42557b;
+  --wos-neutral-soft: #eaf0fb;
+  --wos-neutral-border: #cbd8ee;
 
   /* Surfaces and text */
-  --wos-bg: #faf9f3;
-  --wos-bg-elevated: #fffdf8;
+  --wos-bg: #eaf1ff;
+  --wos-bg-elevated: #fbfdff;
   --wos-surface-1: #ffffff;
-  --wos-surface-2: #f5f8f5;
-  --wos-surface-3: #e9f2ee;
-  --wos-surface-4: #d9eae3;
-  --wos-ink: #102f2d;
-  --wos-ink-2: #304e4a;
-  --wos-muted: #526b66;
-  --wos-muted-2: #60746f;
-  --wos-border: #dce5df;
-  --wos-border-strong: #c4d5ce;
+  --wos-surface-2: #f5f8ff;
+  --wos-surface-3: #e9effe;
+  --wos-surface-4: #d2e2ff;
+  --wos-ink: #081631;
+  --wos-ink-2: #24365c;
+  --wos-muted: #4a5c80;
+  --wos-muted-2: #566890;
+  --wos-border: #dbe4f7;
+  --wos-border-strong: #c3d0ec;
   --wos-inverse: #ffffff;
 
   /* Glass */
   --wos-glass-bg: #fff;
-  --wos-glass-bg-strong: #fffefa;
-  --wos-glass-border: #dce5df;
-  --wos-glass-border-strong: #ccddd4;
+  --wos-glass-bg-strong: #fafcff;
+  --wos-glass-border: #d3e1f7;
+  --wos-glass-border-strong: #c3d5f3;
   --wos-glass-highlight: #ffffffb3;
-  --wos-glass-tint: #0064590d;
+  --wos-glass-tint: #08275d0d;
 
   /* Elevation */
-  --wos-shadow-xs: 0 2px 4px #183a3010;
-  --wos-shadow-sm: 0 4px 14px #173d320b;
-  --wos-shadow-md: 0 8px 28px #15382e10;
-  --wos-shadow-lg: 0 16px 50px #07372e24;
-  --wos-shadow-brand: 0 5px 14px #00585020;
+  --wos-shadow-xs: 0 2px 4px #18243a10;
+  --wos-shadow-sm: 0 8px 30px #4a62a812;
+  --wos-shadow-md: 0 8px 28px #15357014;
+  --wos-shadow-lg: 0 16px 50px #0a2a6629;
+  --wos-shadow-brand: 0 4px 12px #1260e01f;
 
   /* Radii */
   --wos-radius-xs: 9px;
-  --wos-radius-sm: 11px;
-  --wos-radius-md: 13px;
-  --wos-radius-lg: 17px;
-  --wos-radius-xl: 20px;
-  --wos-radius-2xl: 24px;
+  --wos-radius-sm: 12px;
+  --wos-radius-md: 14px;
+  --wos-radius-lg: 20px;
+  --wos-radius-xl: 22px;
+  --wos-radius-2xl: 28px;
   --wos-radius-pill: 999px;
 
   /* Spacing */
@@ -116,8 +121,8 @@
   --wos-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Data visualisation */
-  --wos-chart-1: #00665b;
-  --wos-chart-2: #219476;
+  --wos-chart-1: #1260e0;
+  --wos-chart-2: #4a9be8;
   --wos-chart-3: #ef913e;
   --wos-chart-4: #c55040;
   --wos-chart-5: #78689a;
@@ -131,8 +136,8 @@
   --muted: var(--wos-muted);
   --accent: var(--wos-brand-400);
   --accent-strong: var(--wos-brand-300);
-  --accent-soft: #e4f3ed;
-  --sidebar: #fffefa;
+  --accent-soft: #e1edff;
+  --sidebar: #ffffff73;
   --sidebar-muted: var(--wos-muted);
   --border: var(--wos-border);
   --danger: var(--wos-danger);
@@ -148,7 +153,7 @@
   --shadow: var(--wos-shadow-md);
   --shadow-sm: var(--wos-shadow-sm);
   --wos-stagger: 36ms;
-  --wos-control-border: #c2d4cd;
+  --wos-control-border: #93a6d0;
 }
 
 /*
@@ -169,7 +174,7 @@ body {
   color: var(--wos-ink);
 }
 
-body { background: radial-gradient(ellipse at 50% 0%, #fffdf7, var(--wos-bg) 72%); }
+body { background: var(--deck-sky) fixed; }
 
 html,
 body {
@@ -202,7 +207,7 @@ html[lang^="ar"] h4 {
 }
 
 ::selection {
-  background: #00645a;
+  background: #0b4fc4;
   color: #ffffff;
 }
 
@@ -212,7 +217,7 @@ html[lang^="ar"] h4 {
 }
 
 * {
-  scrollbar-color: #9ab6ac transparent;
+  scrollbar-color: #9aa4b6 transparent;
   scrollbar-width: thin;
 }
 
@@ -228,12 +233,12 @@ html[lang^="ar"] h4 {
 ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: #9ab6ac;
+  background: #9aa4b6;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #61847b;
+  background: #616e84;
   background-clip: content-box;
 }
 

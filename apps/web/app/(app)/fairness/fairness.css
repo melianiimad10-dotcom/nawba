@@ -29,10 +29,10 @@
   --burden: #ed883d;
 }
 [data-kind='newcomer'] {
-  --burden: #b9c4c2;
+  --burden: #b9bdc4;
 }
 [data-kind='average'] {
-  --burden: #14272a;
+  --burden: #141c2a;
 }
 .burden {
   margin: 0;
@@ -69,7 +69,7 @@
   top: -5px;
   bottom: -5px;
   width: 3px;
-  background: #14272a;
+  background: #141c2a;
 }
 .burden-total {
   font-size: 20px;

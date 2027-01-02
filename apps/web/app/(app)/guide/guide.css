@@ -98,11 +98,11 @@
 }
 .guide-categories button[aria-pressed='true'] {
   color: #fff;
-  background: #005850;
-  border-color: #005850;
+  background: #1260e0;
+  border-color: #1260e0;
 }
 .guide-categories button[aria-pressed='true'] b {
-  background: #ffffff25;
+  background: #00000030;
   color: #fff;
 }
 .guide-categories button.guide-clear {

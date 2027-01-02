@@ -42,7 +42,7 @@
   padding: 0.65rem 1rem;
   border-radius: 0.5rem;
   color: var(--wos-accent-contrast);
-  background: var(--wos-brand-800);
+  background: var(--pine-fill);
   cursor: pointer;
 }
 .payroll button:disabled {

@@ -130,7 +130,7 @@ function NotebookVerdict({
                 markError(index, false);
               })}
             >
-              {t.trySara}
+              {t.tryChange}
             </button>
           ) : null}
           {situation === 'changed' ? (
@@ -166,20 +166,21 @@ export function Notebook(props: Parameters<typeof useNotebookState>[0]) {
       <div className="discover-board">
         <ol className="ops-panel discover-lines">
           {lines.map(({ name }, index) => {
+            const employeeLabel = `${t.person} ${index + 1}`;
             const wrong = firstWrong >= 0 && index >= firstWrong;
             const unreadable = errors.has(index);
             const errorId = `${ids}-time-${index}`;
             return (
               <li key={name} data-wrong={wrong || undefined}>
                 <strong>
-                  <bdi>{name}</bdi>
+                  <bdi>{employeeLabel}</bdi>
                 </strong>
                 <input
                   inputMode="numeric"
                   autoComplete="off"
                   maxLength={5}
                   dir="ltr"
-                  aria-label={`${t.timeOf} ${name}`}
+                  aria-label={`${t.timeOf} ${employeeLabel}`}
                   aria-invalid={unreadable || undefined}
                   aria-describedby={unreadable ? errorId : undefined}
                   value={drafts[index] ?? ''}

@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Nawba — workforce management platform',
     start_url: '/',
     display: 'standalone',
-    background_color: '#faf9f3',
-    theme_color: '#005850',
+    background_color: '#eaf1ff',
+    theme_color: '#eaf1ff',
     lang: 'ar',
     dir: 'rtl',
     icons: [

@@ -32,15 +32,18 @@ export default async function LoginPage() {
           <h1>{t.title}</h1>
           <p>{t.subtitle}</p>
           <LoginForm t={t} />
-          <p className="signin-discover">
+          <div className="signin-discover">
             <Link href="/nawba">{aboutCopy[locale].title}</Link>
-          </p>
+            <Link href="/decouvrir" prefetch={false}>{({ fr: "Démo sans compte", en: "Try the demo", ar: "تجربة دون حساب" })[locale]}</Link>
+          </div>
         </div>
       </section>
       <aside className="welcome-view">
-        <Image src="/clock-in.webp" alt="" priority unoptimized fill />
-        <h2>{t.storyTitle}</h2>
-        <p>{t.storyLead}</p>
+        <Image className="welcome-clock" src="/glass-clock.webp" alt="" fill priority unoptimized />
+        <div className="welcome-caption">
+          <h2>{t.storyTitle}</h2>
+          <p>{t.storyLead}</p>
+        </div>
       </aside>
     </main>
   );

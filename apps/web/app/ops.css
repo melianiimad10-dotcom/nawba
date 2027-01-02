@@ -1,18 +1,18 @@
 /* Control-room surfaces: live presence, cameras, map. Dark in every theme. */
 .ops {
   color-scheme: dark;
-  --ops-bg: #060b0d;
-  --ops-panel: #0b1417;
-  --ops-raised: #101d21;
-  --ops-line: #1b2b30;
-  --ops-line-strong: #2c444b;
-  --ops-text: #e6efee;
-  --ops-muted: #8aa09f;
+  --ops-bg: #0b1738;
+  --ops-panel: #112149;
+  --ops-raised: #19305f;
+  --ops-line: #243f75;
+  --ops-line-strong: #3a5a99;
+  --ops-text: #e8f0ff;
+  --ops-muted: #a9bbde;
   --ops-good: #2fd6a3;
   --ops-warn: #f2a93b;
   --ops-bad: #ff5a4e;
   --ops-info: #5aa9e6;
-  --ops-radius: 6px;
+  --ops-radius: 14px;
   --ops-mono: var(--font-plex-mono), ui-monospace, Consolas, monospace;
   background: var(--ops-bg);
   color: var(--ops-text);
@@ -65,13 +65,13 @@
 }
 
 .ops-button:hover:not(:disabled) {
-  border-color: var(--ops-good);
+  border-color: var(--ops-info);
 }
 
 .ops-button[data-primary] {
-  border-color: var(--ops-good);
-  background: var(--ops-good);
-  color: #04110d;
+  border-color: #1f6bea;
+  background: #1f6bea;
+  color: #fff;
 }
 
 .ops-button:disabled {
@@ -100,3 +100,22 @@
 .ops-status[data-tone='warn'] { --status: var(--ops-warn); }
 .ops-status[data-tone='bad'] { --status: var(--ops-bad); }
 .ops-status[data-tone='info'] { --status: var(--ops-info); }
+
+/* Inside ordinary pages and on public pages these panels are light glass.
+   Only video, 3D and the full-screen control rooms stay dark. */
+.app-shell .ops:not(.cam-room, .cam-strip, .cam-tile, .pub, .ledger-chain),
+.ops.discover {
+  --ops-bg: #f7f9ff;
+  --ops-panel: #fbfcff;
+  --ops-raised: #eef3ff;
+  --ops-line: #dbe4f7;
+  --ops-line-strong: #b9c8ea;
+  --ops-text: var(--wos-ink);
+  --ops-muted: var(--wos-muted);
+  --ops-good: #0a7050;
+  --ops-warn: #8d480b;
+  --ops-bad: #b3332a;
+  --ops-info: #1260e0;
+  --ops-radius: 16px;
+}
+.app-shell .ops { border-radius: var(--wos-radius-lg); }
